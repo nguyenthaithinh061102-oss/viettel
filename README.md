@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Viettel Website (Static Export)
 
-## Getting Started
+Website demo với Next.js, TypeScript, Tailwind CSS, shadcn/ui và hiệu ứng landing (Magic UI style).
 
-First, run the development server:
+## Công nghệ
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Next.js + TypeScript** — Framework
+- **Tailwind CSS + shadcn/ui** — UI
+- **Framer Motion** — Hiệu ứng landing
+- **Vercel** — Deploy (sau khi push GitHub)
+
+## Cấu trúc
+
+```
+src/
+├── app/
+│   ├── (user)/          # Trang chủ, giới thiệu, sản phẩm, liên hệ
+│   └── admin/           # Dashboard, users, products, settings
+├── components/
+│   ├── ui/
+│   ├── layout/
+│   ├── landing/
+│   └── admin/
+├── features/
+├── lib/
+└── types/
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Chạy local
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Mở [http://localhost:3000](http://localhost:3000).
 
-## Learn More
+## Static export
 
-To learn more about Next.js, take a look at the following resources:
+`next.config.ts` đã bật `output: "export"`. Build tạo thư mục `out/`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploy Vercel
 
-## Deploy on Vercel
+1. Push code lên GitHub
+2. Import repository vào Vercel
+3. Mỗi lần push, Vercel tự động cập nhật
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> **Lưu ý:** Static export phù hợp UI tĩnh. Admin hiện dùng dữ liệu demo. Auth, phân quyền và CRUD thật cần backend hoặc dịch vụ ngoài.
