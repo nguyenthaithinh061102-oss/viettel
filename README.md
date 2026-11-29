@@ -1,30 +1,29 @@
 # Viettel Website (Static Export)
 
-Website demo với Next.js, TypeScript, Tailwind CSS, shadcn/ui và hiệu ứng landing (Magic UI style).
+Website dịch vụ Viettel: Internet, Truyền hình, Camera, khu vực, tin tức/hỏi đáp và tư vấn lắp đặt.
+
+**Tài liệu dựng UI / panel / page:** [`docs/LIBRARIES_AND_UI_GUIDE.md`](./docs/LIBRARIES_AND_UI_GUIDE.md)
 
 ## Công nghệ
 
-- **Next.js + TypeScript** — Framework
+- **Next.js + TypeScript** — Framework (static export)
 - **Tailwind CSS + shadcn/ui** — UI
 - **Framer Motion** — Hiệu ứng landing
-- **Vercel** — Deploy (sau khi push GitHub)
+- **Supabase Auth** — Đăng ký / đăng nhập (client-side)
+- **Vercel** — Deploy
 
-## Cấu trúc
+## Trang public
 
-```
-src/
-├── app/
-│   ├── (user)/          # Trang chủ, giới thiệu, sản phẩm, liên hệ
-│   └── admin/           # Dashboard, users, products, settings
-├── components/
-│   ├── ui/
-│   ├── layout/
-│   ├── landing/
-│   └── admin/
-├── features/
-├── lib/
-└── types/
-```
+| Route | Nội dung |
+|---|---|
+| `/` | Trang chủ |
+| `/internet`, `/truyen-hinh`, `/camera` | Danh sách gói theo nhóm |
+| `/goi-cuoc/[slug]` | Chi tiết gói cước |
+| `/khu-vuc`, `/khu-vuc/[slug]` | Dịch vụ theo khu vực (SEO địa phương) |
+| `/tin-tuc`, `/tin-tuc/[slug]` | Tin tức & hỏi đáp |
+| `/lien-he` | Giới thiệu + form tư vấn |
+
+Nội dung sửa tại `src/lib/content/` (`packages.ts`, `areas.ts`, `posts.ts`, `faqs.ts`, `contact.ts`).
 
 ## Chạy local
 
@@ -33,20 +32,21 @@ npm install
 npm run dev
 ```
 
-Mở [http://localhost:3000](http://localhost:3000).
-
 ## Static export
-
-`next.config.ts` đã bật `output: "export"`. Build tạo thư mục `out/`:
 
 ```bash
 npm run build
 ```
 
-## Deploy Vercel
+Thư mục `out/` chứa HTML/CSS/JS tĩnh.
 
-1. Push code lên GitHub
-2. Import repository vào Vercel
-3. Mỗi lần push, Vercel tự động cập nhật
+## Authentication (Supabase)
 
-> **Lưu ý:** Static export phù hợp UI tĩnh. Admin hiện dùng dữ liệu demo. Auth, phân quyền và CRUD thật cần backend hoặc dịch vụ ngoài.
+Routes: `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/callback`, `/dashboard`.
+
+1. Copy `.env.example` → `.env.local`
+2. Supabase → Authentication → Sign In / Providers → cấu hình Email / Confirm email
+3. URL Configuration: Site URL + Redirect URLs tới `/auth/callback`
+4. Vercel: thêm `NEXT_PUBLIC_*`
+
+> AuthGuard chỉ bảo vệ UI client. Dữ liệu nhạy cảm cần RLS trên Supabase.

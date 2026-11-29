@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "@/components/auth/auth-provider";
+import { LogoutButton } from "@/components/auth/logout-button";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -18,6 +20,7 @@ import { cn } from "@/lib/utils";
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { user, loading } = useAuth();
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0b1220]/90 backdrop-blur-md">
@@ -46,24 +49,56 @@ export function SiteHeader() {
               {item.title}
             </Link>
           ))}
+          {user ? (
+            <Link
+              href="/dashboard"
+              className={cn(
+                "rounded-md px-3 py-2 text-sm transition-colors",
+                pathname === "/dashboard"
+                  ? "bg-white/10 text-white"
+                  : "text-white/70 hover:bg-white/5 hover:text-white"
+              )}
+            >
+              Dashboard
+            </Link>
+          ) : null}
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <Button
-            nativeButton={false}
-            render={<Link href="/admin" />}
-            variant="outline"
-            className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-          >
-            Admin
-          </Button>
-          <Button
-            nativeButton={false}
-            render={<Link href="/lien-he" />}
-            className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
-          >
-            Liên hệ
-          </Button>
+          {!loading && user ? (
+            <>
+              <Button
+                nativeButton={false}
+                render={<Link href="/dashboard" />}
+                variant="outline"
+                className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+              >
+                Tài khoản
+              </Button>
+              <LogoutButton
+                className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                redirectTo="/login"
+              />
+            </>
+          ) : (
+            <>
+              <Button
+                nativeButton={false}
+                render={<Link href="/login" />}
+                variant="outline"
+                className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+              >
+                Đăng nhập
+              </Button>
+              <Button
+                nativeButton={false}
+                render={<Link href="/register" />}
+                className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
+              >
+                Đăng ký
+              </Button>
+            </>
+          )}
         </div>
 
         <Sheet open={open} onOpenChange={setOpen}>
@@ -99,13 +134,37 @@ export function SiteHeader() {
                   {item.title}
                 </Link>
               ))}
-              <Link
-                href="/admin"
-                onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-2 text-sm hover:bg-muted"
-              >
-                Admin
-              </Link>
+              {user ? (
+                <>
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setOpen(false)}
+                    className="rounded-md px-3 py-2 text-sm hover:bg-muted"
+                  >
+                    Dashboard
+                  </Link>
+                  <div className="px-3 pt-2">
+                    <LogoutButton className="w-full" redirectTo="/login" />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setOpen(false)}
+                    className="rounded-md px-3 py-2 text-sm hover:bg-muted"
+                  >
+                    Đăng nhập
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setOpen(false)}
+                    className="rounded-md px-3 py-2 text-sm hover:bg-muted"
+                  >
+                    Đăng ký
+                  </Link>
+                </>
+              )}
             </nav>
           </SheetContent>
         </Sheet>

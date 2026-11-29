@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Geist_Mono } from "next/font/google";
+import { Providers } from "@/components/providers";
+import { getSiteUrl, siteConfig } from "@/lib/seo";
 import "./globals.css";
 
 const beVietnam = Be_Vietnam_Pro({
@@ -14,12 +16,40 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
-    default: "Viettel — Kết nối thông minh",
-    template: "%s | Viettel",
+    default: siteConfig.titleDefault,
+    template: siteConfig.titleTemplate,
   },
-  description:
-    "Website demo Viettel với Next.js, Tailwind, shadcn/ui và static export.",
+  description: siteConfig.description,
+  applicationName: siteConfig.name,
+  authors: [{ name: siteConfig.name }],
+  creator: siteConfig.name,
+  openGraph: {
+    type: "website",
+    locale: siteConfig.locale,
+    siteName: siteConfig.name,
+    title: siteConfig.titleDefault,
+    description: siteConfig.description,
+    images: [
+      {
+        url: siteConfig.ogImagePath,
+        width: 1200,
+        height: 630,
+        alt: siteConfig.titleDefault,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.titleDefault,
+    description: siteConfig.description,
+    images: [siteConfig.ogImagePath],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -27,8 +57,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="vi"
       className={`${beVietnam.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+      <body className="min-h-full flex flex-col font-sans">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

@@ -1,0 +1,93 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/seo/json-ld";
+import { ContactCta } from "@/components/site/contact-cta";
+import { PageHero } from "@/components/site/page-hero";
+import { Badge } from "@/components/ui/badge";
+import { getPostBySlug, posts } from "@/lib/content";
+import {
+  articleJsonLd,
+  breadcrumbJsonLd,
+  buildMetadata,
+} from "@/lib/seo";
+
+type PageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+const categoryLabel = {
+  "tu-van": "Tư vấn",
+  "huong-dan": "Hướng dẫn",
+  "uu-dai": "Ưu đãi",
+} as const;
+
+export function generateStaticParams() {
+  return posts.map((post) => ({ slug: post.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getPostBySlug(slug);
+  if (!post) return { title: "Tin tức" };
+  return buildMetadata({
+    title: post.title,
+    description: post.excerpt,
+    path: `/tin-tuc/${post.slug}`,
+    type: "article",
+    publishedTime: post.date,
+  });
+}
+
+export default async function PostDetailPage({ params }: PageProps) {
+  const { slug } = await params;
+  const post = getPostBySlug(slug);
+  if (!post) notFound();
+
+  return (
+    <>
+      <JsonLd
+        data={[
+          articleJsonLd(post),
+          breadcrumbJsonLd([
+            { name: "Trang chủ", path: "/" },
+            { name: "Tin tức", path: "/tin-tuc" },
+            { name: post.title, path: `/tin-tuc/${post.slug}` },
+          ]),
+        ]}
+      />
+      <PageHero
+        title={post.title}
+        description={post.excerpt}
+        crumbs={[
+          { label: "Trang chủ", href: "/" },
+          { label: "Tin tức", href: "/tin-tuc" },
+          { label: post.title },
+        ]}
+      />
+      <article className="py-14">
+        <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
+          <div className="mb-6 flex flex-wrap items-center gap-2">
+            <Badge variant="secondary">{categoryLabel[post.category]}</Badge>
+            <time className="text-sm text-muted-foreground">
+              {new Date(post.date).toLocaleDateString("vi-VN")}
+            </time>
+          </div>
+          <div className="space-y-4 text-base leading-relaxed text-foreground/90">
+            {post.body.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+          <p className="mt-8 text-sm">
+            <Link href="/tin-tuc" className="underline underline-offset-4">
+              ← Quay lại tin tức
+            </Link>
+          </p>
+        </div>
+      </article>
+      <ContactCta />
+    </>
+  );
+}

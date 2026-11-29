@@ -1,0 +1,96 @@
+export type PackageCategory = "internet" | "tv" | "camera";
+
+export type ComboPrice = {
+  app: string;
+  box: string;
+};
+
+export type InternetPricing = {
+  /** Ví dụ: Xã (Ngoại thành) / Toàn quốc */
+  areaZone?: string;
+  equipment: string;
+  /** Giá FTTH đơn lẻ / tháng */
+  standalone: string;
+  comboEntertainment?: ComboPrice;
+  comboPremium?: ComboPrice;
+  /** Dynamic IP / Static IP */
+  ipType?: string;
+  /** Cam kết băng thông quốc tế tối thiểu */
+  internationalBandwidth?: string;
+  /** Băng thông trong nước (gói DN) */
+  domesticBandwidth?: string;
+  /** Số thiết bị (gói DN nhỏ) */
+  deviceCount?: string;
+  /** Nhóm bảng giá: Wi-Fi 6 xã, Wi-Fi 7, DN… */
+  series?: string;
+};
+
+export type ServicePackage = {
+  slug: string;
+  category: PackageCategory;
+  name: string;
+  /** Tên đời thường trên card (fallback = name) */
+  displayName?: string;
+  /** Giá hiển thị chính (thường = đơn lẻ) */
+  price: string;
+  priceNote?: string;
+  /** Internet: tốc độ; TV: số kênh; Camera: số mắt */
+  headline: string;
+  installFee: string;
+  promo?: string;
+  features: string[];
+  conditions: string[];
+  highlight?: boolean;
+  description: string;
+  /** Chi tiết bảng giá Internet (nếu có) */
+  internetPricing?: InternetPricing;
+};
+
+export type Area = {
+  slug: string;
+  name: string;
+  district: string;
+  wards: string[];
+  intro: string;
+  seoTitle: string;
+  seoDescription: string;
+};
+
+export type PostCategory = "tu-van" | "huong-dan" | "uu-dai";
+
+export type Post = {
+  slug: string;
+  title: string;
+  excerpt: string;
+  category: PostCategory;
+  date: string;
+  body: string[];
+};
+
+export type FaqCategory = "chung" | "internet" | "tv" | "camera" | "lap-dat";
+
+export type Faq = {
+  id: string;
+  question: string;
+  answer: string;
+  category: FaqCategory;
+};
+
+export type ContactInfo = {
+  name: string;
+  role: string;
+  phone: string;
+  zalo: string;
+  email: string;
+  areas: string[];
+  intro: string;
+};
+
+export type InstallPromo = {
+  id: string;
+  title: string;
+  description: string;
+};
+
+/** Dòng ưu đãi / ghi chú lắp đặt theo bảng flyer */
+export type InstallPromoLine = "wifi6" | "wifi7" | "business";

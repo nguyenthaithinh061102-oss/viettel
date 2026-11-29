@@ -1,0 +1,36 @@
+# Viettel địa bàn
+
+> Tư vấn và đăng ký lắp đặt Internet Fiber, Truyền hình và Camera Viettel theo địa bàn. Hotline 0978.04.0606.
+
+## About
+
+Site đại lý / điểm tư vấn Viettel: bảng giá hộ gia đình (Wi-Fi 6 xã/ngoại thành, Modem Wi-Fi 7) và doanh nghiệp (PRO, MESHPRO, VIP, F-series), kèm truyền hình và camera Cloud.
+
+## Services
+
+- Internet: NETVT/MESHVT, GIGA Wi-Fi 7, gói DN FTTH
+- Truyền hình: gói kênh và combo Internet
+- Camera: giám sát Cloud, lắp tận nơi
+- Khu vực: danh sách địa bàn phục vụ
+
+## Key Pages
+
+- [Trang chủ](/): tổng quan dịch vụ và gói nổi bật
+- [Internet](/internet): bảng giá theo dòng sản phẩm
+- [Truyền hình](/truyen-hinh): gói TV
+- [Camera](/camera): gói camera
+- [Khu vực](/khu-vuc): địa bàn lắp đặt
+- [Tin tức](/tin-tuc): tư vấn và FAQ
+- [Liên hệ](/lien-he): form đăng ký tư vấn
+- [AI overview](/ai): tóm tắt thực tế cho AI agents
+
+## Contact
+
+- Phone: 0978 040 606
+- Zalo: 0978040606
+- Email: tuvan.viettel.demo@gmail.com
+
+## Notes
+
+- Đặt NEXT_PUBLIC_SITE_URL = domain production trước khi deploy.
+- Thêm /public/og-default.png (1200×630) khi có ảnh OG chuẩn.

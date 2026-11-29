@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { contactInfo } from "@/lib/content";
 import { userNav } from "@/lib/data";
 
 export function SiteFooter() {
@@ -13,8 +14,8 @@ export function SiteFooter() {
             <span className="text-lg font-semibold">Viettel</span>
           </div>
           <p className="text-sm leading-relaxed text-white/60">
-            Kết nối số — dịch vụ viễn thông, internet và giải pháp công nghệ cho
-            mọi nhà và doanh nghiệp.
+            Tư vấn và lắp đặt Internet, Truyền hình, Camera Viettel tại khu vực
+            phụ trách. Báo giá rõ ràng, hỗ trợ sau bán hàng.
           </p>
         </div>
 
@@ -41,14 +42,15 @@ export function SiteFooter() {
             Liên hệ
           </h3>
           <ul className="space-y-2 text-sm text-white/70">
-            <li>Hotline: 1800 8098</li>
-            <li>Email: support@viettel.vn</li>
-            <li>Hà Nội, Việt Nam</li>
+            <li>{contactInfo.name}</li>
+            <li>Hotline: {contactInfo.phone}</li>
+            <li>Email: {contactInfo.email}</li>
+            <li>Khu vực: {contactInfo.areas.join(", ")}</li>
           </ul>
         </div>
       </div>
       <div className="border-t border-white/10 py-4 text-center text-xs text-white/40">
-        © {new Date().getFullYear()} Viettel. Demo UI — static export.
+        © {new Date().getFullYear()} Viettel địa bàn — demo static export.
       </div>
     </footer>
   );

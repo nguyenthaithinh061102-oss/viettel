@@ -61,8 +61,11 @@ export const users: User[] = [
 
 export const userNav = [
   { title: "Trang chủ", href: "/" },
-  { title: "Giới thiệu", href: "/gioi-thieu" },
-  { title: "Sản phẩm", href: "/san-pham" },
+  { title: "Internet", href: "/internet" },
+  { title: "Truyền hình", href: "/truyen-hinh" },
+  { title: "Camera", href: "/camera" },
+  { title: "Khu vực", href: "/khu-vuc" },
+  { title: "Tin tức", href: "/tin-tuc" },
   { title: "Liên hệ", href: "/lien-he" },
 ];
 
