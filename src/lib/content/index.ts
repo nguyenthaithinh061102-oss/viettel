@@ -35,7 +35,7 @@ export {
 /** Landing: 3 gói cùng dòng Wi-Fi 7 (điều kiện lắp đặt thống nhất) */
 const LANDING_PACKAGE_SLUGS: Partial<Record<PackageCategory, string[]>> = {
   internet: ["giga1", "giga2", "giga6"],
-  tv: ["tv-basic", "tv-family", "tv-sport"],
+  "truyen-hinh": ["tv-basic", "tv-family", "tv-sport"],
   camera: ["camera-1", "camera-2", "camera-4"],
 };
 

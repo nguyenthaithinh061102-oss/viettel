@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { DashboardQuickActions } from "@/components/admin/dashboard-quick-actions";
+import { DashboardRecentLeads } from "@/components/admin/dashboard-recent-leads";
 import { StatCards } from "@/components/admin/stat-cards";
 import {
   Card,
@@ -8,36 +10,32 @@ import {
 } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "Admin Dashboard",
+  title: "Tổng quan quản trị",
 };
 
 export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Tổng quan</h1>
         <p className="text-sm text-muted-foreground">
-          Tổng quan demo — dữ liệu tĩnh, chưa có backend.
+          Theo dõi gói cước, bài viết, ưu đãi và khách đăng ký tư vấn.
         </p>
       </div>
 
       <StatCards />
 
+      <DashboardQuickActions />
+
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Hoạt động gần đây</CardTitle>
-            <CardDescription>
-              Người dùng mới đăng ký gói Fiber 100Mbps.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-        <Card>
+        <DashboardRecentLeads />
+        <Card className="border-transparent bg-white/80 ring-[#ee0033]/10">
           <CardHeader>
             <CardTitle>Ghi chú hệ thống</CardTitle>
             <CardDescription>
-              Static export phù hợp UI. Auth/CRUD thật cần API hoặc dịch vụ
-              ngoài.
+              Đây là giao diện quản trị demo với dữ liệu mẫu. Thống kê và danh
+              sách khách chưa lưu thật — khi có backend, các thẻ tổng quan sẽ
+              lấy số liệu trực tiếp từ hệ thống.
             </CardDescription>
           </CardHeader>
         </Card>

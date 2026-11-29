@@ -48,7 +48,7 @@ export default function HomePage() {
     ...(internetGroups.find((g) => g.key === "dn-nho")?.items.slice(0, 2) ?? []),
     ...(internetGroups.find((g) => g.key === "dn-lon")?.items.slice(0, 1) ?? []),
   ];
-  const tvPackages = getPackagesByCategory("tv").slice(0, 3);
+  const tvPackages = getPackagesByCategory("truyen-hinh").slice(0, 3);
   const cameraPackages = getPackagesByCategory("camera").slice(0, 3);
   const homeFaqs = getFaqsByCategory("chung").slice(0, 3);
   const latestPosts = posts.slice(0, 4);

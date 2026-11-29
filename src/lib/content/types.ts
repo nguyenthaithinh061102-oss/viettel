@@ -1,4 +1,4 @@
-export type PackageCategory = "internet" | "tv" | "camera";
+export type PackageCategory = "internet" | "truyen-hinh" | "camera";
 
 export type ComboPrice = {
   app: string;
@@ -44,6 +44,8 @@ export type ServicePackage = {
   description: string;
   /** Chi tiết bảng giá Internet (nếu có) */
   internetPricing?: InternetPricing;
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 export type Area = {
@@ -65,6 +67,8 @@ export type Post = {
   category: PostCategory;
   date: string;
   body: string[];
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 export type FaqCategory = "chung" | "internet" | "tv" | "camera" | "lap-dat";
