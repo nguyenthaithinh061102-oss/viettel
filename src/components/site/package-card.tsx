@@ -16,7 +16,7 @@ import {
 
 const categoryLabel = {
   internet: "Internet",
-  tv: "Truyền hình",
+  "truyen-hinh": "Truyền hình",
   camera: "Camera",
 } as const;
 
