@@ -1,12 +1,22 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { areas, getPackageBySlug, packages } from "@/lib/content";
+import {
+  contactMessageErrorMessage,
+  submitContactMessage,
+} from "@/lib/contact-messages";
+import {
+  areas,
+  getAreaBySlug,
+  getPackageBySlug,
+  getPackageDisplayName,
+  packages,
+} from "@/lib/content";
 
 export function ContactForm() {
   const searchParams = useSearchParams();
@@ -16,24 +26,72 @@ export function ContactForm() {
   const [packageSlug, setPackageSlug] = useState(initialPackage);
   const [areaSlug, setAreaSlug] = useState(initialArea);
   const [submitted, setSubmitted] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const selectedPackage = useMemo(
     () => (packageSlug ? getPackageBySlug(packageSlug) : undefined),
     [packageSlug]
   );
 
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const selectedArea = areaSlug ? getAreaBySlug(areaSlug) : undefined;
+
+    setPending(true);
+    setError(null);
+    setSubmitted(false);
+
+    try {
+      const { error: submitError } = await submitContactMessage({
+        name: String(data.get("name") ?? ""),
+        phone: String(data.get("phone") ?? ""),
+        email: String(data.get("email") ?? ""),
+        packageSlug,
+        packageName: selectedPackage
+          ? getPackageDisplayName(selectedPackage)
+          : "",
+        areaSlug,
+        areaName: selectedArea
+          ? `${selectedArea.name} — ${selectedArea.district}`
+          : "",
+        message: String(data.get("message") ?? ""),
+      });
+
+      if (submitError) {
+        setError(contactMessageErrorMessage(submitError));
+        return;
+      }
+
+      form.reset();
+      setPackageSlug("");
+      setAreaSlug("");
+      setSubmitted(true);
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Không gửi được yêu cầu. Thử lại sau."
+      );
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
-    <form
-      className="space-y-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        setSubmitted(true);
-      }}
-    >
+    <form className="space-y-4" onSubmit={onSubmit}>
       {submitted ? (
         <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-          Đã ghi nhận yêu cầu (demo UI). Chúng tôi sẽ liên hệ lại sớm.
-          {selectedPackage ? ` Gói quan tâm: ${selectedPackage.name}.` : ""}
+          Đã ghi nhận yêu cầu. Chúng tôi sẽ liên hệ lại sớm.
+        </p>
+      ) : null}
+      {error ? (
+        <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          {error}
         </p>
       ) : null}
 
@@ -105,9 +163,10 @@ export function ContactForm() {
       </div>
       <Button
         type="submit"
+        disabled={pending}
         className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
       >
-        Gửi yêu cầu tư vấn
+        {pending ? "Đang gửi..." : "Gửi yêu cầu tư vấn"}
       </Button>
     </form>
   );

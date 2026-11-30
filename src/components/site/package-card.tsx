@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,11 +10,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { usePackageEdit } from "@/components/site/package-edits-provider";
 import {
   getPackageDisplayName,
   getPackagePromoLine,
   type ServicePackage,
 } from "@/lib/content";
+import { applyPackageEdit } from "@/lib/package-edits";
 
 const categoryLabel = {
   internet: "Internet",
@@ -55,7 +59,8 @@ function decisionBullets(item: ServicePackage): string[] {
   return bullets.slice(0, 3);
 }
 
-export function PackageCard({ item }: PackageCardProps) {
+export function PackageCard({ item: source }: PackageCardProps) {
+  const item = applyPackageEdit(source, usePackageEdit(source.slug));
   const displayName = getPackageDisplayName(item);
   const showCode = displayName !== item.name;
   const bullets = decisionBullets(item);
@@ -89,7 +94,15 @@ export function PackageCard({ item }: PackageCardProps) {
         </Button>
         <Button
           nativeButton={false}
-          render={<Link href={`/goi-cuoc/${item.slug}`} />}
+          render={
+            <Link
+              href={
+                item.slug.startsWith("moi-")
+                  ? `/goi-cuoc/xem?slug=${item.slug}`
+                  : `/goi-cuoc/${item.slug}`
+              }
+            />
+          }
           variant="ghost"
           className="w-full text-muted-foreground"
         >

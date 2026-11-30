@@ -1,0 +1,223 @@
+import { getPackageDisplayName } from "@/lib/content";
+import type { InstallPromo, ServicePackage } from "@/lib/content/types";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+
+export type PackageEditDetails = {
+  promo?: string;
+  price_note?: string;
+  headline?: string;
+  install_fee?: string;
+  features?: string;
+  conditions?: string;
+  area_zone?: string;
+  equipment?: string;
+  standalone?: string;
+  combo_entertainment_app?: string;
+  combo_entertainment_box?: string;
+  combo_premium_app?: string;
+  combo_premium_box?: string;
+  domestic_bandwidth?: string;
+  international_bandwidth?: string;
+  ip_type?: string;
+  items?: InstallPromo[];
+  custom?: boolean;
+  category?: "internet" | "tv" | "camera";
+  code?: string;
+};
+
+export type PackageEdit = {
+  slug: string;
+  display_name: string;
+  price: string;
+  description: string;
+  details: PackageEditDetails;
+};
+
+const columns = "slug, display_name, price, description, details";
+
+function text(value: string | undefined, fallback: string) {
+  const next = value?.trim();
+  return next ? next : fallback;
+}
+
+function lines(value: string | undefined, fallback: string[]) {
+  const next = (value ?? "")
+    .split(/\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return next.length > 0 ? next : fallback;
+}
+
+export function packageEditErrorMessage(error: { code?: string; message: string }) {
+  if (error.code === "42703") {
+    return "Thiếu cột chi tiết. Mở SQL Editor và chạy file supabase/migrations/006_package_edit_details.sql.";
+  }
+
+  if (error.code === "42501" || error.code === "PGRST301") {
+    return "Chưa có quyền lưu. Mở SQL Editor và chạy file supabase/migrations/005_package_edits.sql.";
+  }
+
+  if (error.code === "PGRST205" || error.code === "42P01") {
+    return "Chưa có bảng sửa gói cước. Mở SQL Editor và chạy file supabase/migrations/005_package_edits.sql, rồi chạy 006_package_edit_details.sql.";
+  }
+
+  return error.message;
+}
+
+export function applyPackageEdit(
+  item: ServicePackage,
+  edit: PackageEdit | null | undefined
+): ServicePackage {
+  if (!edit) return item;
+  const details = edit.details ?? {};
+  const pricing = item.internetPricing;
+
+  return {
+    ...item,
+    price: text(edit.price, item.price),
+    description: text(edit.description, item.description),
+    displayName: text(edit.display_name, item.displayName ?? ""),
+    promo: text(details.promo, item.promo ?? ""),
+    priceNote: text(details.price_note, item.priceNote ?? ""),
+    headline: text(details.headline, item.headline),
+    installFee: text(details.install_fee, item.installFee),
+    features: lines(details.features, item.features),
+    conditions: lines(details.conditions, item.conditions),
+    internetPricing: pricing
+      ? {
+          ...pricing,
+          areaZone: text(details.area_zone, pricing.areaZone ?? ""),
+          equipment: text(details.equipment, pricing.equipment),
+          standalone: text(details.standalone, pricing.standalone),
+          domesticBandwidth: text(
+            details.domestic_bandwidth,
+            pricing.domesticBandwidth ?? ""
+          ),
+          internationalBandwidth: text(
+            details.international_bandwidth,
+            pricing.internationalBandwidth ?? ""
+          ),
+          ipType: text(details.ip_type, pricing.ipType ?? ""),
+          comboEntertainment: pricing.comboEntertainment
+            ? {
+                app: text(
+                  details.combo_entertainment_app,
+                  pricing.comboEntertainment.app
+                ),
+                box: text(
+                  details.combo_entertainment_box,
+                  pricing.comboEntertainment.box
+                ),
+              }
+            : undefined,
+          comboPremium: pricing.comboPremium
+            ? {
+                app: text(details.combo_premium_app, pricing.comboPremium.app),
+                box: text(details.combo_premium_box, pricing.comboPremium.box),
+              }
+            : undefined,
+        }
+      : pricing,
+  };
+}
+
+export function customPackageFromEdit(edit: PackageEdit): ServicePackage | null {
+  const details = edit.details ?? {};
+  if (!details.custom) return null;
+  if (
+    details.category !== "internet" &&
+    details.category !== "tv" &&
+    details.category !== "camera"
+  ) {
+    return null;
+  }
+
+  const features = (details.features ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const conditions = (details.conditions ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  return {
+    slug: edit.slug,
+    category: details.category,
+    name: details.code || edit.display_name,
+    displayName: edit.display_name,
+    price: edit.price,
+    priceNote: details.price_note,
+    headline: details.headline || edit.display_name,
+    installFee: details.install_fee || "",
+    promo: details.promo,
+    description: edit.description,
+    features: features.length > 0 ? features : edit.description ? [edit.description] : [],
+    conditions,
+    internetPricing:
+      details.category === "internet"
+        ? {
+            equipment: details.equipment ?? "",
+            standalone: details.standalone ?? "",
+            areaZone: details.area_zone ?? "",
+            comboEntertainment: {
+              app: details.combo_entertainment_app ?? "",
+              box: details.combo_entertainment_box ?? "",
+            },
+            comboPremium: {
+              app: details.combo_premium_app ?? "",
+              box: details.combo_premium_box ?? "",
+            },
+            ipType: details.ip_type || undefined,
+            domesticBandwidth: details.domestic_bandwidth || undefined,
+            internationalBandwidth: details.international_bandwidth || undefined,
+          }
+        : undefined,
+  };
+}
+
+export function toPackageEdit(item: ServicePackage): PackageEdit {
+  const pricing = item.internetPricing;
+
+  return {
+    slug: item.slug,
+    display_name: getPackageDisplayName(item),
+    price: item.price,
+    description: item.description,
+    details: {
+      promo: item.promo ?? "",
+      price_note: item.priceNote ?? "",
+      headline: item.headline,
+      install_fee: item.installFee,
+      features: item.features.join("\n"),
+      conditions: item.conditions.join("\n"),
+      area_zone: pricing?.areaZone ?? "",
+      equipment: pricing?.equipment ?? "",
+      standalone: pricing?.standalone ?? "",
+      combo_entertainment_app: pricing?.comboEntertainment?.app ?? "",
+      combo_entertainment_box: pricing?.comboEntertainment?.box ?? "",
+      combo_premium_app: pricing?.comboPremium?.app ?? "",
+      combo_premium_box: pricing?.comboPremium?.box ?? "",
+      domestic_bandwidth: pricing?.domesticBandwidth ?? "",
+      international_bandwidth: pricing?.internationalBandwidth ?? "",
+      ip_type: pricing?.ipType ?? "",
+    },
+  };
+}
+
+export async function fetchPackageEdits() {
+  const supabase = createSupabaseBrowserClient();
+  return supabase.from("package_edits").select(columns);
+}
+
+export async function savePackageEdit(edit: PackageEdit) {
+  const supabase = createSupabaseBrowserClient();
+  return supabase.from("package_edits").upsert({
+    slug: edit.slug,
+    display_name: edit.display_name,
+    price: edit.price,
+    description: edit.description,
+    details: edit.details,
+    updated_at: new Date().toISOString(),
+  });
+}

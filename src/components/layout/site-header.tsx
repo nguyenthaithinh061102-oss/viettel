@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { fetchOwnRole } from "@/lib/profiles";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -21,6 +22,24 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const { user, loading } = useAuth();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    if (!user) {
+      setIsAdmin(false);
+      return;
+    }
+
+    let mounted = true;
+    fetchOwnRole(user.id).then(({ data }) => {
+      if (!mounted) return;
+      setIsAdmin(data?.role === "admin");
+    });
+
+    return () => {
+      mounted = false;
+    };
+  }, [user]);
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0b1220]/90 backdrop-blur-md">
@@ -67,6 +86,15 @@ export function SiteHeader() {
         <div className="hidden items-center gap-2 md:flex">
           {!loading && user ? (
             <>
+              {isAdmin ? (
+                <Button
+                  nativeButton={false}
+                  render={<Link href="/admin" />}
+                  className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
+                >
+                  Admin
+                </Button>
+              ) : null}
               <Button
                 nativeButton={false}
                 render={<Link href="/dashboard" />}
@@ -136,6 +164,15 @@ export function SiteHeader() {
               ))}
               {user ? (
                 <>
+                  {isAdmin ? (
+                    <Link
+                      href="/admin"
+                      onClick={() => setOpen(false)}
+                      className="rounded-md px-3 py-2 text-sm font-medium text-[#ee0033] hover:bg-muted"
+                    >
+                      Admin
+                    </Link>
+                  ) : null}
                   <Link
                     href="/dashboard"
                     onClick={() => setOpen(false)}

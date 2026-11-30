@@ -6,6 +6,7 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getAuthErrorMessage } from "@/lib/auth/errors";
+import { safeNextPath } from "@/lib/auth/redirect";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const OTP_TYPES = new Set<EmailOtpType>([
@@ -26,8 +27,7 @@ function AuthCallbackContent() {
     let active = true;
 
     async function handleCallback() {
-      const nextParam = searchParams.get("next") || "/dashboard";
-      const next = nextParam.startsWith("/") ? nextParam : "/dashboard";
+      const next = safeNextPath(searchParams.get("next"));
 
       try {
         const supabase = createSupabaseBrowserClient();

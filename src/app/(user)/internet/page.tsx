@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
 import { InstallPromoGrid } from "@/components/site/install-promo-grid";
+import { AddedPackages } from "@/components/site/added-packages";
 import { PackageGrid } from "@/components/site/package-grid";
 import { PackageSeriesBanner } from "@/components/site/package-series-banner";
 import { PageHero } from "@/components/site/page-hero";
@@ -48,6 +49,7 @@ export default function InternetPage() {
           { label: "Internet" },
         ]}
       />
+      <AddedPackages category="internet" />
 
       {groups.map((group, index) => (
         <section

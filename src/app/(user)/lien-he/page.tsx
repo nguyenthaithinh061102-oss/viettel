@@ -120,8 +120,7 @@ export default function ContactPage() {
               <CardHeader>
                 <CardTitle>Đăng ký tư vấn</CardTitle>
                 <CardDescription>
-                  Form demo UI — chưa gửi lên server. Điền thông tin để chuẩn bị
-                  kết nối backend sau.
+                  Điền thông tin để được tư vấn gói cước và lịch lắp đặt.
                 </CardDescription>
               </CardHeader>
               <CardContent>

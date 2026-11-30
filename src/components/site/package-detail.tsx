@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -18,24 +20,35 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
+  useInstallPromos,
+  usePackageEdit,
+} from "@/components/site/package-edits-provider";
+import {
   contactInfo,
   getInstallPromosForPackage,
+  getPackageDisplayName,
   getPackagePromoLine,
   type ServicePackage,
 } from "@/lib/content";
+import { applyPackageEdit } from "@/lib/package-edits";
 
 type PackageDetailProps = {
   item: ServicePackage;
 };
 
-export function PackageDetail({ item }: PackageDetailProps) {
+export function PackageDetail({ item: source }: PackageDetailProps) {
+  const item = applyPackageEdit(source, usePackageEdit(source.slug));
+  const displayName = getPackageDisplayName(item);
   const tel = contactInfo.phone.replace(/\s/g, "");
   const pricing = item.internetPricing;
   const hasCombo = Boolean(
     pricing?.comboEntertainment && pricing?.comboPremium
   );
-  const promos = getInstallPromosForPackage(item);
   const promoLine = getPackagePromoLine(item);
+  const savedPromos = useInstallPromos(promoLine ?? "wifi6");
+  const promos = promoLine
+    ? (savedPromos ?? getInstallPromosForPackage(item))
+    : [];
   const promoTitle =
     promoLine === "business"
       ? "Ghi chú bảng báo giá doanh nghiệp"
@@ -54,7 +67,10 @@ export function PackageDetail({ item }: PackageDetailProps) {
           {item.promo ? (
             <Badge className="mb-3 bg-[#ee0033] text-white">{item.promo}</Badge>
           ) : null}
-          <h2 className="text-2xl font-semibold tracking-tight">{item.name}</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">{displayName}</h2>
+          {displayName !== item.name ? (
+            <p className="mt-1 text-xs text-muted-foreground">Mã gói: {item.name}</p>
+          ) : null}
           <p className="mt-2 text-muted-foreground">{item.description}</p>
         </div>
 

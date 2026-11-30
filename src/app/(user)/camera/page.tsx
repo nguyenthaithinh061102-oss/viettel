@@ -2,6 +2,7 @@ import { BlurFade } from "@/components/landing/blur-fade";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
+import { AddedPackages } from "@/components/site/added-packages";
 import { PackageGrid } from "@/components/site/package-grid";
 import { PageHero } from "@/components/site/page-hero";
 import {
@@ -41,6 +42,7 @@ export default function CameraPage() {
           { label: "Camera" },
         ]}
       />
+      <AddedPackages category="camera" />
       <section className="py-14">
         <div className="mx-auto grid w-full max-w-6xl gap-4 px-4 sm:px-6 md:grid-cols-3">
           {[

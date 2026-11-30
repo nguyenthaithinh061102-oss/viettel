@@ -9,6 +9,8 @@ type HomeNewsProps = {
 };
 
 export function HomeNews({ posts }: HomeNewsProps) {
+  if (posts.length === 0) return null;
+
   return (
     <section className="border-t py-14 sm:py-16">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">

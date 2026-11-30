@@ -105,6 +105,7 @@ export function getPackagePromoLine(
 ): InstallPromoLine | null {
   if (item.category !== "internet") return null;
   const series = item.internetPricing?.series ?? "";
+  if (item.slug.startsWith("moi-") && !series) return null;
   if (series.includes("Doanh nghiệp")) return "business";
   if (series.includes("Wi-Fi 7")) return "wifi7";
   if (series.includes("Wi-Fi 6") || item.internetPricing?.comboEntertainment) {

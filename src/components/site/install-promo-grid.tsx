@@ -1,3 +1,6 @@
+"use client";
+
+import { useInstallPromos } from "@/components/site/package-edits-provider";
 import {
   getInstallPromosByLine,
   type InstallPromo,
@@ -16,7 +19,8 @@ export function InstallPromoGrid({
   items,
   className,
 }: InstallPromoGridProps) {
-  const promos = items ?? getInstallPromosByLine(line);
+  const saved = useInstallPromos(line);
+  const promos = items ?? saved ?? getInstallPromosByLine(line);
 
   return (
     <div

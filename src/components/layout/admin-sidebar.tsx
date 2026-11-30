@@ -2,21 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  Package,
-  Settings,
-  Users,
-  ArrowLeft,
-} from "lucide-react";
+import { ArrowLeft, Camera, Mail, Newspaper, Tv, Users, Wifi } from "lucide-react";
 import { adminNav } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 const icons = {
-  "/admin": LayoutDashboard,
+  "/admin": Wifi,
+  "/admin/truyen-hinh": Tv,
+  "/admin/camera": Camera,
+  "/admin/tin-tuc": Newspaper,
   "/admin/users": Users,
-  "/admin/products": Package,
-  "/admin/settings": Settings,
+  "/admin/lien-he": Mail,
 } as const;
 
 export function AdminSidebar() {

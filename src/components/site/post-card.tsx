@@ -20,7 +20,14 @@ type PostCardProps = {
 
 export function PostCard({ post }: PostCardProps) {
   return (
-    <Link href={`/tin-tuc/${post.slug}`} className="block h-full">
+    <Link
+      href={
+        post.slug.startsWith("bai-")
+          ? `/tin-tuc/xem?slug=${post.slug}`
+          : `/tin-tuc/${post.slug}`
+      }
+      className="block h-full"
+    >
       <Card className="h-full transition-transform duration-300 hover:-translate-y-1">
         <CardHeader>
           <div className="mb-2 flex flex-wrap items-center gap-2">
