@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminSubmitButton } from "@/components/admin/admin-submit-button";
@@ -20,8 +20,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getPackageDisplayName } from "@/lib/content";
-import type { ServicePackage } from "@/lib/content/types";
+import type { PackageCategory, ServicePackage } from "@/lib/content/types";
 import { getAdminTypeOptions } from "@/lib/data";
+import {
+  applyPackageEdit,
+  fetchPackageEdits,
+  packageEditErrorMessage,
+  savePackageEdit,
+  toPackageEdit,
+  type PackageEdit,
+} from "@/lib/package-edits";
 
 const categoryOptions = getAdminTypeOptions("package-category");
 
@@ -32,28 +40,98 @@ type PackageFormProps = {
 export function PackageForm({ item }: PackageFormProps) {
   const router = useRouter();
   const isEdit = Boolean(item);
+  const [source, setSource] = useState(item ?? null);
+  const [ready, setReady] = useState(!item);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
   const initial = useMemo(
     () => ({
-      name: item?.name ?? "",
-      displayName: item ? getPackageDisplayName(item) : "",
-      category: item?.category ?? "internet",
-      price: item?.price ?? "",
-      priceNote: item?.priceNote ?? "",
-      headline: item?.headline ?? "",
-      installFee: item?.installFee ?? "",
-      promo: item?.promo ?? "",
-      description: item?.description ?? "",
+      name: source?.name ?? "",
+      displayName: source ? getPackageDisplayName(source) : "",
+      category: source?.category ?? "internet",
+      price: source?.price ?? "",
+      priceNote: source?.priceNote ?? "",
+      headline: source?.headline ?? "",
+      installFee: source?.installFee ?? "",
+      promo: source?.promo ?? "",
+      description: source?.description ?? "",
     }),
-    [item]
+    [source]
   );
-  const { values, setField, dirty, saved } = useAdminFormState(
+  const { values, setField, dirty, saved, setSaved } = useAdminFormState(
     initial,
-    item?.slug ?? "new-package"
+    `${source?.slug ?? "new-package"}-${ready}`
   );
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    if (!item) return;
+    let mounted = true;
+
+    fetchPackageEdits().then(({ data, error: fetchError }) => {
+      if (!mounted) return;
+      if (fetchError) {
+        setError(packageEditErrorMessage(fetchError));
+        setReady(true);
+        return;
+      }
+      const edit = ((data ?? []) as PackageEdit[]).find(
+        (row) => row.slug === item.slug
+      );
+      setSource(applyPackageEdit(item, edit));
+      setReady(true);
+    });
+
+    return () => {
+      mounted = false;
+    };
+  }, [item]);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!dirty) return;
+    if (!dirty || pending) return;
+
+    setPending(true);
+    setError(null);
+
+    const category = values.category as PackageCategory;
+    const slug = source?.slug ?? `moi-${Date.now().toString(36)}`;
+    const next: ServicePackage = {
+      ...(source ?? {
+        slug,
+        features: [],
+        conditions: [],
+        highlight: false,
+      }),
+      slug,
+      category,
+      name: values.name.trim(),
+      displayName: values.displayName.trim() || values.name.trim(),
+      price: values.price.trim(),
+      priceNote: values.priceNote.trim(),
+      headline: values.headline.trim(),
+      installFee: values.installFee.trim(),
+      promo: values.promo.trim(),
+      description: values.description.trim(),
+    };
+
+    const edit = toPackageEdit(next);
+    if (!source) {
+      edit.details = {
+        ...edit.details,
+        custom: true,
+        category: category === "truyen-hinh" ? "tv" : category,
+      };
+    }
+
+    const { error: saveError } = await savePackageEdit(edit);
+    setPending(false);
+
+    if (saveError) {
+      setError(packageEditErrorMessage(saveError));
+      return;
+    }
+
+    setSaved(true);
     toastSaved(isEdit, "gói cước");
     router.push("/admin/packages");
   }
@@ -75,7 +153,7 @@ export function PackageForm({ item }: PackageFormProps) {
             {isEdit ? "Sửa gói cước" : "Thêm gói cước"}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Form demo UI — thay đổi không được lưu vào hệ thống.
+            Thay đổi được lưu vào database và hiện trên website.
           </p>
         </div>
       </div>
@@ -89,6 +167,11 @@ export function PackageForm({ item }: PackageFormProps) {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+            {error ? (
+              <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+                {error}
+              </p>
+            ) : null}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="pkg-name">Tên gói</Label>
@@ -182,10 +265,10 @@ export function PackageForm({ item }: PackageFormProps) {
 
             <div className="flex flex-wrap gap-2 pt-2">
               <AdminSubmitButton
-                dirty={dirty}
+                dirty={dirty && !pending && ready}
                 saved={saved}
                 isEdit={isEdit}
-                createLabel="Thêm gói"
+                createLabel={pending ? "Đang lưu..." : "Thêm gói"}
               />
               <Button
                 type="button"

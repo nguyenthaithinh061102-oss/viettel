@@ -9,7 +9,7 @@ export default function AdminUsersPage() {
   return (
     <UsersTable
       title="Người dùng"
-      description="Danh sách demo — không lưu thay đổi."
+      description="Danh sách lấy từ bảng profiles."
     />
   );
 }

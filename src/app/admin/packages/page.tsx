@@ -9,7 +9,7 @@ export default function AdminPackagesPage() {
   return (
     <PackagesTable
       title="Gói cước"
-      description="Cập nhật gói cước và giá (UI demo — không lưu thay đổi)."
+      description="Dữ liệu gói lưu trong database. Sửa giá hoặc tên sẽ hiện trên website."
     />
   );
 }

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { ExternalLink } from "lucide-react";
 import { AdminBulkDeleteButton } from "@/components/admin/admin-bulk-delete-button";
 import { AdminDeleteDialog } from "@/components/admin/admin-delete-dialog";
 import { AdminListHeader } from "@/components/admin/admin-list-header";
@@ -11,6 +12,7 @@ import { AdminRowCheckbox } from "@/components/admin/admin-row-checkbox";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,6 +28,13 @@ import { getPackageDisplayName, packages as rawPackages } from "@/lib/content";
 import type { PackageCategory, ServicePackage } from "@/lib/content/types";
 import { demoTimestamps } from "@/lib/admin-timestamps";
 import { getAdminTypeOptions } from "@/lib/data";
+import {
+  applyPackageEdit,
+  fetchPackageEdits,
+  packageEditErrorMessage,
+  seedCatalogPackageEdits,
+  type PackageEdit,
+} from "@/lib/package-edits";
 
 const initialPackages: ServicePackage[] = rawPackages.map((item, index) => ({
   ...item,
@@ -41,6 +50,12 @@ const categoryOptions = getAdminTypeOptions("package-category", {
   allLabel: "Tất cả",
 });
 
+function publicPackagesHref(category: string) {
+  if (category === "truyen-hinh") return "/truyen-hinh";
+  if (category === "camera") return "/camera";
+  return "/internet";
+}
+
 type PackagesTableProps = {
   title: string;
   description: string;
@@ -53,6 +68,58 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
   const [category, setCategory] = useState("all");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function load() {
+      const seeded = await seedCatalogPackageEdits();
+      if (!mounted) return;
+      if (seeded.error) {
+        setError(packageEditErrorMessage(seeded.error));
+        setLoading(false);
+        return;
+      }
+
+      const { data, error: fetchError } = await fetchPackageEdits();
+      if (!mounted) return;
+      if (fetchError) {
+        setError(packageEditErrorMessage(fetchError));
+        setLoading(false);
+        return;
+      }
+
+      const edits = new Map(
+        ((data ?? []) as PackageEdit[]).map((row) => [row.slug, row])
+      );
+      setItems(
+        rawPackages.map((item, index) => {
+          const edit = edits.get(item.slug);
+          const merged = applyPackageEdit(item, edit);
+          const demo = demoTimestamps(item.slug, index);
+          return {
+            ...merged,
+            createdAt: demo.createdAt,
+            updatedAt: edit?.updated_at
+              ? new Date(edit.updated_at).toLocaleString("vi-VN")
+              : demo.updatedAt,
+          };
+        })
+      );
+      if (seeded.inserted > 0) {
+        setNotice(`Đã lưu ${seeded.inserted} gói cước vào database.`);
+      }
+      setLoading(false);
+    }
+
+    void load();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -105,13 +172,29 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
         title={title}
         description={description}
         action={
-          <Button
-            className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
-            nativeButton={false}
-            render={<Link href="/admin/packages/new" />}
-          >
-            Thêm gói
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={
+                <Link
+                  href={publicPackagesHref(category)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
+            >
+              <ExternalLink className="size-4" />
+              Xem trên web
+            </Button>
+            <Button
+              className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
+              nativeButton={false}
+              render={<Link href="/admin/packages/new" />}
+            >
+              Thêm gói
+            </Button>
+          </div>
         }
       />
 
@@ -139,7 +222,9 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">
-            Hiển thị {filtered.length}/{items.length} gói cước
+            {loading
+              ? "Đang đồng bộ gói cước với database…"
+              : `Hiển thị ${filtered.length}/${items.length} gói cước`}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <AdminBulkDeleteButton
@@ -157,6 +242,18 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
           </div>
         </div>
 
+        {notice ? (
+          <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+            {notice}
+          </p>
+        ) : null}
+        {error ? (
+          <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
+        {loading ? <Skeleton className="h-40 w-full" /> : null}
+        {!loading ? (
         <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
           <Table>
             <TableHeader>
@@ -232,7 +329,26 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
                       {item.updatedAt}
                     </TableCell>
                     <TableCell className="text-right">
-                      <AdminRowActions editHref={editHref} />
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          nativeButton={false}
+                          render={
+                            <Link
+                              href={`/goi-cuoc/${item.slug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            />
+                          }
+                          aria-label="Xem trên web"
+                          title="Xem trên web"
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          <ExternalLink className="size-4" />
+                        </Button>
+                        <AdminRowActions editHref={editHref} />
+                      </div>
                     </TableCell>
                     </TableRow>
                   );
@@ -241,12 +357,13 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
             </TableBody>
           </Table>
         </div>
+        ) : null}
       </div>
 
       <AdminDeleteDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        description={`Bạn có chắc muốn xóa ${selected.size} gói cước đã chọn? Thao tác này chỉ áp dụng trên giao diện demo.`}
+        description={`Ẩn ${selected.size} gói khỏi danh sách này. Dòng trong database vẫn giữ nguyên.`}
         onConfirm={() => {
           setItems((prev) => prev.filter((item) => !selected.has(item.slug)));
           setSelected(new Set());

@@ -1,5 +1,10 @@
 import { getPackageDisplayName } from "@/lib/content";
-import type { InstallPromo, ServicePackage } from "@/lib/content/types";
+import { packages } from "@/lib/content/packages";
+import type {
+  InstallPromo,
+  PackageCategory,
+  ServicePackage,
+} from "@/lib/content/types";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export type PackageEditDetails = {
@@ -31,9 +36,10 @@ export type PackageEdit = {
   price: string;
   description: string;
   details: PackageEditDetails;
+  updated_at?: string;
 };
 
-const columns = "slug, display_name, price, description, details";
+const columns = "slug, display_name, price, description, details, updated_at";
 
 function text(value: string | undefined, fallback: string) {
   const next = value?.trim();
@@ -74,6 +80,7 @@ export function applyPackageEdit(
 
   return {
     ...item,
+    name: text(details.code, item.name),
     price: text(edit.price, item.price),
     description: text(edit.description, item.description),
     displayName: text(edit.display_name, item.displayName ?? ""),
@@ -191,6 +198,8 @@ export function toPackageEdit(item: ServicePackage): PackageEdit {
       install_fee: item.installFee,
       features: item.features.join("\n"),
       conditions: item.conditions.join("\n"),
+      code: item.name,
+      category: storedCategory(item.category),
       area_zone: pricing?.areaZone ?? "",
       equipment: pricing?.equipment ?? "",
       standalone: pricing?.standalone ?? "",
@@ -203,6 +212,41 @@ export function toPackageEdit(item: ServicePackage): PackageEdit {
       ip_type: pricing?.ipType ?? "",
     },
   };
+}
+
+function storedCategory(
+  category: PackageCategory
+): PackageEditDetails["category"] {
+  if (category === "truyen-hinh") return "tv";
+  return category;
+}
+
+export async function seedCatalogPackageEdits() {
+  const supabase = createSupabaseBrowserClient();
+  const { data, error } = await supabase.from("package_edits").select("slug");
+  if (error) return { error, inserted: 0 };
+
+  const existing = new Set((data ?? []).map((row) => row.slug as string));
+  const rows = packages
+    .filter((item) => !existing.has(item.slug))
+    .map((item) => {
+      const edit = toPackageEdit(item);
+      return {
+        slug: edit.slug,
+        display_name: edit.display_name,
+        price: edit.price,
+        description: edit.description,
+        details: edit.details,
+      };
+    });
+
+  if (rows.length === 0) return { error: null, inserted: 0 };
+
+  const { error: insertError } = await supabase
+    .from("package_edits")
+    .insert(rows);
+
+  return { error: insertError, inserted: insertError ? 0 : rows.length };
 }
 
 export async function fetchPackageEdits() {
