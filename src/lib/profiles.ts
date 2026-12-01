@@ -1,3 +1,4 @@
+import type { User } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export type ProfileRow = {
@@ -50,6 +51,30 @@ export async function fetchProfileCount() {
   return supabase
     .from("profiles")
     .select("id", { count: "exact", head: true });
+}
+
+export async function ensureOwnProfile(user: User) {
+  const supabase = createSupabaseBrowserClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error || data) return;
+
+  const metaName = user.user_metadata?.name;
+  const name =
+    typeof metaName === "string" && metaName.trim()
+      ? metaName.trim()
+      : (user.email?.split("@")[0] ?? "");
+
+  await supabase.from("profiles").insert({
+    id: user.id,
+    name,
+    email: user.email ?? "",
+    role: "user",
+  });
 }
 
 export async function touchLastSignIn(userId: string) {

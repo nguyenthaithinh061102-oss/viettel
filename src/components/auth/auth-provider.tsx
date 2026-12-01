@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
-import { touchLastSignIn } from "@/lib/profiles";
+import { ensureOwnProfile, touchLastSignIn } from "@/lib/profiles";
 import {
   createSupabaseBrowserClient,
   getSupabaseEnv,
@@ -85,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!user || stampedUserId.current === user.id) return;
     stampedUserId.current = user.id;
-    void touchLastSignIn(user.id);
+    void ensureOwnProfile(user).then(() => touchLastSignIn(user.id));
   }, [user]);
 
   const signOut = useCallback(async () => {
