@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
+import { AdminImageField } from "@/components/admin/admin-image-field";
+import { AdminPreviewButton } from "@/components/admin/admin-preview-button";
+import { showSavePreview } from "@/components/admin/admin-save-preview";
 import { AdminSelect } from "@/components/admin/admin-select";
-import { AdminSubmitButton } from "@/components/admin/admin-submit-button";
 import { toastSaved } from "@/components/admin/admin-toast";
 import { useAdminFormState } from "@/components/admin/use-admin-form-state";
 import { Button } from "@/components/ui/button";
@@ -37,6 +39,7 @@ export function PromoForm({ open, onOpenChange, item, onSave }: PromoFormProps) 
       title: item?.title ?? "",
       group: item?.group ?? "wifi-6",
       description: item?.description ?? "",
+      imageUrl: item?.imageUrl ?? "/hero-mascot.png",
     }),
     [item]
   );
@@ -45,20 +48,51 @@ export function PromoForm({ open, onOpenChange, item, onSave }: PromoFormProps) 
     `${open}-${item?.id ?? "new-promo"}`
   );
 
+  function openPreview() {
+    const groupLabel =
+      groupOptions.find((option) => option.value === values.group)?.label ??
+      values.group;
+
+    showSavePreview({
+      headline: isEdit ? "Xem trước ưu đãi" : "Xem trước ưu đãi mới",
+      caption: values.title.trim() || "Ưu đãi",
+      imageUrl: values.imageUrl.trim(),
+      slot: "card",
+      href: "/",
+      hrefLabel: "Xem trang chủ",
+      promo: {
+        title: values.title.trim(),
+        description: values.description.trim(),
+        groupLabel,
+        imageUrl: values.imageUrl.trim() || undefined,
+      },
+      confirmLabel: dirty
+        ? isEdit
+          ? "Lưu thay đổi"
+          : "Thêm ưu đãi"
+        : undefined,
+      onConfirm: dirty
+        ? () => {
+            const now = todayDate();
+            onSave({
+              id: item?.id ?? `promo-${Date.now()}`,
+              title: values.title.trim(),
+              description: values.description.trim(),
+              group: values.group as AdminPromo["group"],
+              imageUrl: values.imageUrl.trim(),
+              createdAt: item?.createdAt ?? now,
+              updatedAt: now,
+            });
+            toastSaved(isEdit, "ưu đãi");
+            onOpenChange(false);
+          }
+        : undefined,
+    });
+  }
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!dirty) return;
-    const now = todayDate();
-    onSave({
-      id: item?.id ?? `promo-${Date.now()}`,
-      title: values.title.trim(),
-      description: values.description.trim(),
-      group: values.group as AdminPromo["group"],
-      createdAt: item?.createdAt ?? now,
-      updatedAt: now,
-    });
-    toastSaved(isEdit, "ưu đãi");
-    onOpenChange(false);
+    openPreview();
   }
 
   return (
@@ -67,11 +101,18 @@ export function PromoForm({ open, onOpenChange, item, onSave }: PromoFormProps) 
         <DialogHeader>
           <DialogTitle>{isEdit ? "Sửa ưu đãi" : "Thêm ưu đãi"}</DialogTitle>
           <DialogDescription>
-            Form demo UI — thay đổi chỉ áp dụng trên giao diện.
+            Kiểm tra ảnh bằng Xem trước, rồi mới lưu.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          <AdminImageField
+            id="promo-image"
+            label="Ảnh ưu đãi"
+            slot="card"
+            value={values.imageUrl}
+            onChange={(value) => setField("imageUrl", value)}
+          />
           <div className="space-y-2">
             <Label htmlFor="promo-title">Tiêu đề</Label>
             <Input
@@ -111,11 +152,11 @@ export function PromoForm({ open, onOpenChange, item, onSave }: PromoFormProps) 
             >
               Hủy
             </Button>
-            <AdminSubmitButton
+            <AdminPreviewButton
               dirty={dirty}
               saved={saved}
-              isEdit={isEdit}
-              createLabel="Thêm ưu đãi"
+              allowWhenClean
+              onClick={openPreview}
             />
           </DialogFooter>
         </form>

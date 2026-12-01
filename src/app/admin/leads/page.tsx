@@ -9,7 +9,7 @@ export default function AdminLeadsPage() {
   return (
     <LeadsTable
       title="Khách đăng ký"
-      description="Danh sách yêu cầu tư vấn demo — không lưu thay đổi."
+      description="Yêu cầu tư vấn từ form liên hệ. Cập nhật trạng thái xử lý trên từng dòng."
     />
   );
 }

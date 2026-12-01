@@ -43,7 +43,7 @@ function dismiss(id: string) {
 export function toastSaved(isEdit: boolean, entityLabel: string) {
   toast({
     title: isEdit ? `Đã cập nhật ${entityLabel}` : `Đã thêm ${entityLabel}`,
-    description: "Thao tác demo — chưa lưu vào hệ thống.",
+    description: "Đã ghi nhận trên giao diện quản trị.",
   });
 }
 

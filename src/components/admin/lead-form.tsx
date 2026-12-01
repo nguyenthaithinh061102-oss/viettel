@@ -79,7 +79,7 @@ export function LeadForm({ open, onOpenChange, item, onSave }: LeadFormProps) {
             {isEdit ? "Sửa khách đăng ký" : "Thêm khách đăng ký"}
           </DialogTitle>
           <DialogDescription>
-            Form demo UI — thay đổi chỉ áp dụng trên giao diện.
+            Cập nhật thông tin khách đăng ký tư vấn.
           </DialogDescription>
         </DialogHeader>
 

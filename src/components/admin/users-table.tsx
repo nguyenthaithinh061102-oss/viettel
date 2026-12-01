@@ -7,8 +7,8 @@ import { AdminListHeader } from "@/components/admin/admin-list-header";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminRowCheckbox } from "@/components/admin/admin-row-checkbox";
 import { AdminSelect } from "@/components/admin/admin-select";
+import { AdminStatusSelect } from "@/components/admin/admin-status-select";
 import { UserForm } from "@/components/admin/user-form";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { todayDate } from "@/lib/admin-timestamps";
 import { getAdminTypeOptions, users as initialUsers } from "@/lib/data";
 import type { User } from "@/types";
 
@@ -28,14 +29,11 @@ const roleLabel = Object.fromEntries(
   getAdminTypeOptions("user-role").map((item) => [item.value, item.label])
 ) as Record<User["role"], string>;
 
-const statusLabel = Object.fromEntries(
-  getAdminTypeOptions("user-status").map((item) => [item.value, item.label])
-) as Record<User["status"], string>;
-
 const roleOptions = getAdminTypeOptions("user-role", { allLabel: "Tất cả" });
-const statusOptions = getAdminTypeOptions("user-status", {
+const statusFilterOptions = getAdminTypeOptions("user-status", {
   allLabel: "Tất cả",
 });
+const userStatusOptions = getAdminTypeOptions("user-status");
 
 type UsersTableProps = {
   title: string;
@@ -145,7 +143,7 @@ export function UsersTable({ title, description }: UsersTableProps) {
               id="user-status"
               value={status}
               onValueChange={setStatus}
-              options={statusOptions}
+              options={statusFilterOptions}
             />
           </div>
         </div>
@@ -186,8 +184,8 @@ export function UsersTable({ title, description }: UsersTableProps) {
                 <TableHead>Email</TableHead>
                 <TableHead>Vai trò</TableHead>
                 <TableHead>Trạng thái</TableHead>
-                <TableHead>Ngày tạo</TableHead>
-                <TableHead>Cập nhật</TableHead>
+                <TableHead className="hidden md:table-cell">Ngày tạo</TableHead>
+                <TableHead className="hidden md:table-cell">Cập nhật</TableHead>
                 <TableHead className="text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
@@ -203,11 +201,7 @@ export function UsersTable({ title, description }: UsersTableProps) {
                 </TableRow>
               ) : (
                 filtered.map((user) => (
-                  <TableRow
-                    key={user.id}
-                    className="cursor-pointer"
-                    onClick={() => openEdit(user)}
-                  >
+                  <TableRow key={user.id}>
                     <TableCell>
                       <AdminRowCheckbox
                         checked={selected.has(user.id)}
@@ -221,18 +215,30 @@ export function UsersTable({ title, description }: UsersTableProps) {
                     <TableCell>{user.email}</TableCell>
                     <TableCell>{roleLabel[user.role]}</TableCell>
                     <TableCell>
-                      <Badge
-                        variant={
-                          user.status === "hoat-dong" ? "default" : "secondary"
-                        }
-                      >
-                        {statusLabel[user.status]}
-                      </Badge>
+                      <AdminStatusSelect
+                        value={user.status}
+                        options={userStatusOptions}
+                        activeValue="hoat-dong"
+                        aria-label={`Trạng thái ${user.name}`}
+                        onValueChange={(next) => {
+                          setItems((prev) =>
+                            prev.map((row) =>
+                              row.id === user.id
+                                ? {
+                                    ...row,
+                                    status: next as User["status"],
+                                    updatedAt: todayDate(),
+                                  }
+                                : row
+                            )
+                          );
+                        }}
+                      />
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                    <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                       {user.createdAt}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                    <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                       {user.updatedAt}
                     </TableCell>
                     <TableCell className="text-right">
@@ -269,7 +275,7 @@ export function UsersTable({ title, description }: UsersTableProps) {
       <AdminDeleteDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        description={`Bạn có chắc muốn xóa ${selected.size} người dùng đã chọn? Thao tác này chỉ áp dụng trên giao diện demo.`}
+        description={`Bạn có chắc muốn xóa ${selected.size} người dùng đã chọn? Không thể hoàn tác trên danh sách hiện tại.`}
         onConfirm={() => {
           setItems((prev) => prev.filter((item) => !selected.has(item.id)));
           if (editing && selected.has(editing.id)) setEditing(null);

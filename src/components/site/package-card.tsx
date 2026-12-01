@@ -61,7 +61,17 @@ export function PackageCard({ item }: PackageCardProps) {
   const bullets = decisionBullets(item);
 
   return (
-    <Card className="h-full transition-transform duration-300 hover:-translate-y-1">
+    <Card className="h-full overflow-hidden transition-transform duration-300 hover:-translate-y-1">
+      {item.imageUrl ? (
+        <div className="aspect-[16/10] bg-[#fff7f8]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={item.imageUrl}
+            alt={displayName}
+            className="size-full object-cover"
+          />
+        </div>
+      ) : null}
       <CardHeader className="space-y-2">
         <Badge variant="secondary" className="w-fit">
           {lineBadge(item)}

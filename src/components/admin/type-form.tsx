@@ -82,7 +82,7 @@ export function TypeForm({
         <DialogHeader>
           <DialogTitle>{isEdit ? "Sửa danh mục" : "Thêm danh mục"}</DialogTitle>
           <DialogDescription>
-            Form demo UI — thay đổi chỉ áp dụng trên giao diện.
+            Thêm hoặc sửa nhãn dùng trong bộ lọc và form.
           </DialogDescription>
         </DialogHeader>
 

@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
+import { AdminImageField } from "@/components/admin/admin-image-field";
 import { AdminListHeader } from "@/components/admin/admin-list-header";
-import { AdminSubmitButton } from "@/components/admin/admin-submit-button";
+import { AdminPreviewButton } from "@/components/admin/admin-preview-button";
+import { showSavePreview } from "@/components/admin/admin-save-preview";
 import { toast } from "@/components/admin/admin-toast";
 import { useAdminFormState } from "@/components/admin/use-admin-form-state";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -46,10 +48,7 @@ export function SettingsForm() {
     "admin-settings"
   );
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!dirty) return;
-
+  function openPreview() {
     if (
       values.adminPassword &&
       values.adminPassword !== values.adminPasswordConfirm
@@ -62,24 +61,50 @@ export function SettingsForm() {
       return;
     }
 
-    setSaved(true);
-    toast({
-      title: "Đã lưu cài đặt",
-      description: "Thay đổi chỉ áp dụng trên giao diện demo.",
+    showSavePreview({
+      headline: "Xem trước cài đặt",
+      caption: values.siteName.trim() || "Viettel",
+      imageUrl: values.ogImageUrl.trim() || values.logoUrl.trim(),
+      slot: values.ogImageUrl.trim() ? "og" : "logo",
+      href: "/",
+      hrefLabel: "Xem trang chủ",
+      settings: {
+        siteName: values.siteName.trim(),
+        tagline: values.tagline.trim(),
+        logoUrl: values.logoUrl.trim() || undefined,
+        ogImageUrl: values.ogImageUrl.trim() || undefined,
+        phone: values.phone.trim(),
+        email: values.email.trim(),
+      },
+      confirmLabel: dirty ? "Lưu thay đổi" : undefined,
+      onConfirm: dirty
+        ? () => {
+            setSaved(true);
+            toast({
+              title: "Đã lưu cài đặt",
+              description: "Đã ghi nhận cấu hình trên giao diện quản trị.",
+            });
+          }
+        : undefined,
     });
+  }
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    openPreview();
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <AdminListHeader
         title="Cài đặt"
-        description="Cấu hình website demo — thay đổi không lưu vào hệ thống."
+        description="Cấu hình website — xem trước ảnh rồi mới lưu."
         action={
-          <AdminSubmitButton
+          <AdminPreviewButton
             dirty={dirty}
             saved={saved}
-            isEdit
-            createLabel="Lưu thay đổi"
+            allowWhenClean
+            onClick={openPreview}
           />
         }
       />
@@ -109,15 +134,13 @@ export function SettingsForm() {
                 onChange={(event) => setField("tagline", event.target.value)}
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="logo-url">URL logo</Label>
-              <Input
-                id="logo-url"
-                value={values.logoUrl}
-                onChange={(event) => setField("logoUrl", event.target.value)}
-                placeholder="/brand/logo.svg"
-              />
-            </div>
+            <AdminImageField
+              id="logo-url"
+              label="Logo"
+              slot="logo"
+              value={values.logoUrl}
+              onChange={(value) => setField("logoUrl", value)}
+            />
             <div className="space-y-2">
               <Label htmlFor="favicon-url">URL favicon</Label>
               <Input
@@ -204,15 +227,13 @@ export function SettingsForm() {
                 rows={3}
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="og-image">URL ảnh Open Graph</Label>
-              <Input
-                id="og-image"
-                value={values.ogImageUrl}
-                onChange={(event) => setField("ogImageUrl", event.target.value)}
-                placeholder="/og-default.jpg"
-              />
-            </div>
+            <AdminImageField
+              id="og-image"
+              label="Ảnh Open Graph"
+              slot="og"
+              value={values.ogImageUrl}
+              onChange={(value) => setField("ogImageUrl", value)}
+            />
           </CardContent>
         </Card>
 
@@ -247,7 +268,7 @@ export function SettingsForm() {
               <span>
                 <span className="font-medium">Email khi có lead mới</span>
                 <span className="mt-0.5 block text-muted-foreground">
-                  Gửi thông báo tới địa chỉ ở trên (demo).
+                  Gửi thông báo tới địa chỉ ở trên.
                 </span>
               </span>
             </label>
@@ -272,7 +293,7 @@ export function SettingsForm() {
 
         <Card className="border-transparent bg-white/80 ring-[#ee0033]/10 lg:col-span-2">
           <CardHeader>
-            <CardTitle>Tài khoản demo</CardTitle>
+            <CardTitle>Tài khoản quản trị</CardTitle>
             <CardDescription>
               Tên hiển thị và đổi mật khẩu giả lập — không kết nối đăng nhập thật.
             </CardDescription>

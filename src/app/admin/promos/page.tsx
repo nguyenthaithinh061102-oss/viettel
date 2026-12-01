@@ -9,7 +9,7 @@ export default function AdminPromosPage() {
   return (
     <PromosTable
       title="Ưu đãi"
-      description="Cập nhật ưu đãi lắp đặt (UI demo — không lưu thay đổi)."
+      description="Điều kiện và ưu đãi lắp đặt theo từng dòng sản phẩm."
     />
   );
 }

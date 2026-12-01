@@ -7,6 +7,7 @@ import { AdminListHeader } from "@/components/admin/admin-list-header";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminRowCheckbox } from "@/components/admin/admin-row-checkbox";
 import { AdminSelect } from "@/components/admin/admin-select";
+import { AdminThumb } from "@/components/admin/admin-thumb";
 import { PromoForm } from "@/components/admin/promo-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,7 @@ import {
   wifi6InstallPromos,
   wifi7InstallPromos,
 } from "@/lib/content";
-import { demoTimestamps } from "@/lib/admin-timestamps";
+import { demoImageUrl, demoTimestamps } from "@/lib/admin-timestamps";
 import { getAdminTypeOptions } from "@/lib/data";
 import type { AdminPromo, AdminPromoGroup } from "@/types";
 
@@ -38,6 +39,7 @@ const initialPromos: AdminPromo[] = [
   ...wifi6InstallPromos.map((item, index) => ({
     ...item,
     group: "wifi-6" as const,
+    imageUrl: demoImageUrl(item.id),
     ...demoTimestamps(item.id, index),
   })),
   ...wifi7InstallPromos.map((item, index) => {
@@ -46,6 +48,7 @@ const initialPromos: AdminPromo[] = [
       ...item,
       id,
       group: "wifi-7" as const,
+      imageUrl: demoImageUrl(id),
       ...demoTimestamps(id, index),
     };
   }),
@@ -55,6 +58,7 @@ const initialPromos: AdminPromo[] = [
       ...item,
       id,
       group: "doanh-nghiep" as const,
+      imageUrl: demoImageUrl(id),
       ...demoTimestamps(id, index),
     };
   }),
@@ -197,11 +201,12 @@ export function PromosTable({ title, description }: PromosTableProps) {
                     disabled={filtered.length === 0}
                   />
                 </TableHead>
+                <TableHead className="w-14">Ảnh</TableHead>
                 <TableHead>Tiêu đề</TableHead>
                 <TableHead>Mô tả</TableHead>
                 <TableHead>Nhóm</TableHead>
-                <TableHead>Ngày tạo</TableHead>
-                <TableHead>Cập nhật</TableHead>
+                <TableHead className="hidden md:table-cell">Ngày tạo</TableHead>
+                <TableHead className="hidden md:table-cell">Cập nhật</TableHead>
                 <TableHead className="text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
@@ -209,7 +214,7 @@ export function PromosTable({ title, description }: PromosTableProps) {
               {filtered.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={7}
+                    colSpan={8}
                     className="text-center text-muted-foreground"
                   >
                     Không có ưu đãi phù hợp.
@@ -217,11 +222,7 @@ export function PromosTable({ title, description }: PromosTableProps) {
                 </TableRow>
               ) : (
                 filtered.map((item) => (
-                  <TableRow
-                    key={item.id}
-                    className="cursor-pointer"
-                    onClick={() => openEdit(item)}
-                  >
+                  <TableRow key={item.id}>
                     <TableCell>
                       <AdminRowCheckbox
                         checked={selected.has(item.id)}
@@ -231,6 +232,9 @@ export function PromosTable({ title, description }: PromosTableProps) {
                         aria-label={`Chọn ${item.title}`}
                       />
                     </TableCell>
+                    <TableCell>
+                      <AdminThumb src={item.imageUrl} alt={item.title} />
+                    </TableCell>
                     <TableCell className="font-medium">{item.title}</TableCell>
                     <TableCell className="max-w-md text-muted-foreground">
                       {item.description}
@@ -238,10 +242,10 @@ export function PromosTable({ title, description }: PromosTableProps) {
                   <TableCell>
                     <Badge variant="secondary">{groupLabel[item.group]}</Badge>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground">
+                  <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                     {item.createdAt}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground">
+                  <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                     {item.updatedAt}
                   </TableCell>
                   <TableCell className="text-right">
@@ -278,7 +282,7 @@ export function PromosTable({ title, description }: PromosTableProps) {
       <AdminDeleteDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        description={`Bạn có chắc muốn xóa ${selected.size} ưu đãi đã chọn? Thao tác này chỉ áp dụng trên giao diện demo.`}
+        description={`Bạn có chắc muốn xóa ${selected.size} ưu đãi đã chọn? Không thể hoàn tác trên danh sách hiện tại.`}
         onConfirm={() => {
           setItems((prev) => prev.filter((item) => !selected.has(item.id)));
           if (editing && selected.has(editing.id)) setEditing(null);

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { AdminBulkDeleteButton } from "@/components/admin/admin-bulk-delete-button";
 import { AdminDeleteDialog } from "@/components/admin/admin-delete-dialog";
@@ -9,7 +8,8 @@ import { AdminListHeader } from "@/components/admin/admin-list-header";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminRowCheckbox } from "@/components/admin/admin-row-checkbox";
 import { AdminSelect } from "@/components/admin/admin-select";
-import { Badge } from "@/components/ui/badge";
+import { AdminStatusSelect } from "@/components/admin/admin-status-select";
+import { AdminThumb } from "@/components/admin/admin-thumb";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -24,14 +24,23 @@ import {
 } from "@/components/ui/table";
 import { getPackageDisplayName, packages as rawPackages } from "@/lib/content";
 import type { PackageCategory, ServicePackage } from "@/lib/content/types";
-import { demoTimestamps } from "@/lib/admin-timestamps";
+import { demoImageUrl, demoTimestamps, todayDate } from "@/lib/admin-timestamps";
 import { getAdminTypeOptions } from "@/lib/data";
 
-const initialPackages: ServicePackage[] = rawPackages.map((item, index) => ({
-  ...item,
-  createdAt: item.createdAt ?? demoTimestamps(item.slug, index).createdAt,
-  updatedAt: item.updatedAt ?? demoTimestamps(item.slug, index).updatedAt,
-}));
+const highlightOptions = [
+  { value: "1", label: "Nổi bật" },
+  { value: "0", label: "Thường" },
+];
+
+const initialPackages: ServicePackage[] = rawPackages.map((item, index) => {
+  const dates = demoTimestamps(item.slug, index);
+  return {
+    ...item,
+    imageUrl: item.imageUrl ?? demoImageUrl(item.category || item.slug),
+    createdAt: item.createdAt ?? dates.createdAt,
+    updatedAt: item.updatedAt ?? dates.updatedAt,
+  };
+});
 
 const categoryLabel = Object.fromEntries(
   getAdminTypeOptions("package-category").map((item) => [item.value, item.label])
@@ -47,7 +56,6 @@ type PackagesTableProps = {
 };
 
 export function PackagesTable({ title, description }: PackagesTableProps) {
-  const router = useRouter();
   const [items, setItems] = useState<ServicePackage[]>(initialPackages);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
@@ -169,13 +177,14 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
                     disabled={filtered.length === 0}
                   />
                 </TableHead>
+                <TableHead className="w-14">Ảnh</TableHead>
                 <TableHead>Tên gói</TableHead>
                 <TableHead>Danh mục</TableHead>
                 <TableHead>Giá</TableHead>
                 <TableHead>Ưu đãi</TableHead>
                 <TableHead>Nổi bật</TableHead>
-                <TableHead>Ngày tạo</TableHead>
-                <TableHead>Cập nhật</TableHead>
+                <TableHead className="hidden md:table-cell">Ngày tạo</TableHead>
+                <TableHead className="hidden md:table-cell">Cập nhật</TableHead>
                 <TableHead className="text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
@@ -183,7 +192,7 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
               {filtered.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={9}
+                    colSpan={10}
                     className="text-center text-muted-foreground"
                   >
                     Không có gói cước phù hợp.
@@ -193,11 +202,7 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
                 filtered.map((item) => {
                   const editHref = `/admin/packages/${item.slug}/edit`;
                   return (
-                    <TableRow
-                      key={item.slug}
-                      className="cursor-pointer"
-                      onClick={() => router.push(editHref)}
-                    >
+                    <TableRow key={item.slug}>
                       <TableCell>
                         <AdminRowCheckbox
                           checked={selected.has(item.slug)}
@@ -205,6 +210,12 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
                             toggleOne(item.slug, checked)
                           }
                           aria-label={`Chọn ${getPackageDisplayName(item)}`}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <AdminThumb
+                          src={item.imageUrl}
+                          alt={getPackageDisplayName(item)}
                         />
                       </TableCell>
                       <TableCell>
@@ -218,17 +229,31 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
                       <TableCell>{categoryLabel[item.category]}</TableCell>
                       <TableCell>{item.price}</TableCell>
                       <TableCell>{item.promo || "—"}</TableCell>
-                    <TableCell>
-                      {item.highlight ? (
-                        <Badge>Nổi bật</Badge>
-                      ) : (
-                        <Badge variant="secondary">Thường</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                      <TableCell>
+                        <AdminStatusSelect
+                          value={item.highlight ? "1" : "0"}
+                          options={highlightOptions}
+                          activeValue="1"
+                          aria-label={`Nổi bật ${getPackageDisplayName(item)}`}
+                          onValueChange={(next) => {
+                            setItems((prev) =>
+                              prev.map((row) =>
+                                row.slug === item.slug
+                                  ? {
+                                      ...row,
+                                      highlight: next === "1",
+                                      updatedAt: todayDate(),
+                                    }
+                                  : row
+                              )
+                            );
+                          }}
+                        />
+                      </TableCell>
+                    <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                       {item.createdAt}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                    <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                       {item.updatedAt}
                     </TableCell>
                     <TableCell className="text-right">
@@ -246,7 +271,7 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
       <AdminDeleteDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        description={`Bạn có chắc muốn xóa ${selected.size} gói cước đã chọn? Thao tác này chỉ áp dụng trên giao diện demo.`}
+        description={`Bạn có chắc muốn xóa ${selected.size} gói cước đã chọn? Không thể hoàn tác trên danh sách hiện tại.`}
         onConfirm={() => {
           setItems((prev) => prev.filter((item) => !selected.has(item.slug)));
           setSelected(new Set());

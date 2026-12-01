@@ -7,8 +7,8 @@ import { AdminListHeader } from "@/components/admin/admin-list-header";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminRowCheckbox } from "@/components/admin/admin-row-checkbox";
 import { AdminSelect } from "@/components/admin/admin-select";
+import { AdminStatusSelect } from "@/components/admin/admin-status-select";
 import { LeadForm } from "@/components/admin/lead-form";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -21,16 +21,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { todayDate } from "@/lib/admin-timestamps";
 import { getAdminTypeOptions, leads as initialLeads } from "@/lib/data";
 import type { Lead, LeadStatus } from "@/types";
 
-const statusLabel = Object.fromEntries(
-  getAdminTypeOptions("lead-status").map((item) => [item.value, item.label])
-) as Record<LeadStatus, string>;
-
-const statusOptions = getAdminTypeOptions("lead-status", {
+const statusFilterOptions = getAdminTypeOptions("lead-status", {
   allLabel: "Tất cả",
 });
+const leadStatusOptions = getAdminTypeOptions("lead-status");
 
 type LeadsTableProps = {
   title: string;
@@ -131,7 +129,7 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
               id="lead-status"
               value={status}
               onValueChange={setStatus}
-              options={statusOptions}
+              options={statusFilterOptions}
             />
           </div>
         </div>
@@ -175,8 +173,8 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
                 <TableHead>Khu vực</TableHead>
                 <TableHead>Ngày gửi</TableHead>
                 <TableHead>Trạng thái</TableHead>
-                <TableHead>Ngày tạo</TableHead>
-                <TableHead>Cập nhật</TableHead>
+                <TableHead className="hidden md:table-cell">Ngày tạo</TableHead>
+                <TableHead className="hidden md:table-cell">Cập nhật</TableHead>
                 <TableHead className="text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
@@ -192,11 +190,7 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
                 </TableRow>
               ) : (
                 filtered.map((lead) => (
-                  <TableRow
-                    key={lead.id}
-                    className="cursor-pointer"
-                    onClick={() => openEdit(lead)}
-                  >
+                  <TableRow key={lead.id}>
                     <TableCell>
                       <AdminRowCheckbox
                         checked={selected.has(lead.id)}
@@ -220,16 +214,30 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
                     <TableCell>{lead.areaName}</TableCell>
                     <TableCell>{lead.submittedAt}</TableCell>
                     <TableCell>
-                      <Badge
-                        variant={lead.status === "moi" ? "default" : "secondary"}
-                      >
-                        {statusLabel[lead.status]}
-                      </Badge>
+                      <AdminStatusSelect
+                        value={lead.status}
+                        options={leadStatusOptions}
+                        activeValue="moi"
+                        aria-label={`Trạng thái ${lead.name}`}
+                        onValueChange={(next) => {
+                          setItems((prev) =>
+                            prev.map((row) =>
+                              row.id === lead.id
+                                ? {
+                                    ...row,
+                                    status: next as LeadStatus,
+                                    updatedAt: todayDate(),
+                                  }
+                                : row
+                            )
+                          );
+                        }}
+                      />
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                    <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                       {lead.createdAt}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                    <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                       {lead.updatedAt}
                     </TableCell>
                     <TableCell className="text-right">
@@ -266,7 +274,7 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
       <AdminDeleteDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        description={`Bạn có chắc muốn xóa ${selected.size} khách đã chọn? Thao tác này chỉ áp dụng trên giao diện demo.`}
+        description={`Bạn có chắc muốn xóa ${selected.size} khách đã chọn? Không thể hoàn tác trên danh sách hiện tại.`}
         onConfirm={() => {
           setItems((prev) => prev.filter((item) => !selected.has(item.id)));
           if (editing && selected.has(editing.id)) setEditing(null);
