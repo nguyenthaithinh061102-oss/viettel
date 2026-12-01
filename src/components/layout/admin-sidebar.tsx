@@ -2,32 +2,46 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, Camera, Mail, Newspaper, Tv, Users, Wifi } from "lucide-react";
+import {
+  LayoutDashboard,
+  Settings,
+  Users,
+  ArrowLeft,
+  ClipboardList,
+  Wifi,
+  Tag,
+  FileText,
+  Boxes,
+  ListTree,
+} from "lucide-react";
 import { adminNav } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 const icons = {
-  "/admin": Wifi,
-  "/admin/truyen-hinh": Tv,
-  "/admin/camera": Camera,
-  "/admin/tin-tuc": Newspaper,
+  "/admin": LayoutDashboard,
   "/admin/users": Users,
-  "/admin/lien-he": Mail,
+  "/admin/leads": ClipboardList,
+  "/admin/products": Boxes,
+  "/admin/packages": Wifi,
+  "/admin/promos": Tag,
+  "/admin/posts": FileText,
+  "/admin/types": ListTree,
+  "/admin/settings": Settings,
 } as const;
 
 export function AdminSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="flex h-full w-64 flex-col border-r bg-sidebar text-sidebar-foreground">
-      <div className="flex h-14 items-center gap-2 border-b px-4">
+    <aside className="flex h-full w-64 flex-col border-r border-[#ee0033]/15 bg-[#fff7f8] text-foreground">
+      <div className="flex h-14 items-center gap-2 border-b border-[#ee0033]/12 px-4">
         <span className="flex size-7 items-center justify-center rounded-md bg-[#ee0033] text-xs font-bold text-white">
           V
         </span>
-        <span className="font-semibold">Admin Panel</span>
+        <span className="font-semibold tracking-tight">Bảng quản trị</span>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1 p-3">
+      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
         {adminNav.map((item) => {
           const Icon = icons[item.href as keyof typeof icons];
           const active =
@@ -42,21 +56,28 @@ export function AdminSidebar() {
               className={cn(
                 "flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors",
                 active
-                  ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-                  : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
+                  ? "bg-[#ee0033]/10 font-medium text-[#c4002a]"
+                  : "text-muted-foreground hover:bg-[#ee0033]/6 hover:text-foreground"
               )}
             >
-              {Icon ? <Icon className="size-4" /> : null}
+              {Icon ? (
+                <Icon
+                  className={cn(
+                    "size-4 shrink-0",
+                    active ? "text-[#ee0033]" : undefined
+                  )}
+                />
+              ) : null}
               {item.title}
             </Link>
           );
         })}
       </nav>
 
-      <div className="border-t p-3">
+      <div className="border-t border-[#ee0033]/12 p-3">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
+          className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-[#ee0033]/6 hover:text-foreground"
         >
           <ArrowLeft className="size-4" />
           Về trang chủ

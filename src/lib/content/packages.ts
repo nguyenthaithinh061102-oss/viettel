@@ -827,7 +827,7 @@ export const packages: ServicePackage[] = [
   },
   {
     slug: "tv-basic",
-    category: "tv",
+    category: "truyen-hinh",
     name: "Truyền hình Cơ bản",
     price: "80.000đ/tháng",
     headline: "80+ kênh",
@@ -848,7 +848,7 @@ export const packages: ServicePackage[] = [
   },
   {
     slug: "tv-family",
-    category: "tv",
+    category: "truyen-hinh",
     name: "Truyền hình Gia đình",
     price: "120.000đ/tháng",
     headline: "150+ kênh",
@@ -870,7 +870,7 @@ export const packages: ServicePackage[] = [
   },
   {
     slug: "tv-sport",
-    category: "tv",
+    category: "truyen-hinh",
     name: "Truyền hình Thể thao",
     price: "180.000đ/tháng",
     headline: "200+ kênh",

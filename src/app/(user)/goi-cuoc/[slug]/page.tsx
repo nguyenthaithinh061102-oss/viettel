@@ -49,13 +49,13 @@ export default async function PackageDetailPage({ params }: PageProps) {
   const categoryLabel =
     item.category === "internet"
       ? "Internet"
-      : item.category === "tv"
+      : item.category === "truyen-hinh"
         ? "Truyền hình"
         : "Camera";
   const categoryHref =
     item.category === "internet"
       ? "/internet"
-      : item.category === "tv"
+      : item.category === "truyen-hinh"
         ? "/truyen-hinh"
         : "/camera";
 
@@ -96,7 +96,7 @@ export default async function PackageDetailPage({ params }: PageProps) {
                 href={
                   item.category === "internet"
                     ? "/internet"
-                    : item.category === "tv"
+                    : item.category === "truyen-hinh"
                       ? "/truyen-hinh"
                       : "/camera"
                 }

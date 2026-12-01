@@ -1,0 +1,158 @@
+"use client";
+
+import { useMemo } from "react";
+import { AdminSelect } from "@/components/admin/admin-select";
+import { AdminSubmitButton } from "@/components/admin/admin-submit-button";
+import { toastSaved } from "@/components/admin/admin-toast";
+import { useAdminFormState } from "@/components/admin/use-admin-form-state";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { todayDate } from "@/lib/admin-timestamps";
+import { getAdminTypeOptions } from "@/lib/data";
+import type { Product } from "@/types";
+
+const categoryOptions = getAdminTypeOptions("product-category");
+const statusOptions = getAdminTypeOptions("product-status");
+
+type ProductFormProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  item?: Product | null;
+  onSave: (item: Product) => void;
+};
+
+export function ProductForm({
+  open,
+  onOpenChange,
+  item,
+  onSave,
+}: ProductFormProps) {
+  const isEdit = Boolean(item);
+  const initial = useMemo(
+    () => ({
+      name: item?.name ?? "",
+      description: item?.description ?? "",
+      price: item?.price ?? "",
+      category: item?.category ?? "Internet",
+      status: item?.status ?? "dang-ban",
+    }),
+    [item]
+  );
+  const { values, setField, dirty, saved } = useAdminFormState(
+    initial,
+    `${open}-${item?.id ?? "new-product"}`
+  );
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!dirty) return;
+    const now = todayDate();
+    onSave({
+      id: item?.id ?? `product-${Date.now()}`,
+      name: values.name.trim(),
+      description: values.description.trim(),
+      price: values.price.trim(),
+      category: values.category,
+      status: values.status as Product["status"],
+      createdAt: item?.createdAt ?? now,
+      updatedAt: now,
+    });
+    toastSaved(isEdit, "sản phẩm");
+    onOpenChange(false);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>
+            {isEdit ? "Sửa sản phẩm" : "Thêm sản phẩm"}
+          </DialogTitle>
+          <DialogDescription>
+            Form demo UI — thay đổi chỉ áp dụng trên giao diện.
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="product-name">Tên sản phẩm</Label>
+            <Input
+              id="product-name"
+              name="name"
+              value={values.name}
+              onChange={(event) => setField("name", event.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="product-description">Mô tả</Label>
+            <Textarea
+              id="product-description"
+              name="description"
+              value={values.description}
+              onChange={(event) => setField("description", event.target.value)}
+              rows={3}
+              required
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="product-price">Giá</Label>
+              <Input
+                id="product-price"
+                name="price"
+                value={values.price}
+                onChange={(event) => setField("price", event.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="product-category">Danh mục</Label>
+              <AdminSelect
+                id="product-category"
+                value={values.category}
+                onValueChange={(value) => setField("category", value)}
+                options={categoryOptions}
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="product-status">Trạng thái</Label>
+            <AdminSelect
+              id="product-status"
+              value={values.status}
+              onValueChange={(value) => setField("status", value)}
+              options={statusOptions}
+            />
+          </div>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              Hủy
+            </Button>
+            <AdminSubmitButton
+              dirty={dirty}
+              saved={saved}
+              isEdit={isEdit}
+              createLabel="Thêm sản phẩm"
+            />
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

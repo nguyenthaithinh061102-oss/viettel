@@ -1,4 +1,5 @@
 import { AdminGuard } from "@/components/admin/admin-guard";
+import { AdminToaster } from "@/components/admin/admin-toast";
 import { AdminMobileNav } from "@/components/layout/admin-mobile-nav";
 import { AdminSidebar } from "@/components/layout/admin-sidebar";
 
@@ -9,7 +10,7 @@ export default function AdminLayout({
 }) {
   return (
     <AdminGuard>
-      <div className="flex min-h-screen bg-muted/30">
+      <div className="flex min-h-screen bg-[#f7f2f3]">
         <div className="hidden md:block">
           <AdminSidebar />
         </div>
@@ -17,6 +18,7 @@ export default function AdminLayout({
           <AdminMobileNav />
           <div className="flex-1 overflow-auto p-4 sm:p-6">{children}</div>
         </div>
+        <AdminToaster />
       </div>
     </AdminGuard>
   );

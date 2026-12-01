@@ -21,7 +21,7 @@ export const metadata = buildMetadata({
 });
 
 export default function TvPage() {
-  const items = getPackagesByCategory("tv");
+  const items = getPackagesByCategory("truyen-hinh");
   const faqs = getFaqsByCategory("tv");
 
   return (

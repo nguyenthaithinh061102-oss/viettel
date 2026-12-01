@@ -7,14 +7,9 @@ export const metadata: Metadata = {
 
 export default function AdminUsersPage() {
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Người dùng</h1>
-        <p className="text-sm text-muted-foreground">
-          Danh sách lấy từ bảng profiles.
-        </p>
-      </div>
-      <UsersTable />
-    </div>
+    <UsersTable
+      title="Người dùng"
+      description="Danh sách demo — không lưu thay đổi."
+    />
   );
 }

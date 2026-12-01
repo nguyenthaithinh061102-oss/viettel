@@ -20,7 +20,7 @@ import { applyPackageEdit } from "@/lib/package-edits";
 
 const categoryLabel = {
   internet: "Internet",
-  tv: "Truyền hình",
+  "truyen-hinh": "Truyền hình",
   camera: "Camera",
 } as const;
 
