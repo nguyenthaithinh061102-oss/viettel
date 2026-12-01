@@ -9,7 +9,7 @@ export default function AdminTypesPage() {
   return (
     <TypesTable
       title="Danh mục / Loại"
-      description="Quản lý loại dùng cho form và bộ lọc admin (UI demo)."
+      description="Nhãn dùng cho bộ lọc và form (trạng thái, vai trò, nhóm ưu đãi…)."
     />
   );
 }

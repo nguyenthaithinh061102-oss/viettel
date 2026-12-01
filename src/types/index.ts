@@ -5,6 +5,7 @@ export type Product = {
   price: string;
   category: string;
   status: "dang-ban" | "nhap" | "luu-tru";
+  imageUrl: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -42,6 +43,7 @@ export type AdminPromo = {
   title: string;
   description: string;
   group: AdminPromoGroup;
+  imageUrl: string;
   createdAt: string;
   updatedAt: string;
 };

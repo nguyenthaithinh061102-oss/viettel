@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { ArrowLeft } from "lucide-react";
+import { AdminImageField } from "@/components/admin/admin-image-field";
+import { AdminPreviewButton } from "@/components/admin/admin-preview-button";
+import { showSavePreview } from "@/components/admin/admin-save-preview";
 import { AdminSelect } from "@/components/admin/admin-select";
-import { AdminSubmitButton } from "@/components/admin/admin-submit-button";
 import { toastSaved } from "@/components/admin/admin-toast";
 import { useAdminFormState } from "@/components/admin/use-admin-form-state";
 import { Button } from "@/components/ui/button";
@@ -43,6 +45,7 @@ export function PackageForm({ item }: PackageFormProps) {
       installFee: item?.installFee ?? "",
       promo: item?.promo ?? "",
       description: item?.description ?? "",
+      imageUrl: item?.imageUrl ?? "/hero-mascot.png",
     }),
     [item]
   );
@@ -51,11 +54,48 @@ export function PackageForm({ item }: PackageFormProps) {
     item?.slug ?? "new-package"
   );
 
+  function openPreview() {
+    const displayName =
+      values.displayName.trim() || values.name.trim() || "Gói cước";
+    const categoryLabel =
+      categoryOptions.find((option) => option.value === values.category)
+        ?.label ?? values.category;
+
+    showSavePreview({
+      headline: isEdit ? "Xem trước gói cước" : "Xem trước gói cước mới",
+      caption: displayName,
+      imageUrl: values.imageUrl.trim(),
+      slot: "card",
+      href: "/internet",
+      hrefLabel: "Mở trang Internet",
+      package: {
+        displayName,
+        code: values.name.trim(),
+        categoryLabel,
+        price: values.price.trim(),
+        headline: values.headline.trim(),
+        installFee: values.installFee.trim(),
+        promo: values.promo.trim(),
+        description: values.description.trim(),
+        imageUrl: values.imageUrl.trim() || undefined,
+      },
+      confirmLabel: dirty
+        ? isEdit
+          ? "Lưu thay đổi"
+          : "Thêm gói"
+        : undefined,
+      onConfirm: dirty
+        ? () => {
+            toastSaved(isEdit, "gói cước");
+            router.push("/admin/packages");
+          }
+        : undefined,
+    });
+  }
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!dirty) return;
-    toastSaved(isEdit, "gói cước");
-    router.push("/admin/packages");
+    openPreview();
   }
 
   return (
@@ -75,7 +115,7 @@ export function PackageForm({ item }: PackageFormProps) {
             {isEdit ? "Sửa gói cước" : "Thêm gói cước"}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Form demo UI — thay đổi không được lưu vào hệ thống.
+            Xem trước thẻ gói trên website, rồi mới lưu.
           </p>
         </div>
       </div>
@@ -89,6 +129,13 @@ export function PackageForm({ item }: PackageFormProps) {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+            <AdminImageField
+              id="pkg-image"
+              label="Ảnh gói cước"
+              slot="card"
+              value={values.imageUrl}
+              onChange={(value) => setField("imageUrl", value)}
+            />
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="pkg-name">Tên gói</Label>
@@ -181,11 +228,11 @@ export function PackageForm({ item }: PackageFormProps) {
             </div>
 
             <div className="flex flex-wrap gap-2 pt-2">
-              <AdminSubmitButton
+              <AdminPreviewButton
                 dirty={dirty}
                 saved={saved}
-                isEdit={isEdit}
-                createLabel="Thêm gói"
+                allowWhenClean
+                onClick={openPreview}
               />
               <Button
                 type="button"

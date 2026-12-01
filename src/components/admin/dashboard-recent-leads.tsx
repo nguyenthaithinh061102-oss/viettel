@@ -26,7 +26,7 @@ export function DashboardRecentLeads() {
         <div>
           <CardTitle>Khách đăng ký gần đây</CardTitle>
           <CardDescription>
-            Yêu cầu tư vấn mới nhất từ form liên hệ (demo).
+            Yêu cầu tư vấn mới nhất từ form liên hệ.
           </CardDescription>
         </div>
         <Button

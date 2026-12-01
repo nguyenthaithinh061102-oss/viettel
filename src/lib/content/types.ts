@@ -44,6 +44,7 @@ export type ServicePackage = {
   description: string;
   /** Chi tiết bảng giá Internet (nếu có) */
   internetPricing?: InternetPricing;
+  imageUrl?: string;
   createdAt?: string;
   updatedAt?: string;
 };
@@ -67,6 +68,7 @@ export type Post = {
   category: PostCategory;
   date: string;
   body: string[];
+  imageUrl?: string;
   createdAt?: string;
   updatedAt?: string;
 };

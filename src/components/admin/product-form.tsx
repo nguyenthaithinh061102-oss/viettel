@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
+import { AdminImageField } from "@/components/admin/admin-image-field";
+import { AdminPreviewButton } from "@/components/admin/admin-preview-button";
+import { showSavePreview } from "@/components/admin/admin-save-preview";
 import { AdminSelect } from "@/components/admin/admin-select";
-import { AdminSubmitButton } from "@/components/admin/admin-submit-button";
 import { toastSaved } from "@/components/admin/admin-toast";
 import { useAdminFormState } from "@/components/admin/use-admin-form-state";
 import { Button } from "@/components/ui/button";
@@ -45,6 +47,7 @@ export function ProductForm({
       price: item?.price ?? "",
       category: item?.category ?? "Internet",
       status: item?.status ?? "dang-ban",
+      imageUrl: item?.imageUrl ?? "/hero-mascot.png",
     }),
     [item]
   );
@@ -53,22 +56,55 @@ export function ProductForm({
     `${open}-${item?.id ?? "new-product"}`
   );
 
+  function openPreview() {
+    const statusLabel =
+      statusOptions.find((option) => option.value === values.status)?.label ??
+      values.status;
+
+    showSavePreview({
+      headline: isEdit ? "Xem trước sản phẩm" : "Xem trước sản phẩm mới",
+      caption: values.name.trim() || "Sản phẩm",
+      imageUrl: values.imageUrl.trim(),
+      slot: "card",
+      href: "/",
+      hrefLabel: "Xem trang chủ",
+      product: {
+        name: values.name.trim(),
+        description: values.description.trim(),
+        price: values.price.trim(),
+        category: values.category,
+        statusLabel,
+        imageUrl: values.imageUrl.trim() || undefined,
+      },
+      confirmLabel: dirty
+        ? isEdit
+          ? "Lưu thay đổi"
+          : "Thêm sản phẩm"
+        : undefined,
+      onConfirm: dirty
+        ? () => {
+            const now = todayDate();
+            onSave({
+              id: item?.id ?? `product-${Date.now()}`,
+              name: values.name.trim(),
+              description: values.description.trim(),
+              price: values.price.trim(),
+              category: values.category,
+              status: values.status as Product["status"],
+              imageUrl: values.imageUrl.trim(),
+              createdAt: item?.createdAt ?? now,
+              updatedAt: now,
+            });
+            toastSaved(isEdit, "sản phẩm");
+            onOpenChange(false);
+          }
+        : undefined,
+    });
+  }
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!dirty) return;
-    const now = todayDate();
-    onSave({
-      id: item?.id ?? `product-${Date.now()}`,
-      name: values.name.trim(),
-      description: values.description.trim(),
-      price: values.price.trim(),
-      category: values.category,
-      status: values.status as Product["status"],
-      createdAt: item?.createdAt ?? now,
-      updatedAt: now,
-    });
-    toastSaved(isEdit, "sản phẩm");
-    onOpenChange(false);
+    openPreview();
   }
 
   return (
@@ -79,11 +115,18 @@ export function ProductForm({
             {isEdit ? "Sửa sản phẩm" : "Thêm sản phẩm"}
           </DialogTitle>
           <DialogDescription>
-            Form demo UI — thay đổi chỉ áp dụng trên giao diện.
+            Kiểm tra ảnh bằng Xem trước, rồi mới lưu.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          <AdminImageField
+            id="product-image"
+            label="Ảnh sản phẩm"
+            slot="card"
+            value={values.imageUrl}
+            onChange={(value) => setField("imageUrl", value)}
+          />
           <div className="space-y-2">
             <Label htmlFor="product-name">Tên sản phẩm</Label>
             <Input
@@ -144,11 +187,11 @@ export function ProductForm({
             >
               Hủy
             </Button>
-            <AdminSubmitButton
+            <AdminPreviewButton
               dirty={dirty}
               saved={saved}
-              isEdit={isEdit}
-              createLabel="Thêm sản phẩm"
+              allowWhenClean
+              onClick={openPreview}
             />
           </DialogFooter>
         </form>

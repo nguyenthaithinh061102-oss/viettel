@@ -7,8 +7,9 @@ import { AdminListHeader } from "@/components/admin/admin-list-header";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminRowCheckbox } from "@/components/admin/admin-row-checkbox";
 import { AdminSelect } from "@/components/admin/admin-select";
+import { AdminStatusSelect } from "@/components/admin/admin-status-select";
+import { AdminThumb } from "@/components/admin/admin-thumb";
 import { ProductForm } from "@/components/admin/product-form";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -21,19 +22,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { todayDate } from "@/lib/admin-timestamps";
 import { getAdminTypeOptions, products as initialProducts } from "@/lib/data";
 import type { Product } from "@/types";
-
-const statusLabel = Object.fromEntries(
-  getAdminTypeOptions("product-status").map((item) => [item.value, item.label])
-) as Record<Product["status"], string>;
 
 const categoryOptions = getAdminTypeOptions("product-category", {
   allLabel: "Tất cả",
 });
-const statusOptions = getAdminTypeOptions("product-status", {
+const statusFilterOptions = getAdminTypeOptions("product-status", {
   allLabel: "Tất cả",
 });
+const productStatusOptions = getAdminTypeOptions("product-status");
 
 type ProductsTableProps = {
   title: string;
@@ -144,7 +143,7 @@ export function ProductsTable({ title, description }: ProductsTableProps) {
               id="product-status-filter"
               value={status}
               onValueChange={setStatus}
-              options={statusOptions}
+              options={statusFilterOptions}
             />
           </div>
         </div>
@@ -181,12 +180,13 @@ export function ProductsTable({ title, description }: ProductsTableProps) {
                     disabled={filtered.length === 0}
                   />
                 </TableHead>
+                <TableHead className="w-14">Ảnh</TableHead>
                 <TableHead>Tên sản phẩm</TableHead>
                 <TableHead>Danh mục</TableHead>
                 <TableHead>Giá</TableHead>
                 <TableHead>Trạng thái</TableHead>
-                <TableHead>Ngày tạo</TableHead>
-                <TableHead>Cập nhật</TableHead>
+                <TableHead className="hidden md:table-cell">Ngày tạo</TableHead>
+                <TableHead className="hidden md:table-cell">Cập nhật</TableHead>
                 <TableHead className="text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
@@ -194,7 +194,7 @@ export function ProductsTable({ title, description }: ProductsTableProps) {
               {filtered.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={8}
+                    colSpan={9}
                     className="text-center text-muted-foreground"
                   >
                     Không có sản phẩm phù hợp.
@@ -202,11 +202,7 @@ export function ProductsTable({ title, description }: ProductsTableProps) {
                 </TableRow>
               ) : (
                 filtered.map((product) => (
-                  <TableRow
-                    key={product.id}
-                    className="cursor-pointer"
-                    onClick={() => openEdit(product)}
-                  >
+                  <TableRow key={product.id}>
                     <TableCell>
                       <AdminRowCheckbox
                         checked={selected.has(product.id)}
@@ -217,6 +213,9 @@ export function ProductsTable({ title, description }: ProductsTableProps) {
                       />
                     </TableCell>
                     <TableCell>
+                      <AdminThumb src={product.imageUrl} alt={product.name} />
+                    </TableCell>
+                    <TableCell>
                       <div className="font-medium">{product.name}</div>
                       <div className="text-xs text-muted-foreground">
                         {product.description}
@@ -225,18 +224,30 @@ export function ProductsTable({ title, description }: ProductsTableProps) {
                     <TableCell>{product.category}</TableCell>
                     <TableCell>{product.price}</TableCell>
                     <TableCell>
-                      <Badge
-                        variant={
-                          product.status === "dang-ban" ? "default" : "secondary"
-                        }
-                      >
-                        {statusLabel[product.status]}
-                      </Badge>
+                      <AdminStatusSelect
+                        value={product.status}
+                        options={productStatusOptions}
+                        activeValue="dang-ban"
+                        aria-label={`Trạng thái ${product.name}`}
+                        onValueChange={(next) => {
+                          setItems((prev) =>
+                            prev.map((row) =>
+                              row.id === product.id
+                                ? {
+                                    ...row,
+                                    status: next as Product["status"],
+                                    updatedAt: todayDate(),
+                                  }
+                                : row
+                            )
+                          );
+                        }}
+                      />
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                    <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                       {product.createdAt}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                    <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                       {product.updatedAt}
                     </TableCell>
                     <TableCell className="text-right">
@@ -273,7 +284,7 @@ export function ProductsTable({ title, description }: ProductsTableProps) {
       <AdminDeleteDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        description={`Bạn có chắc muốn xóa ${selected.size} sản phẩm đã chọn? Thao tác này chỉ áp dụng trên giao diện demo.`}
+        description={`Bạn có chắc muốn xóa ${selected.size} sản phẩm đã chọn? Không thể hoàn tác trên danh sách hiện tại.`}
         onConfirm={() => {
           setItems((prev) => prev.filter((item) => !selected.has(item.id)));
           if (editing && selected.has(editing.id)) setEditing(null);

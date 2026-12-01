@@ -9,7 +9,7 @@ export default function AdminUsersPage() {
   return (
     <UsersTable
       title="Người dùng"
-      description="Danh sách demo — không lưu thay đổi."
+      description="Tài khoản truy cập bảng quản trị. Đổi trạng thái trên cột Trạng thái."
     />
   );
 }

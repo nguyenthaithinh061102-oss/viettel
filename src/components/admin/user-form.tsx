@@ -71,7 +71,7 @@ export function UserForm({ open, onOpenChange, item, onSave }: UserFormProps) {
             {isEdit ? "Sửa người dùng" : "Thêm người dùng"}
           </DialogTitle>
           <DialogDescription>
-            Form demo UI — thay đổi chỉ áp dụng trên giao diện.
+            Cập nhật thông tin tài khoản quản trị.
           </DialogDescription>
         </DialogHeader>
 
