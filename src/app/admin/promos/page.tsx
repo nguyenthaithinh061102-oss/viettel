@@ -9,7 +9,7 @@ export default function AdminPromosPage() {
   return (
     <PromosTable
       title="Ưu đãi"
-      description="Điều kiện và ưu đãi lắp đặt theo từng dòng sản phẩm."
+      description="Ưu đãi lắp đặt lưu trong package_edits, theo 3 nhóm Wi-Fi 6, Wi-Fi 7 và doanh nghiệp."
     />
   );
 }

@@ -60,7 +60,9 @@ function decisionBullets(item: ServicePackage): string[] {
 }
 
 export function PackageCard({ item: source }: PackageCardProps) {
-  const item = applyPackageEdit(source, usePackageEdit(source.slug));
+  const edit = usePackageEdit(source.slug);
+  if (edit?.details?.hidden) return null;
+  const item = applyPackageEdit(source, edit);
   const displayName = getPackageDisplayName(item);
   const showCode = displayName !== item.name;
   const bullets = decisionBullets(item);

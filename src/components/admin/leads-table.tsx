@@ -1,18 +1,26 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AdminBulkDeleteButton } from "@/components/admin/admin-bulk-delete-button";
 import { AdminDeleteDialog } from "@/components/admin/admin-delete-dialog";
 import { AdminListHeader } from "@/components/admin/admin-list-header";
-import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminRowCheckbox } from "@/components/admin/admin-row-checkbox";
 import { AdminSelect } from "@/components/admin/admin-select";
-import { AdminStatusSelect } from "@/components/admin/admin-status-select";
-import { LeadForm } from "@/components/admin/lead-form";
+import { AdminSortHead } from "@/components/admin/admin-sort-head";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -21,58 +29,159 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { todayDate } from "@/lib/admin-timestamps";
-import { getAdminTypeOptions, leads as initialLeads } from "@/lib/data";
-import type { Lead, LeadStatus } from "@/types";
+import { sortRows, useAdminSort } from "@/lib/admin-sort";
+import {
+  contactMessageErrorMessage,
+  deleteContactMessage,
+  fetchContactMessages,
+  setContactMessageStatus,
+  type ContactMessage,
+} from "@/lib/contact-messages";
 
-const statusFilterOptions = getAdminTypeOptions("lead-status", {
-  allLabel: "Tất cả",
-});
-const leadStatusOptions = getAdminTypeOptions("lead-status");
+type InboxStatus = "moi" | "da-xem" | "tat";
+
+type InboxLead = {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  packageName: string;
+  areaName: string;
+  note: string;
+  submittedAt: string;
+  status: InboxStatus;
+  createdAt: string;
+};
+
+const statusFilterOptions = [
+  { value: "all", label: "Tất cả" },
+  { value: "moi", label: "Mới" },
+  { value: "da-xem", label: "Đã xem" },
+  { value: "tat", label: "Đã tắt" },
+];
+
+const statusText: Record<InboxStatus, string> = {
+  moi: "Mới",
+  "da-xem": "Đã xem",
+  tat: "Đã tắt",
+};
 
 type LeadsTableProps = {
   title: string;
   description: string;
 };
 
+function inboxStatus(status: ContactMessage["status"]): InboxStatus {
+  if (status === "read") return "da-xem";
+  if (status === "off") return "tat";
+  return "moi";
+}
+
+function toLead(row: ContactMessage): InboxLead {
+  const created = new Date(row.created_at).toLocaleString("vi-VN");
+  return {
+    id: row.id,
+    name: row.name,
+    phone: row.phone,
+    email: row.email,
+    packageName: row.package_name || "—",
+    areaName: row.area_name || "—",
+    note: row.message,
+    submittedAt: created,
+    status: inboxStatus(row.status),
+    createdAt: created,
+  };
+}
+
+function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <div className="text-sm">{children}</div>
+    </div>
+  );
+}
+
 export function LeadsTable({ title, description }: LeadsTableProps) {
-  const [items, setItems] = useState(initialLeads);
+  const [items, setItems] = useState<InboxLead[]>([]);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
-  const [editing, setEditing] = useState<Lead | null>(null);
-  const [creating, setCreating] = useState(false);
+  const [viewing, setViewing] = useState<InboxLead | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    fetchContactMessages().then(({ data, error: fetchError }) => {
+      if (!mounted) return;
+      if (fetchError) {
+        setError(contactMessageErrorMessage(fetchError));
+        setItems([]);
+      } else {
+        setItems(((data ?? []) as ContactMessage[]).map(toLead));
+      }
+      setLoading(false);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((lead) => {
-      if (status !== "all" && lead.status !== status) return false;
+      if (status === "all" ? lead.status === "tat" : lead.status !== status) {
+        return false;
+      }
       if (!q) return true;
       return (
         lead.name.toLowerCase().includes(q) ||
         lead.phone.toLowerCase().includes(q) ||
         lead.email.toLowerCase().includes(q) ||
         lead.packageName.toLowerCase().includes(q) ||
-        lead.areaName.toLowerCase().includes(q)
+        lead.areaName.toLowerCase().includes(q) ||
+        lead.note.toLowerCase().includes(q)
       );
     });
   }, [items, query, status]);
 
-  const allSelected = useMemo(
+  const sort = useAdminSort("submittedAt");
+  const sorted = useMemo(
     () =>
-      filtered.length > 0 && filtered.every((item) => selected.has(item.id)),
+      sortRows(filtered, sort.direction, (lead) => {
+        switch (sort.key) {
+          case "name":
+            return lead.name;
+          case "phone":
+            return lead.phone;
+          case "email":
+            return lead.email;
+          case "packageName":
+            return lead.packageName;
+          case "areaName":
+            return lead.areaName;
+          case "status":
+            return statusText[lead.status];
+          case "createdAt":
+            return lead.createdAt;
+          default:
+            return lead.submittedAt;
+        }
+      }),
+    [filtered, sort.direction, sort.key]
+  );
+
+  const allSelected = useMemo(
+    () => filtered.length > 0 && filtered.every((item) => selected.has(item.id)),
     [filtered, selected]
   );
 
   function resetFilters() {
     setQuery("");
     setStatus("all");
-  }
-
-  function openEdit(lead: Lead) {
-    setCreating(false);
-    setEditing(lead);
   }
 
   function toggleOne(id: string, checked: boolean) {
@@ -93,24 +202,26 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
     });
   }
 
+  async function mark(next: "read" | "off") {
+    if (!viewing) return;
+    setBusy(true);
+    const { error: updateError } = await setContactMessageStatus(viewing.id, next);
+    setBusy(false);
+    if (updateError) {
+      setError(contactMessageErrorMessage(updateError));
+      return;
+    }
+    const status = inboxStatus(next);
+    setItems((prev) =>
+      prev.map((row) => (row.id === viewing.id ? { ...row, status } : row))
+    );
+    setViewing(null);
+    setError(null);
+  }
+
   return (
     <div className="space-y-6">
-      <AdminListHeader
-        title={title}
-        description={description}
-        action={
-          <Button
-            type="button"
-            className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
-            onClick={() => {
-              setEditing(null);
-              setCreating(true);
-            }}
-          >
-            Thêm khách
-          </Button>
-        }
-      />
+      <AdminListHeader title={title} description={description} />
 
       <div className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:max-w-xl">
@@ -136,149 +247,176 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">
-            Hiển thị {filtered.length}/{items.length} khách đăng ký
+            {loading
+              ? "Đang tải tin nhắn liên hệ…"
+              : `Hiển thị ${filtered.length}/${items.filter((item) => item.status !== "tat").length} khách đăng ký`}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <AdminBulkDeleteButton
               count={selected.size}
               onClick={() => setConfirmDelete(true)}
             />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={resetFilters}
-            >
+            <Button type="button" variant="outline" size="sm" onClick={resetFilters}>
               Xóa bộ lọc
             </Button>
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-10">
-                  <Checkbox
-                    checked={allSelected}
-                    onCheckedChange={(checked) => toggleAll(Boolean(checked))}
-                    aria-label="Chọn tất cả"
-                    disabled={filtered.length === 0}
-                  />
-                </TableHead>
-                <TableHead>Họ tên</TableHead>
-                <TableHead>SĐT</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Gói quan tâm</TableHead>
-                <TableHead>Khu vực</TableHead>
-                <TableHead>Ngày gửi</TableHead>
-                <TableHead>Trạng thái</TableHead>
-                <TableHead className="hidden md:table-cell">Ngày tạo</TableHead>
-                <TableHead className="hidden md:table-cell">Cập nhật</TableHead>
-                <TableHead className="text-right">Thao tác</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.length === 0 ? (
+        {error ? (
+          <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
+        {loading ? <Skeleton className="h-40 w-full" /> : null}
+        {!loading && !error ? (
+          <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell
-                    colSpan={11}
-                    className="text-center text-muted-foreground"
-                  >
-                    Không có khách đăng ký phù hợp.
-                  </TableCell>
+                  <TableHead className="w-10">
+                    <Checkbox
+                      checked={allSelected}
+                      onCheckedChange={(checked) => toggleAll(Boolean(checked))}
+                      aria-label="Chọn tất cả"
+                      disabled={filtered.length === 0}
+                    />
+                  </TableHead>
+                  <AdminSortHead label="Họ tên" column="name" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                  <AdminSortHead label="SĐT" column="phone" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                  <AdminSortHead label="Email" column="email" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                  <AdminSortHead label="Gói quan tâm" column="packageName" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                  <AdminSortHead label="Khu vực" column="areaName" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                  <AdminSortHead label="Ngày gửi" column="submittedAt" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                  <AdminSortHead label="Trạng thái" column="status" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
                 </TableRow>
-              ) : (
-                filtered.map((lead) => (
-                  <TableRow key={lead.id}>
-                    <TableCell>
-                      <AdminRowCheckbox
-                        checked={selected.has(lead.id)}
-                        onCheckedChange={(checked) =>
-                          toggleOne(lead.id, checked)
-                        }
-                        aria-label={`Chọn ${lead.name}`}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <div className="font-medium">{lead.name}</div>
-                      {lead.note ? (
-                        <div className="max-w-[180px] truncate text-xs text-muted-foreground">
-                          {lead.note}
-                        </div>
-                      ) : null}
-                    </TableCell>
-                    <TableCell>{lead.phone}</TableCell>
-                    <TableCell>{lead.email || "—"}</TableCell>
-                    <TableCell>{lead.packageName}</TableCell>
-                    <TableCell>{lead.areaName}</TableCell>
-                    <TableCell>{lead.submittedAt}</TableCell>
-                    <TableCell>
-                      <AdminStatusSelect
-                        value={lead.status}
-                        options={leadStatusOptions}
-                        activeValue="moi"
-                        aria-label={`Trạng thái ${lead.name}`}
-                        onValueChange={(next) => {
-                          setItems((prev) =>
-                            prev.map((row) =>
-                              row.id === lead.id
-                                ? {
-                                    ...row,
-                                    status: next as LeadStatus,
-                                    updatedAt: todayDate(),
-                                  }
-                                : row
-                            )
-                          );
-                        }}
-                      />
-                    </TableCell>
-                    <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
-                      {lead.createdAt}
-                    </TableCell>
-                    <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
-                      {lead.updatedAt}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <AdminRowActions onEdit={() => openEdit(lead)} />
+              </TableHeader>
+              <TableBody>
+                {filtered.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={8} className="text-center text-muted-foreground">
+                      {items.length === 0
+                        ? "Chưa có tin nhắn. Khách gửi form Liên hệ sẽ hiện ở đây."
+                        : "Không có khách đăng ký phù hợp."}
                     </TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
+                ) : (
+                  sorted.map((lead) => (
+                    <TableRow
+                      key={lead.id}
+                      className="cursor-pointer"
+                      onClick={() => setViewing(lead)}
+                    >
+                      <TableCell onClick={(event) => event.stopPropagation()}>
+                        <AdminRowCheckbox
+                          checked={selected.has(lead.id)}
+                          onCheckedChange={(checked) => toggleOne(lead.id, checked)}
+                          aria-label={`Chọn ${lead.name}`}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <div className="font-medium">{lead.name}</div>
+                        {lead.note ? (
+                          <div className="max-w-[220px] truncate text-xs text-muted-foreground">
+                            {lead.note}
+                          </div>
+                        ) : null}
+                      </TableCell>
+                      <TableCell>{lead.phone}</TableCell>
+                      <TableCell>{lead.email || "—"}</TableCell>
+                      <TableCell>{lead.packageName}</TableCell>
+                      <TableCell>{lead.areaName}</TableCell>
+                      <TableCell className="whitespace-nowrap">{lead.submittedAt}</TableCell>
+                      <TableCell>
+                        <Badge variant={lead.status === "moi" ? "default" : "secondary"}>
+                          {statusText[lead.status]}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        ) : null}
       </div>
 
-      <LeadForm
-        open={creating || Boolean(editing)}
-        onOpenChange={(open) => {
-          if (!open) {
-            setCreating(false);
-            setEditing(null);
-          }
-        }}
-        item={editing}
-        onSave={(next) => {
-          setItems((prev) => {
-            const index = prev.findIndex((row) => row.id === next.id);
-            if (index === -1) return [next, ...prev];
-            const copy = [...prev];
-            copy[index] = next;
-            return copy;
-          });
-        }}
-      />
+      <Dialog open={Boolean(viewing)} onOpenChange={(open) => !open && setViewing(null)}>
+        <DialogContent className="sm:max-w-lg">
+          {viewing ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>{viewing.name}</DialogTitle>
+                <DialogDescription>
+                  Tin nhắn khách gửi lúc {viewing.submittedAt}. Thông tin này chỉ để xem.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Detail label="Số điện thoại">
+                  <a href={`tel:${viewing.phone}`} className="text-[#ee0033] hover:underline">
+                    {viewing.phone}
+                  </a>
+                </Detail>
+                <Detail label="Email">
+                  {viewing.email ? (
+                    <a href={`mailto:${viewing.email}`} className="hover:underline">
+                      {viewing.email}
+                    </a>
+                  ) : (
+                    "—"
+                  )}
+                </Detail>
+                <Detail label="Gói quan tâm">{viewing.packageName}</Detail>
+                <Detail label="Khu vực">{viewing.areaName}</Detail>
+                <Detail label="Trạng thái">{statusText[viewing.status]}</Detail>
+                <Detail label="Ngày gửi">{viewing.submittedAt}</Detail>
+              </div>
+              <Detail label="Khách muốn">
+                <p className="whitespace-pre-wrap rounded-lg bg-muted/50 p-3">
+                  {viewing.note || "Khách không để thêm lời nhắn."}
+                </p>
+              </Detail>
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy || viewing.status !== "moi"}
+                  onClick={() => void mark("read")}
+                >
+                  Đã xem
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={busy || viewing.status === "tat"}
+                  onClick={() => void mark("off")}
+                >
+                  Tắt đi
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setViewing(null)}>
+                  Đóng
+                </Button>
+              </DialogFooter>
+            </>
+          ) : null}
+        </DialogContent>
+      </Dialog>
 
       <AdminDeleteDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        description={`Bạn có chắc muốn xóa ${selected.size} khách đã chọn? Không thể hoàn tác trên danh sách hiện tại.`}
+        description={`Xóa ${selected.size} tin nhắn khỏi database? Không khôi phục được.`}
         onConfirm={() => {
-          setItems((prev) => prev.filter((item) => !selected.has(item.id)));
-          if (editing && selected.has(editing.id)) setEditing(null);
-          setSelected(new Set());
+          const ids = [...selected];
+          void Promise.all(ids.map((id) => deleteContactMessage(id))).then((results) => {
+            const failed = results.find((result) => result.error);
+            if (failed?.error) {
+              setError(contactMessageErrorMessage(failed.error));
+              return;
+            }
+            setItems((prev) => prev.filter((item) => !selected.has(item.id)));
+            if (viewing && selected.has(viewing.id)) setViewing(null);
+            setSelected(new Set());
+          });
         }}
       />
     </div>

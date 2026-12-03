@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import { AdminSortHead } from "@/components/admin/admin-sort-head";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { sortRows, useAdminSort } from "@/lib/admin-sort";
 import {
   contactMessageErrorMessage,
   deleteContactMessage,
@@ -30,6 +32,25 @@ export function ContactMessagesTable() {
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const sort = useAdminSort("created_at");
+  const sorted = useMemo(
+    () =>
+      sortRows(rows, sort.direction, (row) => {
+        switch (sort.key) {
+          case "name":
+            return row.name;
+          case "phone":
+            return row.phone;
+          case "place":
+            return `${row.package_name} ${row.area_name}`;
+          case "status":
+            return row.status === "new" ? "Mới" : "Đã xem";
+          default:
+            return row.created_at;
+        }
+      }),
+    [rows, sort.direction, sort.key]
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -115,15 +136,15 @@ export function ContactMessagesTable() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Thời gian</TableHead>
-                <TableHead>Họ tên</TableHead>
-                <TableHead>Điện thoại</TableHead>
-                <TableHead>Gói / khu vực</TableHead>
-                <TableHead>Trạng thái</TableHead>
+                <AdminSortHead label="Thời gian" column="created_at" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                <AdminSortHead label="Họ tên" column="name" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                <AdminSortHead label="Điện thoại" column="phone" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                <AdminSortHead label="Gói / khu vực" column="place" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                <AdminSortHead label="Trạng thái" column="status" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((row) => {
+              {sorted.map((row) => {
                 const open = openId === row.id;
                 return (
                   <Fragment key={row.id}>

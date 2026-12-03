@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Trash2 } from "lucide-react";
 import { AdminBulkDeleteButton } from "@/components/admin/admin-bulk-delete-button";
 import { AdminDeleteDialog } from "@/components/admin/admin-delete-dialog";
 import { AdminListHeader } from "@/components/admin/admin-list-header";
@@ -10,7 +10,9 @@ import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminRowCheckbox } from "@/components/admin/admin-row-checkbox";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminStatusSelect } from "@/components/admin/admin-status-select";
+import { AdminSortHead } from "@/components/admin/admin-sort-head";
 import { AdminThumb } from "@/components/admin/admin-thumb";
+import { toast } from "@/components/admin/admin-toast";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -28,9 +30,12 @@ import { getPackageDisplayName, packages as rawPackages } from "@/lib/content";
 import type { PackageCategory, ServicePackage } from "@/lib/content/types";
 import { demoImageUrl, demoTimestamps, todayDate } from "@/lib/admin-timestamps";
 import { getAdminTypeOptions } from "@/lib/data";
+import { priceSortValue, sortRows, useAdminSort } from "@/lib/admin-sort";
+import { ensureStoredPromos } from "@/lib/promo-edits";
 import {
   applyPackageEdit,
   fetchPackageEdits,
+  hidePackageEdits,
   packageEditErrorMessage,
   seedCatalogPackageEdits,
   type PackageEdit,
@@ -103,18 +108,22 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
       const edits = new Map(
         ((data ?? []) as PackageEdit[]).map((row) => [row.slug, row])
       );
+      void ensureStoredPromos([...edits.values()]);
       setItems(
-        rawPackages.map((item, index) => {
+        rawPackages.flatMap((item, index) => {
           const edit = edits.get(item.slug);
+          if (edit?.details?.hidden) return [];
           const merged = applyPackageEdit(item, edit);
           const demo = demoTimestamps(item.slug, index);
-          return {
-            ...merged,
-            createdAt: demo.createdAt,
-            updatedAt: edit?.updated_at
-              ? new Date(edit.updated_at).toLocaleString("vi-VN")
-              : demo.updatedAt,
-          };
+          return [
+            {
+              ...merged,
+              createdAt: demo.createdAt,
+              updatedAt: edit?.updated_at
+                ? new Date(edit.updated_at).toLocaleString("vi-VN")
+                : demo.updatedAt,
+            },
+          ];
         })
       );
       if (seeded.inserted > 0) {
@@ -143,6 +152,30 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
       );
     });
   }, [items, query, category]);
+
+  const sort = useAdminSort("name");
+  const sorted = useMemo(
+    () =>
+      sortRows(filtered, sort.direction, (item) => {
+        switch (sort.key) {
+          case "category":
+            return categoryLabel[item.category] ?? item.category;
+          case "price":
+            return priceSortValue(item.price);
+          case "promo":
+            return item.promo ?? "";
+          case "highlight":
+            return item.highlight ? 1 : 0;
+          case "createdAt":
+            return item.createdAt ?? "";
+          case "updatedAt":
+            return item.updatedAt ?? "";
+          default:
+            return getPackageDisplayName(item);
+        }
+      }),
+    [filtered, sort.direction, sort.key]
+  );
 
   const allSelected = useMemo(
     () =>
@@ -275,13 +308,13 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
                   />
                 </TableHead>
                 <TableHead className="w-14">Ảnh</TableHead>
-                <TableHead>Tên gói</TableHead>
-                <TableHead>Danh mục</TableHead>
-                <TableHead>Giá</TableHead>
-                <TableHead>Ưu đãi</TableHead>
-                <TableHead>Nổi bật</TableHead>
-                <TableHead className="hidden md:table-cell">Ngày tạo</TableHead>
-                <TableHead className="hidden md:table-cell">Cập nhật</TableHead>
+                <AdminSortHead label="Tên gói" column="name" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                <AdminSortHead label="Danh mục" column="category" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                <AdminSortHead label="Giá" column="price" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                <AdminSortHead label="Ưu đãi" column="promo" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                <AdminSortHead label="Nổi bật" column="highlight" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                <AdminSortHead label="Ngày tạo" column="createdAt" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} className="hidden md:table-cell" />
+                <AdminSortHead label="Cập nhật" column="updatedAt" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} className="hidden md:table-cell" />
                 <TableHead className="text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
@@ -296,7 +329,7 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
                   </TableCell>
                 </TableRow>
               ) : (
-                filtered.map((item) => {
+                sorted.map((item) => {
                   const editHref = `/admin/packages/${item.slug}/edit`;
                   return (
                     <TableRow key={item.slug}>
@@ -373,6 +406,18 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
                           <ExternalLink className="size-4" />
                         </Button>
                         <AdminRowActions editHref={editHref} />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label="Xóa gói cước"
+                          onClick={() => {
+                            setSelected(new Set([item.slug]));
+                            setConfirmDelete(true);
+                          }}
+                        >
+                          <Trash2 className="size-4 text-[#ee0033]" />
+                        </Button>
                       </div>
                     </TableCell>
                     </TableRow>
@@ -388,10 +433,21 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
       <AdminDeleteDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        description={`Ẩn ${selected.size} gói khỏi danh sách này. Dòng trong database vẫn giữ nguyên.`}
+        description={`Xóa ${selected.size} gói đã chọn khỏi danh sách và trang web.`}
         onConfirm={() => {
-          setItems((prev) => prev.filter((item) => !selected.has(item.slug)));
-          setSelected(new Set());
+          const slugs = Array.from(selected);
+          void hidePackageEdits(slugs).then((result) => {
+            if (result.error) {
+              toast({
+                title: "Chưa xóa được gói cước",
+                description: packageEditErrorMessage(result.error),
+                tone: "destructive",
+              });
+              return;
+            }
+            setItems((prev) => prev.filter((item) => !selected.has(item.slug)));
+            setSelected(new Set());
+          });
         }}
       />
     </div>

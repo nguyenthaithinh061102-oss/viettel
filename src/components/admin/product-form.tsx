@@ -5,7 +5,7 @@ import { AdminImageField } from "@/components/admin/admin-image-field";
 import { AdminPreviewButton } from "@/components/admin/admin-preview-button";
 import { showSavePreview } from "@/components/admin/admin-save-preview";
 import { AdminSelect } from "@/components/admin/admin-select";
-import { toastSaved } from "@/components/admin/admin-toast";
+import { toast, toastSaved } from "@/components/admin/admin-toast";
 import { useAdminFormState } from "@/components/admin/use-admin-form-state";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,7 +30,7 @@ type ProductFormProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   item?: Product | null;
-  onSave: (item: Product) => void;
+  onSave: (item: Product) => Promise<string | null>;
 };
 
 export function ProductForm({
@@ -84,8 +84,8 @@ export function ProductForm({
       onConfirm: dirty
         ? () => {
             const now = todayDate();
-            onSave({
-              id: item?.id ?? `product-${Date.now()}`,
+            void onSave({
+              id: item?.id ?? "",
               name: values.name.trim(),
               description: values.description.trim(),
               price: values.price.trim(),
@@ -94,9 +94,18 @@ export function ProductForm({
               imageUrl: values.imageUrl.trim(),
               createdAt: item?.createdAt ?? now,
               updatedAt: now,
+            }).then((error) => {
+              if (error) {
+                toast({
+                  title: "Chưa lưu được sản phẩm",
+                  description: error,
+                  tone: "destructive",
+                });
+                return;
+              }
+              toastSaved(isEdit, "sản phẩm");
+              onOpenChange(false);
             });
-            toastSaved(isEdit, "sản phẩm");
-            onOpenChange(false);
           }
         : undefined,
     });
@@ -185,7 +194,7 @@ export function ProductForm({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Hủy
+              Quay lại
             </Button>
             <AdminPreviewButton
               dirty={dirty}

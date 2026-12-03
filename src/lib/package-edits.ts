@@ -29,6 +29,7 @@ export type PackageEditDetails = {
   category?: "internet" | "tv" | "camera";
   code?: string;
   image_url?: string;
+  hidden?: boolean;
 };
 
 export type PackageEdit = {
@@ -250,6 +251,31 @@ export async function seedCatalogPackageEdits() {
     .insert(rows);
 
   return { error: insertError, inserted: insertError ? 0 : rows.length };
+}
+
+export async function hidePackageEdits(slugs: string[]) {
+  const supabase = createSupabaseBrowserClient();
+  const { data, error } = await supabase
+    .from("package_edits")
+    .select(columns)
+    .in("slug", slugs);
+  if (error) return { error };
+
+  const bySlug = new Map(
+    ((data ?? []) as PackageEdit[]).map((row) => [row.slug, row])
+  );
+  for (const slug of slugs) {
+    const row = bySlug.get(slug);
+    const saved = await savePackageEdit({
+      slug,
+      display_name: row?.display_name ?? "",
+      price: row?.price ?? "",
+      description: row?.description ?? "",
+      details: { ...(row?.details ?? {}), hidden: true },
+    });
+    if (saved.error) return saved;
+  }
+  return { error: null };
 }
 
 export async function fetchPackageEdits() {

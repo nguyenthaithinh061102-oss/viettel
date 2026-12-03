@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { FaqAccordion } from "@/components/site/faq-accordion";
 import { PostCard } from "@/components/site/post-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { Faq, Post } from "@/lib/content";
+import { asPostCategory, type Faq, type Post } from "@/lib/content";
 import { fetchPublishedPosts, type SitePost } from "@/lib/site-posts";
 
 type NewsTabsProps = {
@@ -13,13 +13,15 @@ type NewsTabsProps = {
 };
 
 function toPost(row: SitePost): Post {
+  const category = asPostCategory(row.category);
   return {
     slug: row.slug,
     title: row.title,
     excerpt: row.excerpt || row.content.slice(0, 140),
-    category: "tu-van",
-    date: row.created_at,
-    body: row.content.split(/\n+/),
+    category,
+    date: row.created_at?.slice(0, 10) ?? "",
+    body: row.content.split(/\n\n+/).filter(Boolean),
+    imageUrl: row.image_url || undefined,
   };
 }
 
@@ -37,7 +39,7 @@ export function NewsTabs({ posts, faqs }: NewsTabsProps) {
     };
   }, []);
 
-  const allPosts = [...livePosts, ...posts];
+  const allPosts = livePosts.length > 0 ? livePosts : posts;
 
   return (
     <Tabs defaultValue="posts">

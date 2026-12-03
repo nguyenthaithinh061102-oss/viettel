@@ -5,7 +5,7 @@ import { AdminImageField } from "@/components/admin/admin-image-field";
 import { AdminPreviewButton } from "@/components/admin/admin-preview-button";
 import { showSavePreview } from "@/components/admin/admin-save-preview";
 import { AdminSelect } from "@/components/admin/admin-select";
-import { toastSaved } from "@/components/admin/admin-toast";
+import { toast, toastSaved } from "@/components/admin/admin-toast";
 import { useAdminFormState } from "@/components/admin/use-admin-form-state";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,7 +29,7 @@ type PromoFormProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   item?: AdminPromo | null;
-  onSave: (item: AdminPromo) => void;
+  onSave: (item: AdminPromo) => Promise<string | null>;
 };
 
 export function PromoForm({ open, onOpenChange, item, onSave }: PromoFormProps) {
@@ -74,7 +74,7 @@ export function PromoForm({ open, onOpenChange, item, onSave }: PromoFormProps) 
       onConfirm: dirty
         ? () => {
             const now = todayDate();
-            onSave({
+            void onSave({
               id: item?.id ?? `promo-${Date.now()}`,
               title: values.title.trim(),
               description: values.description.trim(),
@@ -82,9 +82,18 @@ export function PromoForm({ open, onOpenChange, item, onSave }: PromoFormProps) 
               imageUrl: values.imageUrl.trim(),
               createdAt: item?.createdAt ?? now,
               updatedAt: now,
+            }).then((error) => {
+              if (error) {
+                toast({
+                  title: "Chưa lưu được ưu đãi",
+                  description: error,
+                  tone: "destructive",
+                });
+                return;
+              }
+              toastSaved(isEdit, "ưu đãi");
+              onOpenChange(false);
             });
-            toastSaved(isEdit, "ưu đãi");
-            onOpenChange(false);
           }
         : undefined,
     });
@@ -150,7 +159,7 @@ export function PromoForm({ open, onOpenChange, item, onSave }: PromoFormProps) 
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Hủy
+              Quay lại
             </Button>
             <AdminPreviewButton
               dirty={dirty}

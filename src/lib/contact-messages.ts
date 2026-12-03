@@ -10,7 +10,7 @@ export type ContactMessage = {
   area_slug: string;
   area_name: string;
   message: string;
-  status: "new" | "read";
+  status: "new" | "read" | "off";
   created_at: string;
 };
 
@@ -50,6 +50,10 @@ export function contactMessageErrorMessage(error: {
 
   if (error.message.includes("email invalid")) {
     return "Email chưa hợp lệ.";
+  }
+
+  if (error.message.includes("contact_messages_status_check")) {
+    return "Chưa tắt được tin nhắn. Mở SQL Editor và chạy supabase/migrations/017_contact_message_off.sql.";
   }
 
   if (error.message.includes("name required")) {
@@ -120,6 +124,59 @@ export async function fetchContactMessages() {
     .from("contact_messages")
     .select(columns)
     .order("created_at", { ascending: false });
+}
+
+export async function updateContactMessage(
+  id: string,
+  input: ContactMessageInput & { status: ContactMessage["status"] }
+) {
+  const row = normalizeContactMessage(input);
+  const invalid = validateContactMessage(row);
+
+  if (invalid) {
+    return { data: null, error: { message: invalid } };
+  }
+
+  const supabase = createSupabaseBrowserClient();
+  return supabase
+    .from("contact_messages")
+    .update({ ...row, status: input.status })
+    .eq("id", id);
+}
+
+export async function createAdminContactMessage(
+  input: ContactMessageInput & { status: ContactMessage["status"] }
+) {
+  const row = normalizeContactMessage(input);
+  const invalid = validateContactMessage(row);
+
+  if (invalid) {
+    return { data: null, error: { message: invalid } };
+  }
+
+  const supabase = createSupabaseBrowserClient();
+  const inserted = await supabase
+    .from("contact_messages")
+    .insert(row)
+    .select("id")
+    .single();
+
+  if (inserted.error || !inserted.data || input.status === "new") {
+    return inserted;
+  }
+
+  return supabase
+    .from("contact_messages")
+    .update({ status: "read" })
+    .eq("id", inserted.data.id);
+}
+
+export async function setContactMessageStatus(
+  id: string,
+  status: ContactMessage["status"]
+) {
+  const supabase = createSupabaseBrowserClient();
+  return supabase.from("contact_messages").update({ status }).eq("id", id);
 }
 
 export async function markContactMessageRead(id: string) {

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ClipboardList, FileText, Tag, Wifi } from "lucide-react";
 import {
   Card,
@@ -13,16 +16,49 @@ import {
   wifi6InstallPromos,
   wifi7InstallPromos,
 } from "@/lib/content";
-import { leads } from "@/lib/data";
+import { fetchContactMessages } from "@/lib/contact-messages";
+import { fetchPackageEdits } from "@/lib/package-edits";
+import { fetchAllPosts } from "@/lib/site-posts";
 
 const promoCount =
   wifi6InstallPromos.length +
   wifi7InstallPromos.length +
   businessInstallPromos.length;
 
-const newLeadCount = leads.filter((lead) => lead.status === "moi").length;
+export function StatCards() {
+  const [leadCount, setLeadCount] = useState(0);
+  const [newLeadCount, setNewLeadCount] = useState(0);
+  const [postCount, setPostCount] = useState(posts.length);
+  const [storedPromoCount, setStoredPromoCount] = useState(promoCount);
 
-const stats = [
+  useEffect(() => {
+    let mounted = true;
+    fetchContactMessages().then(({ data, error }) => {
+      if (!mounted || error || !data) return;
+      setLeadCount(data.length);
+      setNewLeadCount(data.filter((row) => row.status === "new").length);
+    });
+    fetchAllPosts().then(({ data, error }) => {
+      if (!mounted || error || !data) return;
+      setPostCount(data.length);
+    });
+    fetchPackageEdits().then(({ data, error }) => {
+      if (!mounted || error || !data) return;
+      const promoRows = data.filter((row) => row.slug.startsWith("__promo_"));
+      if (promoRows.length === 0) return;
+      setStoredPromoCount(
+        promoRows.reduce(
+          (sum, row) => sum + (row.details?.items?.length ?? 0),
+          0
+        )
+      );
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const stats = [
   {
     title: "Gói cước",
     value: String(packages.length),
@@ -33,7 +69,7 @@ const stats = [
   },
   {
     title: "Bài viết",
-    value: String(posts.length),
+    value: String(postCount),
     change: "Tin tức & hỏi đáp",
     icon: FileText,
     href: "/admin/posts",
@@ -41,7 +77,7 @@ const stats = [
   },
   {
     title: "Khách đăng ký",
-    value: String(leads.length),
+    value: String(leadCount),
     change: `${newLeadCount} mới cần liên hệ`,
     icon: ClipboardList,
     href: "/admin/leads",
@@ -49,7 +85,7 @@ const stats = [
   },
   {
     title: "Ưu đãi",
-    value: String(promoCount),
+    value: String(storedPromoCount),
     change: "3 nhóm lắp đặt",
     icon: Tag,
     href: "/admin/promos",
@@ -57,7 +93,6 @@ const stats = [
   },
 ];
 
-export function StatCards() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {stats.map((stat) => (

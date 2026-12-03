@@ -321,7 +321,7 @@ export function PackageForm({ item }: PackageFormProps) {
                 nativeButton={false}
                 render={<Link href="/admin/packages" />}
               >
-                Hủy
+                Quay lại
               </Button>
             </div>
           </form>

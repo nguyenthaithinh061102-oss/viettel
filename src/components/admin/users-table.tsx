@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AdminListHeader } from "@/components/admin/admin-list-header";
 import { AdminSelect } from "@/components/admin/admin-select";
+import { AdminSortHead } from "@/components/admin/admin-sort-head";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { sortRows, useAdminSort } from "@/lib/admin-sort";
 import { getAdminTypeOptions } from "@/lib/data";
 import {
   fetchProfiles,
@@ -92,6 +94,26 @@ export function UsersTable({ title, description }: UsersTableProps) {
     });
   }, [items, query, role]);
 
+  const sort = useAdminSort("name");
+  const sorted = useMemo(
+    () =>
+      sortRows(filtered, sort.direction, (user) => {
+        switch (sort.key) {
+          case "email":
+            return user.email;
+          case "role":
+            return roleLabel[user.role] ?? user.role;
+          case "createdAt":
+            return user.createdAt;
+          case "updatedAt":
+            return user.updatedAt;
+          default:
+            return user.name;
+        }
+      }),
+    [filtered, sort.direction, sort.key]
+  );
+
   return (
     <div className="space-y-6">
       <AdminListHeader title={title} description={description} />
@@ -150,11 +172,11 @@ export function UsersTable({ title, description }: UsersTableProps) {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Họ tên</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Vai trò</TableHead>
-                  <TableHead>Ngày tạo</TableHead>
-                  <TableHead>Đăng nhập gần nhất</TableHead>
+                  <AdminSortHead label="Họ tên" column="name" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                  <AdminSortHead label="Email" column="email" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                  <AdminSortHead label="Vai trò" column="role" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                  <AdminSortHead label="Ngày tạo" column="createdAt" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
+                  <AdminSortHead label="Đăng nhập gần nhất" column="updatedAt" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -170,7 +192,7 @@ export function UsersTable({ title, description }: UsersTableProps) {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filtered.map((user) => (
+                  sorted.map((user) => (
                     <TableRow key={user.id}>
                       <TableCell className="font-medium">{user.name}</TableCell>
                       <TableCell>{user.email}</TableCell>

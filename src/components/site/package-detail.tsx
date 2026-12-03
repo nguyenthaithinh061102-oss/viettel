@@ -37,15 +37,23 @@ type PackageDetailProps = {
 };
 
 export function PackageDetail({ item: source }: PackageDetailProps) {
-  const item = applyPackageEdit(source, usePackageEdit(source.slug));
+  const edit = usePackageEdit(source.slug);
+  const item = applyPackageEdit(source, edit);
+  const promoLine = getPackagePromoLine(item);
+  const savedPromos = useInstallPromos(promoLine ?? "wifi6");
+  if (edit?.details?.hidden) {
+    return (
+      <p className="mx-auto max-w-6xl px-4 py-14 text-sm text-muted-foreground">
+        Gói cước này đã được gỡ khỏi danh sách.
+      </p>
+    );
+  }
   const displayName = getPackageDisplayName(item);
   const tel = contactInfo.phone.replace(/\s/g, "");
   const pricing = item.internetPricing;
   const hasCombo = Boolean(
     pricing?.comboEntertainment && pricing?.comboPremium
   );
-  const promoLine = getPackagePromoLine(item);
-  const savedPromos = useInstallPromos(promoLine ?? "wifi6");
   const promos = promoLine
     ? (savedPromos ?? getInstallPromosForPackage(item))
     : [];
