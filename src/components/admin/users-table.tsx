@@ -124,10 +124,15 @@ export function UsersTable({ title, description }: UsersTableProps) {
               ? "Đang tải từ bảng profiles…"
               : `Hiển thị ${filtered.length}/${items.length} người dùng`}
           </p>
-          <Button type="button" variant="outline" size="sm" onClick={() => {
-            setQuery("");
-            setRole("all");
-          }}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setQuery("");
+              setRole("all");
+            }}
+          >
             Xóa bộ lọc
           </Button>
         </div>
@@ -172,7 +177,9 @@ export function UsersTable({ title, description }: UsersTableProps) {
                       <TableCell>
                         <Badge
                           variant={
-                            user.role === "quan-tri-vien" ? "default" : "secondary"
+                            user.role === "quan-tri-vien"
+                              ? "default"
+                              : "secondary"
                           }
                         >
                           {roleLabel[user.role]}

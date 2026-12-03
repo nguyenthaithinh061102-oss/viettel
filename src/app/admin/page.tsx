@@ -31,11 +31,13 @@ export default function AdminDashboardPage() {
         <DashboardRecentLeads />
         <Card className="border-transparent bg-white/80 ring-[#ee0033]/10">
           <CardHeader>
-            <CardTitle>Ghi chú hệ thống</CardTitle>
+            <CardTitle>Hướng dẫn nhanh</CardTitle>
             <CardDescription>
-              Đây là giao diện quản trị demo với dữ liệu mẫu. Thống kê và danh
-              sách khách chưa lưu thật — khi có backend, các thẻ tổng quan sẽ
-              lấy số liệu trực tiếp từ hệ thống.
+              Dùng <span className="font-medium text-foreground">Gói cước</span>{" "}
+              cho bảng giá trên website.{" "}
+              <span className="font-medium text-foreground">Danh mục SP</span>{" "}
+              dành cho sản phẩm / thiết bị nội bộ. Sửa dòng bằng biểu tượng bút;
+              đổi trạng thái trực tiếp trên cột trạng thái.
             </CardDescription>
           </CardHeader>
         </Card>

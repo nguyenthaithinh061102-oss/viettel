@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft } from "lucide-react";
+import { AdminImageField } from "@/components/admin/admin-image-field";
+import { AdminPreviewButton } from "@/components/admin/admin-preview-button";
+import { showSavePreview } from "@/components/admin/admin-save-preview";
 import { AdminSelect } from "@/components/admin/admin-select";
-import { AdminSubmitButton } from "@/components/admin/admin-submit-button";
 import { toastSaved } from "@/components/admin/admin-toast";
 import { useAdminFormState } from "@/components/admin/use-admin-form-state";
 import { Button } from "@/components/ui/button";
@@ -55,6 +57,7 @@ export function PackageForm({ item }: PackageFormProps) {
       installFee: source?.installFee ?? "",
       promo: source?.promo ?? "",
       description: source?.description ?? "",
+      imageUrl: source?.imageUrl ?? "/hero-mascot.png",
     }),
     [source]
   );
@@ -86,8 +89,7 @@ export function PackageForm({ item }: PackageFormProps) {
     };
   }, [item]);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function persist() {
     if (!dirty || pending) return;
 
     setPending(true);
@@ -112,6 +114,7 @@ export function PackageForm({ item }: PackageFormProps) {
       installFee: values.installFee.trim(),
       promo: values.promo.trim(),
       description: values.description.trim(),
+      imageUrl: values.imageUrl.trim() || undefined,
     };
 
     const edit = toPackageEdit(next);
@@ -136,6 +139,41 @@ export function PackageForm({ item }: PackageFormProps) {
     router.push("/admin/packages");
   }
 
+  function openPreview() {
+    const displayName =
+      values.displayName.trim() || values.name.trim() || "Gói cước";
+    const categoryLabel =
+      categoryOptions.find((option) => option.value === values.category)
+        ?.label ?? values.category;
+
+    showSavePreview({
+      headline: isEdit ? "Xem trước gói cước" : "Xem trước gói cước mới",
+      caption: displayName,
+      imageUrl: values.imageUrl.trim(),
+      slot: "card",
+      href: "/internet",
+      hrefLabel: "Mở trang Internet",
+      package: {
+        displayName,
+        code: values.name.trim(),
+        categoryLabel,
+        price: values.price.trim(),
+        headline: values.headline.trim(),
+        installFee: values.installFee.trim(),
+        promo: values.promo.trim(),
+        description: values.description.trim(),
+        imageUrl: values.imageUrl.trim() || undefined,
+      },
+      confirmLabel: dirty ? (pending ? "Đang lưu..." : isEdit ? "Lưu thay đổi" : "Thêm gói") : undefined,
+      onConfirm: dirty ? () => void persist() : undefined,
+    });
+  }
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    openPreview();
+  }
+
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex flex-wrap items-center gap-3">
@@ -153,7 +191,7 @@ export function PackageForm({ item }: PackageFormProps) {
             {isEdit ? "Sửa gói cước" : "Thêm gói cước"}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Thay đổi được lưu vào database và hiện trên website.
+            Xem trước thẻ gói, rồi lưu vào database để hiện trên website.
           </p>
         </div>
       </div>
@@ -172,6 +210,13 @@ export function PackageForm({ item }: PackageFormProps) {
                 {error}
               </p>
             ) : null}
+            <AdminImageField
+              id="pkg-image"
+              label="Ảnh gói cước"
+              slot="card"
+              value={values.imageUrl}
+              onChange={(value) => setField("imageUrl", value)}
+            />
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="pkg-name">Tên gói</Label>
@@ -264,11 +309,11 @@ export function PackageForm({ item }: PackageFormProps) {
             </div>
 
             <div className="flex flex-wrap gap-2 pt-2">
-              <AdminSubmitButton
+              <AdminPreviewButton
                 dirty={dirty && !pending && ready}
                 saved={saved}
-                isEdit={isEdit}
-                createLabel={pending ? "Đang lưu..." : "Thêm gói"}
+                allowWhenClean={ready && !pending}
+                onClick={openPreview}
               />
               <Button
                 type="button"

@@ -44,8 +44,8 @@ export function AdminDeleteDialog({
               onConfirm();
               onOpenChange(false);
               toast({
-                title: "Đã xóa (demo)",
-                description: "Mục đã được gỡ khỏi danh sách giao diện.",
+                title: "Đã xóa",
+                description: "Mục đã được gỡ khỏi danh sách.",
                 tone: "destructive",
               });
             }}

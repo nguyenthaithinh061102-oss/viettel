@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { ArrowLeft } from "lucide-react";
+import { AdminImageField } from "@/components/admin/admin-image-field";
+import { AdminPreviewButton } from "@/components/admin/admin-preview-button";
+import { showSavePreview } from "@/components/admin/admin-save-preview";
 import { AdminSelect } from "@/components/admin/admin-select";
-import { AdminSubmitButton } from "@/components/admin/admin-submit-button";
 import { toastSaved } from "@/components/admin/admin-toast";
 import { useAdminFormState } from "@/components/admin/use-admin-form-state";
 import { Button } from "@/components/ui/button";
@@ -39,6 +41,7 @@ export function PostForm({ item }: PostFormProps) {
       date: item?.date ?? "",
       excerpt: item?.excerpt ?? "",
       body: item?.body.join("\n\n") ?? "",
+      imageUrl: item?.imageUrl ?? "/hero-mascot.png",
     }),
     [item]
   );
@@ -47,11 +50,54 @@ export function PostForm({ item }: PostFormProps) {
     item?.slug ?? "new-post"
   );
 
+  function openPreview() {
+    const title = values.title.trim() || "Bài viết";
+    const body = values.body
+      .split(/\n\s*\n/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const categoryLabel =
+      categoryOptions.find((option) => option.value === values.category)
+        ?.label ?? values.category;
+    const dateLabel = values.date
+      ? new Date(values.date).toLocaleDateString("vi-VN")
+      : "Chưa chọn ngày";
+    const liveHref = values.slug.trim()
+      ? `/tin-tuc/${values.slug.trim()}`
+      : "/tin-tuc";
+
+    showSavePreview({
+      headline: isEdit ? "Xem trước bài viết" : "Xem trước bài viết mới",
+      caption: title,
+      imageUrl: values.imageUrl.trim(),
+      slot: "card",
+      href: liveHref,
+      hrefLabel: "Mở trang tin tức",
+      article: {
+        title,
+        excerpt: values.excerpt.trim(),
+        categoryLabel,
+        dateLabel,
+        body,
+        imageUrl: values.imageUrl.trim() || undefined,
+      },
+      confirmLabel: dirty
+        ? isEdit
+          ? "Lưu thay đổi"
+          : "Thêm bài viết"
+        : undefined,
+      onConfirm: dirty
+        ? () => {
+            toastSaved(isEdit, "bài viết");
+            router.push("/admin/posts");
+          }
+        : undefined,
+    });
+  }
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!dirty) return;
-    toastSaved(isEdit, "bài viết");
-    router.push("/admin/posts");
+    openPreview();
   }
 
   return (
@@ -71,7 +117,7 @@ export function PostForm({ item }: PostFormProps) {
             {isEdit ? "Sửa bài viết" : "Thêm bài viết"}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Form demo UI — thay đổi không được lưu vào hệ thống.
+            Xem trước bố cục trang tin tức thật, rồi mới lưu.
           </p>
         </div>
       </div>
@@ -85,6 +131,13 @@ export function PostForm({ item }: PostFormProps) {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+            <AdminImageField
+              id="post-image"
+              label="Ảnh bài viết"
+              slot="card"
+              value={values.imageUrl}
+              onChange={(value) => setField("imageUrl", value)}
+            />
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
                 <Label htmlFor="post-title">Tiêu đề</Label>
@@ -154,11 +207,11 @@ export function PostForm({ item }: PostFormProps) {
             </div>
 
             <div className="flex flex-wrap gap-2 pt-2">
-              <AdminSubmitButton
+              <AdminPreviewButton
                 dirty={dirty}
                 saved={saved}
-                isEdit={isEdit}
-                createLabel="Thêm bài viết"
+                allowWhenClean
+                onClick={openPreview}
               />
               <Button
                 type="button"

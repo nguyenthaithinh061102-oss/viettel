@@ -7,8 +7,8 @@ import { AdminListHeader } from "@/components/admin/admin-list-header";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminRowCheckbox } from "@/components/admin/admin-row-checkbox";
 import { AdminSelect } from "@/components/admin/admin-select";
+import { AdminStatusSelect } from "@/components/admin/admin-status-select";
 import { TypeForm } from "@/components/admin/type-form";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { todayDate } from "@/lib/admin-timestamps";
 import {
   adminTypeDomainLabel,
   adminTypes as initialAdminTypes,
@@ -38,6 +39,11 @@ const activeFilterOptions = [
   { value: "all", label: "Tất cả" },
   { value: "active", label: "Đang dùng" },
   { value: "inactive", label: "Ẩn" },
+];
+
+const activeStatusOptions = [
+  { value: "1", label: "Đang dùng" },
+  { value: "0", label: "Ẩn" },
 ];
 
 type TypesTableProps = {
@@ -191,8 +197,8 @@ export function TypesTable({ title, description }: TypesTableProps) {
                 <TableHead>Mã</TableHead>
                 <TableHead>Nhóm</TableHead>
                 <TableHead>Trạng thái</TableHead>
-                <TableHead>Ngày tạo</TableHead>
-                <TableHead>Cập nhật</TableHead>
+                <TableHead className="hidden md:table-cell">Ngày tạo</TableHead>
+                <TableHead className="hidden md:table-cell">Cập nhật</TableHead>
                 <TableHead className="text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
@@ -208,11 +214,7 @@ export function TypesTable({ title, description }: TypesTableProps) {
                 </TableRow>
               ) : (
                 filtered.map((item) => (
-                  <TableRow
-                    key={item.id}
-                    className="cursor-pointer"
-                    onClick={() => openEdit(item)}
-                  >
+                  <TableRow key={item.id}>
                     <TableCell>
                       <AdminRowCheckbox
                         checked={selected.has(item.id)}
@@ -225,15 +227,31 @@ export function TypesTable({ title, description }: TypesTableProps) {
                     <TableCell className="font-medium">{item.label}</TableCell>
                     <TableCell className="font-mono text-xs">{item.value}</TableCell>
                     <TableCell>{adminTypeDomainLabel[item.domain]}</TableCell>
-                  <TableCell>
-                    <Badge variant={item.active ? "default" : "secondary"}>
-                      {item.active ? "Đang dùng" : "Ẩn"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground">
+                    <TableCell>
+                      <AdminStatusSelect
+                        value={item.active ? "1" : "0"}
+                        options={activeStatusOptions}
+                        activeValue="1"
+                        aria-label={`Trạng thái ${item.label}`}
+                        onValueChange={(next) => {
+                          setItems((prev) =>
+                            prev.map((row) =>
+                              row.id === item.id
+                                ? {
+                                    ...row,
+                                    active: next === "1",
+                                    updatedAt: todayDate(),
+                                  }
+                                : row
+                            )
+                          );
+                        }}
+                      />
+                    </TableCell>
+                  <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                     {item.createdAt}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground">
+                  <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                     {item.updatedAt}
                   </TableCell>
                   <TableCell className="text-right">
@@ -273,7 +291,7 @@ export function TypesTable({ title, description }: TypesTableProps) {
       <AdminDeleteDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        description={`Bạn có chắc muốn xóa ${selected.size} danh mục đã chọn? Thao tác này chỉ áp dụng trên giao diện demo.`}
+        description={`Bạn có chắc muốn xóa ${selected.size} danh mục đã chọn? Không thể hoàn tác trên danh sách hiện tại.`}
         onConfirm={() => {
           setItems((prev) => prev.filter((item) => !selected.has(item.id)));
           if (editing && selected.has(editing.id)) setEditing(null);

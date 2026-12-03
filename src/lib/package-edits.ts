@@ -28,6 +28,7 @@ export type PackageEditDetails = {
   custom?: boolean;
   category?: "internet" | "tv" | "camera";
   code?: string;
+  image_url?: string;
 };
 
 export type PackageEdit = {
@@ -81,6 +82,7 @@ export function applyPackageEdit(
   return {
     ...item,
     name: text(details.code, item.name),
+    imageUrl: text(details.image_url, item.imageUrl ?? "") || undefined,
     price: text(edit.price, item.price),
     description: text(edit.description, item.description),
     displayName: text(edit.display_name, item.displayName ?? ""),
@@ -200,6 +202,7 @@ export function toPackageEdit(item: ServicePackage): PackageEdit {
       conditions: item.conditions.join("\n"),
       code: item.name,
       category: storedCategory(item.category),
+      image_url: item.imageUrl ?? "",
       area_zone: pricing?.areaZone ?? "",
       equipment: pricing?.equipment ?? "",
       standalone: pricing?.standalone ?? "",

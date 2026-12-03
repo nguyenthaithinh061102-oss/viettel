@@ -69,6 +69,16 @@ export default async function PostDetailPage({ params }: PageProps) {
       />
       <article className="py-14">
         <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
+          {post.imageUrl ? (
+            <div className="mb-8 overflow-hidden rounded-xl bg-[#fff7f8] ring-1 ring-[#ee0033]/10">
+              {/* eslint-disable-next-line @next/next/no-img-element -- content imageUrl may be static or remote */}
+              <img
+                src={post.imageUrl}
+                alt={post.title}
+                className="aspect-[16/9] w-full object-cover"
+              />
+            </div>
+          ) : null}
           <div className="mb-6 flex flex-wrap items-center gap-2">
             <Badge variant="secondary">{categoryLabel[post.category]}</Badge>
             <time className="text-sm text-muted-foreground">

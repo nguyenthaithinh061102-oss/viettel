@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { AdminBulkDeleteButton } from "@/components/admin/admin-bulk-delete-button";
 import { AdminDeleteDialog } from "@/components/admin/admin-delete-dialog";
@@ -9,6 +8,7 @@ import { AdminListHeader } from "@/components/admin/admin-list-header";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminRowCheckbox } from "@/components/admin/admin-row-checkbox";
 import { AdminSelect } from "@/components/admin/admin-select";
+import { AdminThumb } from "@/components/admin/admin-thumb";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -24,13 +24,14 @@ import {
 } from "@/components/ui/table";
 import { posts as rawPosts } from "@/lib/content";
 import type { Post, PostCategory } from "@/lib/content/types";
-import { demoTimestamps } from "@/lib/admin-timestamps";
+import { demoImageUrl, demoTimestamps } from "@/lib/admin-timestamps";
 import { getAdminTypeOptions } from "@/lib/data";
 
 const initialPosts: Post[] = rawPosts.map((item, index) => {
   const demo = demoTimestamps(item.slug, index);
   return {
     ...item,
+    imageUrl: item.imageUrl ?? demoImageUrl(item.category || item.slug),
     createdAt: item.createdAt ?? item.date ?? demo.createdAt,
     updatedAt: item.updatedAt ?? demo.updatedAt,
   };
@@ -50,7 +51,6 @@ type PostsTableProps = {
 };
 
 export function PostsTable({ title, description }: PostsTableProps) {
-  const router = useRouter();
   const [items, setItems] = useState<Post[]>(initialPosts);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
@@ -170,11 +170,12 @@ export function PostsTable({ title, description }: PostsTableProps) {
                     disabled={filtered.length === 0}
                   />
                 </TableHead>
+                <TableHead className="w-14">Ảnh</TableHead>
                 <TableHead>Tiêu đề</TableHead>
                 <TableHead>Danh mục</TableHead>
-                <TableHead>Ngày tạo</TableHead>
-                <TableHead>Cập nhật</TableHead>
-                <TableHead>Tóm tắt</TableHead>
+                <TableHead className="hidden md:table-cell">Ngày tạo</TableHead>
+                <TableHead className="hidden md:table-cell">Cập nhật</TableHead>
+                <TableHead className="hidden lg:table-cell">Tóm tắt</TableHead>
                 <TableHead className="text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
@@ -182,7 +183,7 @@ export function PostsTable({ title, description }: PostsTableProps) {
               {filtered.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={7}
+                    colSpan={8}
                     className="text-center text-muted-foreground"
                   >
                     Không có bài viết phù hợp.
@@ -192,11 +193,7 @@ export function PostsTable({ title, description }: PostsTableProps) {
                 filtered.map((item) => {
                   const editHref = `/admin/posts/${item.slug}/edit`;
                   return (
-                    <TableRow
-                      key={item.slug}
-                      className="cursor-pointer"
-                      onClick={() => router.push(editHref)}
-                    >
+                    <TableRow key={item.slug}>
                       <TableCell>
                         <AdminRowCheckbox
                           checked={selected.has(item.slug)}
@@ -205,6 +202,9 @@ export function PostsTable({ title, description }: PostsTableProps) {
                           }
                           aria-label={`Chọn ${item.title}`}
                         />
+                      </TableCell>
+                      <TableCell>
+                        <AdminThumb src={item.imageUrl} alt={item.title} />
                       </TableCell>
                       <TableCell>
                         <div className="font-medium">{item.title}</div>
@@ -217,13 +217,13 @@ export function PostsTable({ title, description }: PostsTableProps) {
                           {categoryLabel[item.category]}
                         </Badge>
                       </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                    <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                       {item.createdAt}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
+                    <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                       {item.updatedAt}
                     </TableCell>
-                    <TableCell className="max-w-xs truncate text-muted-foreground">
+                    <TableCell className="hidden max-w-xs truncate text-muted-foreground lg:table-cell">
                       {item.excerpt}
                     </TableCell>
                       <TableCell className="text-right">
@@ -241,7 +241,7 @@ export function PostsTable({ title, description }: PostsTableProps) {
       <AdminDeleteDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        description={`Bạn có chắc muốn xóa ${selected.size} bài viết đã chọn? Thao tác này chỉ áp dụng trên giao diện demo.`}
+        description={`Bạn có chắc muốn xóa ${selected.size} bài viết đã chọn? Không thể hoàn tác trên danh sách hiện tại.`}
         onConfirm={() => {
           setItems((prev) => prev.filter((item) => !selected.has(item.slug)));
           setSelected(new Set());

@@ -1,3 +1,15 @@
+/** Demo cover image by category / seed (local public asset). */
+export function demoImageUrl(seed: string) {
+  const key = seed.toLowerCase();
+  if (key.includes("camera") || key.includes("iot")) {
+    return "/hero-mascot.png";
+  }
+  if (key.includes("tv") || key.includes("truyen") || key.includes("uu-dai")) {
+    return "/hero-mascot.png";
+  }
+  return "/hero-mascot.png";
+}
+
 /** Today's date as YYYY-MM-DD (local). */
 export function todayDate() {
   const now = new Date();

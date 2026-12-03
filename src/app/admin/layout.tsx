@@ -1,4 +1,5 @@
 import { AdminGuard } from "@/components/admin/admin-guard";
+import { AdminSavePreviewHost } from "@/components/admin/admin-save-preview";
 import { AdminToaster } from "@/components/admin/admin-toast";
 import { AdminMobileNav } from "@/components/layout/admin-mobile-nav";
 import { AdminSidebar } from "@/components/layout/admin-sidebar";
@@ -19,6 +20,7 @@ export default function AdminLayout({
           <div className="flex-1 overflow-auto p-4 sm:p-6">{children}</div>
         </div>
         <AdminToaster />
+        <AdminSavePreviewHost />
       </div>
     </AdminGuard>
   );
