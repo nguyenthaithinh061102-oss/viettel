@@ -64,7 +64,7 @@ function AccountMenu({ isAdmin }: { isAdmin: boolean }) {
         className="size-10 rounded-md border-2 border-[#0b1220] bg-white text-[#0b1220] shadow-[0_0_0_1px_#fff] hover:bg-white hover:text-[#0b1220] aria-expanded:bg-white"
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label="T�i kho?n"
+        aria-label="Tài khoản"
         onClick={() => setOpen((value) => !value)}
       >
         <CircleUser className="size-5" />
@@ -87,7 +87,7 @@ function AccountMenu({ isAdmin }: { isAdmin: boolean }) {
               onClick={() => setOpen(false)}
             >
               <Shield className="size-4" />
-              Qu?n tr?
+              Quản trị
             </Link>
           ) : null}
           <button
@@ -107,7 +107,7 @@ function AccountMenu({ isAdmin }: { isAdmin: boolean }) {
             }}
           >
             <LogOut className="size-4" />
-            {pending ? "�ang tho�t..." : "�ang xu?t"}
+            {pending ? "Đang thoát..." : "Đăng xuất"}
           </button>
         </div>
       ) : null}
@@ -216,14 +216,14 @@ export function SiteHeader() {
                 variant="outline"
                 className="border-[#ee0033]/25 bg-white text-[#333] hover:border-[#ee0033]/40 hover:bg-[#fff7f8] hover:text-[#ee0033]"
               >
-                �ang nh?p
+                Đăng nhập
               </Button>
               <Button
                 nativeButton={false}
                 render={<Link href="/register" />}
                 className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
               >
-                �ang k�
+                Đăng ký
               </Button>
             </>
           )}
@@ -240,7 +240,7 @@ export function SiteHeader() {
             }
           >
             <Menu className="size-5" />
-            <span className="sr-only">M? menu</span>
+            <span className="sr-only">Mở menu</span>
           </SheetTrigger>
           <SheetContent side="right" className="w-[280px]">
             <SheetHeader>
@@ -249,7 +249,7 @@ export function SiteHeader() {
             <nav className="mt-4 flex flex-col gap-4 px-4">
               <div>
                 <p className="mb-1 px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                  D?ch v? ch�nh
+                  Dịch vụ chính
                 </p>
                 {primaryNav.map((item) => (
                   <Link
@@ -269,7 +269,7 @@ export function SiteHeader() {
               </div>
               <div>
                 <p className="mb-1 px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                  H? tr?
+                  Hỗ trợ
                 </p>
                 {supportNav.map((item) => (
                   <Link
@@ -316,14 +316,14 @@ export function SiteHeader() {
                     onClick={() => setOpen(false)}
                     className="rounded-md px-3 py-2 text-sm hover:bg-[#fff7f8]"
                   >
-                    �ang nh?p
+                    Đăng nhập
                   </Link>
                   <Link
                     href="/register"
                     onClick={() => setOpen(false)}
                     className="rounded-md px-3 py-2 text-sm font-medium text-[#ee0033] hover:bg-[#fff0f3]"
                   >
-                    �ang k�
+                    Đăng ký
                   </Link>
                 </div>
               )}
