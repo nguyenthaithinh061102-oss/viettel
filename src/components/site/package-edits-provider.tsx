@@ -15,8 +15,10 @@ import type {
 import {
   customPackageFromEdit,
   fetchPackageEdits,
+  packageFromStoredEdit,
   type PackageEdit,
 } from "@/lib/package-edits";
+import { settingsFromEdit, siteSettingsSlug } from "@/lib/site-settings";
 
 const PackageEditsContext = createContext<{
   edits: Record<string, PackageEdit>;
@@ -54,6 +56,11 @@ export function PackageEditsProvider({ children }: { children: ReactNode }) {
   );
 }
 
+export function useSiteSettings() {
+  const { edits } = useContext(PackageEditsContext);
+  return settingsFromEdit(edits[siteSettingsSlug]);
+}
+
 export function usePackageEdit(slug: string) {
   const { edits } = useContext(PackageEditsContext);
   return edits[slug] ?? null;
@@ -61,6 +68,14 @@ export function usePackageEdit(slug: string) {
 
 export function usePackageEditsReady() {
   return useContext(PackageEditsContext).ready;
+}
+
+export function useStoredPackages(category?: PackageCategory) {
+  const { edits } = useContext(PackageEditsContext);
+  return Object.values(edits)
+    .map((row) => packageFromStoredEdit(row))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item))
+    .filter((item) => !category || item.category === category);
 }
 
 export function useCustomPackages(category: PackageCategory) {

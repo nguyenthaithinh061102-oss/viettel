@@ -8,19 +8,14 @@ import {
   usePackageEdit,
   usePackageEditsReady,
 } from "@/components/site/package-edits-provider";
-import { getPackageBySlug, getPackageDisplayName } from "@/lib/content";
-import { applyPackageEdit, customPackageFromEdit } from "@/lib/package-edits";
+import { getPackageDisplayName } from "@/lib/content";
+import { packageFromStoredEdit } from "@/lib/package-edits";
 
 function PackageView() {
   const slug = useSearchParams().get("slug") ?? "";
   const ready = usePackageEditsReady();
   const edit = usePackageEdit(slug);
-  const source = slug ? getPackageBySlug(slug) : undefined;
-  const item = source
-    ? applyPackageEdit(source, edit)
-    : edit
-      ? customPackageFromEdit(edit)
-      : null;
+  const item = edit ? packageFromStoredEdit(edit) : null;
 
   if (!ready) return null;
 
@@ -37,13 +32,13 @@ function PackageView() {
   const categoryLabel =
     item.category === "internet"
       ? "Internet"
-      : item.category === "tv"
+      : item.category === "truyen-hinh"
         ? "Truyền hình"
         : "Camera";
   const categoryHref =
     item.category === "internet"
       ? "/internet"
-      : item.category === "tv"
+      : item.category === "truyen-hinh"
         ? "/truyen-hinh"
         : "/camera";
   const displayName = getPackageDisplayName(item);

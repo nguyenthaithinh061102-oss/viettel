@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Trash2 } from "lucide-react";
+import Link from "next/link";
+import { ExternalLink, Trash2 } from "lucide-react";
+import { useAdminAccess } from "@/components/admin/admin-access";
 import { AdminBulkDeleteButton } from "@/components/admin/admin-bulk-delete-button";
 import { AdminDeleteDialog } from "@/components/admin/admin-delete-dialog";
 import { AdminListHeader } from "@/components/admin/admin-list-header";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
-import { AdminRowCheckbox } from "@/components/admin/admin-row-checkbox";
+import { AdminRowCheckbox, AdminSelectHead } from "@/components/admin/admin-row-checkbox";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminSortHead } from "@/components/admin/admin-sort-head";
 import { AdminThumb } from "@/components/admin/admin-thumb";
@@ -14,7 +16,6 @@ import { toast } from "@/components/admin/admin-toast";
 import { PromoForm } from "@/components/admin/promo-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -42,12 +43,17 @@ const groupOptions = getAdminTypeOptions("promo-group", {
   allLabel: "Tất cả",
 });
 
+function publicPromoHref(item: AdminPromo) {
+  return `/internet#uu-dai-item-${encodeURIComponent(item.id)}`;
+}
+
 type PromosTableProps = {
   title: string;
   description: string;
 };
 
 export function PromosTable({ title, description }: PromosTableProps) {
+  const { canEdit } = useAdminAccess();
   const [items, setItems] = useState<AdminPromo[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -141,16 +147,30 @@ export function PromosTable({ title, description }: PromosTableProps) {
         title={title}
         description={description}
         action={
-          <Button
-            type="button"
-            className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
-            onClick={() => {
-              setEditing(null);
-              setCreating(true);
-            }}
-          >
-            Thêm ưu đãi
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={
+                <Link href="/internet#uu-dai" target="_blank" rel="noopener noreferrer" />
+              }
+            >
+              <ExternalLink className="size-4" />
+              Xem trên web
+            </Button>
+            {canEdit ? (
+              <Button
+                type="button"
+                className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
+                onClick={() => {
+                  setEditing(null);
+                  setCreating(true);
+                }}
+              >
+                Thêm ưu đãi
+              </Button>
+            ) : null}
+          </div>
         }
       />
 
@@ -202,25 +222,22 @@ export function PromosTable({ title, description }: PromosTableProps) {
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
+        <div className="min-w-0 overflow-hidden rounded-xl ring-1 ring-foreground/10">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-10">
-                  <Checkbox
-                    checked={allSelected}
-                    onCheckedChange={(checked) => toggleAll(Boolean(checked))}
-                    aria-label="Chọn tất cả"
-                    disabled={filtered.length === 0}
-                  />
-                </TableHead>
+                <AdminSelectHead
+                  checked={allSelected}
+                  disabled={filtered.length === 0}
+                  onCheckedChange={toggleAll}
+                />
                 <TableHead className="w-14">Ảnh</TableHead>
                 <AdminSortHead label="Tiêu đề" column="title" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
                 <AdminSortHead label="Mô tả" column="description" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
                 <AdminSortHead label="Nhóm" column="group" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
                 <AdminSortHead label="Ngày tạo" column="createdAt" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} className="hidden md:table-cell" />
                 <AdminSortHead label="Cập nhật" column="updatedAt" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} className="hidden md:table-cell" />
-                <TableHead className="text-right">Thao tác</TableHead>
+                <TableHead className="text-right whitespace-nowrap">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -236,21 +253,21 @@ export function PromosTable({ title, description }: PromosTableProps) {
               ) : (
                 sorted.map((item) => (
                   <TableRow key={item.id}>
-                    <TableCell>
-                      <AdminRowCheckbox
-                        checked={selected.has(item.id)}
-                        onCheckedChange={(checked) =>
-                          toggleOne(item.id, checked)
-                        }
-                        aria-label={`Chọn ${item.title}`}
-                      />
-                    </TableCell>
+                    <AdminRowCheckbox
+                      checked={selected.has(item.id)}
+                      onCheckedChange={(checked) =>
+                        toggleOne(item.id, checked)
+                      }
+                      aria-label={`Chọn ${item.title}`}
+                    />
                     <TableCell>
                       <AdminThumb src={item.imageUrl} alt={item.title} />
                     </TableCell>
                     <TableCell className="font-medium">{item.title}</TableCell>
-                    <TableCell className="max-w-md text-muted-foreground">
-                      {item.description}
+                    <TableCell className="text-muted-foreground">
+                      <p className="max-w-[15rem] truncate" title={item.description}>
+                        {item.description}
+                      </p>
                     </TableCell>
                   <TableCell>
                     <Badge variant="secondary">{groupLabel[item.group]}</Badge>
@@ -261,21 +278,39 @@ export function PromosTable({ title, description }: PromosTableProps) {
                   <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                     {item.updatedAt}
                   </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      <AdminRowActions onEdit={() => openEdit(item)} />
+                  <TableCell className="whitespace-nowrap text-right">
+                    <div className="inline-flex items-center justify-end gap-1">
                       <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Xóa ưu đãi"
-                        onClick={() => {
-                          setSelected(new Set([item.id]));
-                          setConfirmDelete(true);
-                        }}
+                        variant="outline"
+                        size="sm"
+                        nativeButton={false}
+                        render={
+                          <Link
+                            href={publicPromoHref(item)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          />
+                        }
+                        title={`Mở nhóm ${groupLabel[item.group]} trên trang Internet`}
                       >
-                        <Trash2 className="size-4 text-[#ee0033]" />
+                        <ExternalLink className="size-4" />
+                        Xem trên web
                       </Button>
+                      <AdminRowActions onEdit={() => openEdit(item)} />
+                      {canEdit ? (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label="Xóa ưu đãi"
+                          onClick={() => {
+                            setSelected(new Set([item.id]));
+                            setConfirmDelete(true);
+                          }}
+                        >
+                          <Trash2 className="size-4 text-[#ee0033]" />
+                        </Button>
+                      ) : null}
                     </div>
                   </TableCell>
                   </TableRow>
@@ -310,23 +345,33 @@ export function PromosTable({ title, description }: PromosTableProps) {
       <AdminDeleteDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        description={`Bạn có chắc muốn xóa ${selected.size} ưu đãi đã chọn? Thay đổi được ghi vào bảng package_edits.`}
-        onConfirm={() => {
+        description={`Bạn có chắc muốn xóa ${selected.size} ưu đãi đã chọn? Ưu đãi sẽ được gỡ khỏi website.`}
+        successTitle="Đã xóa ưu đãi"
+        successDescription="Ưu đãi đã được gỡ khỏi trang Internet."
+        onConfirm={async () => {
           const picked = items.filter((item) => selected.has(item.id));
-          void deleteAdminPromos(picked).then(async (result) => {
-            if (result.error) {
-              toast({
-                title: "Chưa xóa được ưu đãi",
-                description: result.error.message,
-                tone: "destructive",
-              });
-              return;
-            }
-            const loaded = await loadAdminPromos();
-            if (!loaded.error) setItems(loaded.items);
-            if (editing && selected.has(editing.id)) setEditing(null);
-            setSelected(new Set());
-          });
+          const result = await deleteAdminPromos(picked);
+          if (result.error) {
+            toast({
+              title: "Chưa xóa được ưu đãi",
+              description: result.error.message,
+              tone: "destructive",
+            });
+            return false;
+          }
+          const loaded = await loadAdminPromos();
+          if (loaded.error) {
+            toast({
+              title: "Đã xóa nhưng chưa tải lại danh sách",
+              description: loaded.error,
+              tone: "destructive",
+            });
+            return false;
+          }
+          setItems(loaded.items);
+          if (editing && selected.has(editing.id)) setEditing(null);
+          setSelected(new Set());
+          return true;
         }}
       />
     </div>

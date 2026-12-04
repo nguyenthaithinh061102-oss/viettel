@@ -1,4 +1,5 @@
-import { asPostCategory, type PostCategory } from "@/lib/content/types";
+import { asPostCategory, type Post, type PostCategory } from "@/lib/content/types";
+import { plainDataError } from "@/lib/plain-error";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export type PostExtras = {
@@ -90,13 +91,13 @@ function mapRow(row: PostsRow): SitePost {
 }
 
 export function sitePostErrorMessage(error: { code?: string; message: string }) {
-  if (error.code === "PGRST205" || error.code === "42P01") {
-    return "API chưa thấy bảng public.posts.";
-  }
   if (error.code === "42501" || error.code === "PGRST301") {
-    return "Chưa có quyền với bảng posts. Mở SQL Editor và chạy file supabase/migrations/014_posts_access.sql.";
+    return "Bạn chưa được phép sửa bài viết.";
   }
-  return error.message;
+  if (error.code === "PGRST205" || error.code === "42P01") {
+    return "Danh sách bài viết chưa sẵn sàng. Hãy báo người phụ trách website.";
+  }
+  return plainDataError(error, "bài viết");
 }
 
 async function selectPosts(publishedOnly: boolean) {
@@ -106,6 +107,18 @@ async function selectPosts(publishedOnly: boolean) {
   const result = await query;
   if (result.error) return result;
   return { ...result, data: ((result.data ?? []) as PostsRow[]).map(mapRow) };
+}
+
+export function sitePostAsCard(row: SitePost): Post {
+  return {
+    slug: row.slug,
+    title: row.title,
+    excerpt: row.excerpt || row.content.slice(0, 140),
+    category: row.category,
+    date: row.created_at?.slice(0, 10) ?? "",
+    body: row.content.split(/\n\n+/).filter(Boolean),
+    imageUrl: row.image_url || undefined,
+  };
 }
 
 export async function fetchPublishedPosts() {
@@ -178,6 +191,6 @@ export async function createSitePost(input: {
     title: input.title,
     excerpt: input.excerpt,
     content: input.content,
-    category: "tu-van",
+    category: "huong-dan",
   });
 }

@@ -5,9 +5,11 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   fetchPublishedProducts,
+  productCategoryLabel,
   productErrorMessage,
   type ProductRow,
 } from "@/lib/products";
+import { formatPublicPrice } from "@/lib/money";
 
 export function ProductCatalog() {
   const [rows, setRows] = useState<ProductRow[]>([]);
@@ -84,10 +86,10 @@ export function ProductCatalog() {
               }`}
             >
               {row.category ? (
-                <Badge variant="secondary">{row.category}</Badge>
+                <Badge variant="secondary">{productCategoryLabel(row.category)}</Badge>
               ) : null}
               <div className="mt-2 font-medium">{row.name}</div>
-              <div className="mt-1 text-sm text-[#ee0033]">{row.price}</div>
+              <div className="mt-1 text-sm text-[#ee0033]">{formatPublicPrice(row.price)}</div>
             </button>
           );
         })}
@@ -96,13 +98,13 @@ export function ProductCatalog() {
       {selected ? (
         <article className="rounded-xl border p-5 sm:p-6">
           <p className="text-sm text-muted-foreground">
-            {selected.category || "Sản phẩm"}
+            {productCategoryLabel(selected.category)}
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-tight">
             {selected.name}
           </h2>
           <p className="mt-2 text-lg font-medium text-[#ee0033]">
-            {selected.price}
+            {formatPublicPrice(selected.price)}
           </p>
           <div className="mt-4 space-y-3 text-sm leading-relaxed text-foreground/90">
             {selected.description ? (
@@ -110,7 +112,7 @@ export function ProductCatalog() {
                 <p key={`${index}-${paragraph}`}>{paragraph}</p>
               ))
             ) : (
-              <p className="text-muted-foreground">Chưa có bài viết.</p>
+              <p className="text-muted-foreground">Chưa có mô tả.</p>
             )}
           </div>
         </article>

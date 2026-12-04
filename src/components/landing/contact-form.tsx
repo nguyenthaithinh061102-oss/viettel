@@ -72,11 +72,7 @@ export function ContactForm() {
       setAreaSlug("");
       setSubmitted(true);
     } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : "Không gửi được yêu cầu. Thử lại sau."
-      );
+      setError("Không gửi được yêu cầu. Thử lại sau.");
     } finally {
       setPending(false);
     }

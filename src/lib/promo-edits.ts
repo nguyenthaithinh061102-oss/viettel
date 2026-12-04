@@ -1,12 +1,8 @@
-import {
-  businessInstallPromos,
-  wifi6InstallPromos,
-  wifi7InstallPromos,
-} from "@/lib/content/install-promos";
 import type { InstallPromo, InstallPromoLine } from "@/lib/content/types";
 import {
   fetchPackageEdits,
   packageEditErrorMessage,
+  packageEditSource,
   savePackageEdit,
   type PackageEdit,
 } from "@/lib/package-edits";
@@ -14,25 +10,29 @@ import type { AdminPromo, AdminPromoGroup } from "@/types";
 
 const groups: Record<
   AdminPromoGroup,
-  { line: InstallPromoLine; slug: string; label: string; seed: InstallPromo[] }
+  { line: InstallPromoLine; slug: string; label: string }
 > = {
-  "wifi-6": {
-    line: "wifi6",
-    slug: "__promo_wifi6",
-    label: "Wi-Fi 6",
-    seed: wifi6InstallPromos,
-  },
-  "wifi-7": {
-    line: "wifi7",
-    slug: "__promo_wifi7",
-    label: "Wi-Fi 7",
-    seed: wifi7InstallPromos,
-  },
+  "wifi-6": { line: "wifi6", slug: "__promo_wifi6", label: "Wi-Fi 6" },
+  "wifi-7": { line: "wifi7", slug: "__promo_wifi7", label: "Wi-Fi 7" },
   "doanh-nghiep": {
     line: "business",
     slug: "__promo_business",
     label: "Doanh nghiệp",
-    seed: businessInstallPromos,
+  },
+  "truyen-hinh": {
+    line: "tv",
+    slug: "__promo_tv",
+    label: "Truyền hình",
+  },
+  camera: {
+    line: "camera",
+    slug: "__promo_camera",
+    label: "Camera",
+  },
+  "cam-bien-khoi": {
+    line: "smoke",
+    slug: "__promo_smoke",
+    label: "Cảm biến khói",
   },
 };
 
@@ -63,24 +63,9 @@ async function writeGroup(group: AdminPromoGroup, items: InstallPromo[]) {
     display_name: meta.label,
     price: "",
     description: "",
+    source: "uu-dai",
     details: { items },
   });
-}
-
-/** Ghi 3 nhóm đang có trên site vào package_edits nếu dòng đó chưa có items. */
-export async function ensureStoredPromos(rows: PackageEdit[]) {
-  let seeded = false;
-  for (const [group, meta] of Object.entries(groups) as [
-    AdminPromoGroup,
-    (typeof groups)[AdminPromoGroup],
-  ][]) {
-    const row = rows.find((item) => item.slug === meta.slug);
-    if (row?.details?.items?.length) continue;
-    const saved = await writeGroup(group, meta.seed);
-    if (saved.error) return { error: saved.error, seeded };
-    seeded = true;
-  }
-  return { error: null, seeded };
 }
 
 export async function loadAdminPromos() {
@@ -92,27 +77,9 @@ export async function loadAdminPromos() {
     };
   }
 
-  let rows = (first.data ?? []) as PackageEdit[];
-  const stored = await ensureStoredPromos(rows);
-  if (stored.error) {
-    return {
-      items: [] as AdminPromo[],
-      error: `${packageEditErrorMessage(stored.error)} Nếu chưa ghi được nhóm ưu đãi, mở SQL Editor và chạy supabase/migrations/015_seed_promo_groups.sql.`,
-    };
-  }
-  const seeded = stored.seeded;
-
-  if (seeded) {
-    const again = await fetchPackageEdits();
-    if (again.error) {
-      return {
-        items: [] as AdminPromo[],
-        error: packageEditErrorMessage(again.error),
-      };
-    }
-    rows = (again.data ?? []) as PackageEdit[];
-  }
-
+  const rows = ((first.data ?? []) as PackageEdit[]).filter(
+    (row) => packageEditSource(row) === "uu-dai"
+  );
   const items: AdminPromo[] = [];
   for (const [group, meta] of Object.entries(groups) as [
     AdminPromoGroup,
@@ -151,7 +118,9 @@ export async function saveAdminPromo(item: AdminPromo, previousGroup?: AdminProm
         imageUrl: row.imageUrl,
       }))
     );
-    if (saved.error) return saved;
+    if (saved.error) {
+      return { error: { message: packageEditErrorMessage(saved.error) } };
+    }
   }
 
   return { error: null };
@@ -176,7 +145,9 @@ export async function deleteAdminPromos(items: AdminPromo[]) {
         imageUrl: row.imageUrl,
       }))
     );
-    if (saved.error) return saved;
+    if (saved.error) {
+      return { error: { message: packageEditErrorMessage(saved.error) } };
+    }
   }
 
   return { error: null };

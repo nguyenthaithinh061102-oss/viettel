@@ -6,6 +6,7 @@ import { PageHero } from "@/components/site/page-hero";
 import { Badge } from "@/components/ui/badge";
 import { postCategoryLabel, type Post } from "@/lib/content/types";
 import { looksLikeHtml, sanitizePostHtml } from "@/lib/post-body";
+import { postSlugMatches } from "@/lib/post-href";
 import { fetchPublishedPosts, type SitePost } from "@/lib/site-posts";
 
 type PostArticleProps = {
@@ -23,8 +24,9 @@ export function PostArticle({ slug, fallback = null }: PostArticleProps) {
       if (!mounted) return;
       if (!error && data) {
         const row =
-          (data as SitePost[]).find((post) => post.slug === slug || post.id === slug) ??
-          null;
+          (data as SitePost[]).find(
+            (post) => post.id === slug || postSlugMatches(post.slug, slug)
+          ) ?? null;
         setLive(row);
       }
       setChecked(true);
@@ -34,11 +36,16 @@ export function PostArticle({ slug, fallback = null }: PostArticleProps) {
     };
   }, [slug]);
 
+  const title = live?.title || fallback?.title;
+
+  useEffect(() => {
+    if (title) document.title = `${title} | Viettel`;
+  }, [title]);
+
   if (!checked && !fallback) {
     return <p className="px-4 py-14 text-sm text-muted-foreground">Đang mở bài viết…</p>;
   }
 
-  const title = live?.title || fallback?.title;
   if (!title) {
     return (
       <section className="py-14">
@@ -51,7 +58,7 @@ export function PostArticle({ slug, fallback = null }: PostArticleProps) {
 
   const excerpt = live?.excerpt || fallback?.excerpt || "";
   const imageUrl = live?.image_url || fallback?.imageUrl;
-  const category = live?.category || fallback?.category || "tu-van";
+  const category = live?.category || fallback?.category || "huong-dan";
   const date = live?.created_at || fallback?.date || "";
   const content = live?.content ?? fallback?.body.join("\n\n") ?? "";
   const html = looksLikeHtml(content);

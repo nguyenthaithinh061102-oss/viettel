@@ -77,7 +77,7 @@ export function PostEditor() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Tin tức</h1>
           <p className="text-sm text-muted-foreground">
-            Bài mới được lưu vào database và hiện ở mục Tin tức trên web.
+            Bài mới sẽ hiện ở mục Tin tức trên website.
           </p>
         </div>
         <Button render={<Link href="/tin-tuc" />} variant="outline">

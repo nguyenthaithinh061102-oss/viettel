@@ -31,7 +31,7 @@ export function HomePackageTabs({ tabs }: HomePackageTabsProps) {
             Chọn gói phù hợp
           </h2>
           <p className="mt-2 max-w-2xl text-muted-foreground">
-            Mỗi tab chỉ hiện vài gói phổ biến — xem đầy đủ trên trang danh mục.
+            Danh sách lấy từ dữ liệu đang lưu. Bấm tên tab để xem từng nhóm, hoặc mở trang danh mục.
           </p>
         </div>
 

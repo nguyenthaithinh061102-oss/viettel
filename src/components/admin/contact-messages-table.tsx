@@ -1,6 +1,9 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { useAdminAccess } from "@/components/admin/admin-access";
+import { toast } from "@/components/admin/admin-toast";
 import { AdminSortHead } from "@/components/admin/admin-sort-head";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,11 +30,13 @@ function formatTime(value: string) {
 }
 
 export function ContactMessagesTable() {
+  const { canEdit } = useAdminAccess();
   const [rows, setRows] = useState<ContactMessage[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const sort = useAdminSort("created_at");
   const sorted = useMemo(
     () =>
@@ -44,7 +49,7 @@ export function ContactMessagesTable() {
           case "place":
             return `${row.package_name} ${row.area_name}`;
           case "status":
-            return row.status === "new" ? "Mới" : "Đã xem";
+            return row.status === "new" ? "Mới" : "Đã tư vấn";
           default:
             return row.created_at;
         }
@@ -92,17 +97,26 @@ export function ContactMessagesTable() {
     const confirmed = window.confirm("Xóa tin nhắn này?");
     if (!confirmed) return;
 
-    setBusyId(id);
+    setDeletingId(id);
     const { error: deleteError } = await deleteContactMessage(id);
-    setBusyId(null);
+    setDeletingId(null);
 
     if (deleteError) {
       setError(contactMessageErrorMessage(deleteError));
+      toast({
+        title: "Chưa xóa được tin nhắn",
+        description: contactMessageErrorMessage(deleteError),
+        tone: "destructive",
+      });
       return;
     }
 
     setRows((current) => current.filter((row) => row.id !== id));
     if (openId === id) setOpenId(null);
+    toast({
+      title: "Đã xóa tin nhắn",
+      description: "Tin nhắn đã được gỡ khỏi danh sách.",
+    });
   }
 
   if (loading) {
@@ -132,7 +146,7 @@ export function ContactMessagesTable() {
         </p>
       ) : null}
       {rows.length === 0 ? null : (
-        <div className="overflow-hidden rounded-xl ring-1 ring-foreground/10">
+        <div className="min-w-0 overflow-hidden rounded-xl ring-1 ring-foreground/10">
           <Table>
             <TableHeader>
               <TableRow>
@@ -175,7 +189,7 @@ export function ContactMessagesTable() {
                         <Badge
                           variant={row.status === "new" ? "default" : "secondary"}
                         >
-                          {row.status === "new" ? "Mới" : "Đã xem"}
+                          {row.status === "new" ? "Mới" : "Đã tư vấn"}
                         </Badge>
                       </TableCell>
                     </TableRow>
@@ -201,25 +215,30 @@ export function ContactMessagesTable() {
                             <p className="whitespace-pre-wrap text-sm">
                               {row.message || "Không có nội dung thêm."}
                             </p>
-                            <div className="flex flex-wrap gap-2">
-                              {row.status === "new" ? (
+                            {canEdit ? (
+                              <div className="flex flex-wrap gap-2">
+                                {row.status === "new" ? (
+                                  <Button
+                                    size="sm"
+                                    disabled={busyId === row.id}
+                                    onClick={() => markRead(row.id)}
+                                  >
+                                    Đánh dấu đã tư vấn
+                                  </Button>
+                                ) : null}
                                 <Button
                                   size="sm"
-                                  disabled={busyId === row.id}
-                                  onClick={() => markRead(row.id)}
+                                  variant="outline"
+                                  disabled={busyId === row.id || deletingId === row.id}
+                                  onClick={() => remove(row.id)}
                                 >
-                                  Đánh dấu đã xem
+                                  {deletingId === row.id ? (
+                                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                                  ) : null}
+                                  {deletingId === row.id ? "Đang xóa…" : "Xóa"}
                                 </Button>
-                              ) : null}
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                disabled={busyId === row.id}
-                                onClick={() => remove(row.id)}
-                              >
-                                Xóa
-                              </Button>
-                            </div>
+                              </div>
+                            ) : null}
                           </div>
                         </TableCell>
                       </TableRow>

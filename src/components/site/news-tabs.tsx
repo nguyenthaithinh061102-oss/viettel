@@ -4,42 +4,28 @@ import { useEffect, useState } from "react";
 import { FaqAccordion } from "@/components/site/faq-accordion";
 import { PostCard } from "@/components/site/post-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { asPostCategory, type Faq, type Post } from "@/lib/content";
-import { fetchPublishedPosts, type SitePost } from "@/lib/site-posts";
+import type { Faq, Post } from "@/lib/content";
+import { fetchPublishedPosts, sitePostAsCard, type SitePost } from "@/lib/site-posts";
 
 type NewsTabsProps = {
-  posts: Post[];
   faqs: Faq[];
 };
 
-function toPost(row: SitePost): Post {
-  const category = asPostCategory(row.category);
-  return {
-    slug: row.slug,
-    title: row.title,
-    excerpt: row.excerpt || row.content.slice(0, 140),
-    category,
-    date: row.created_at?.slice(0, 10) ?? "",
-    body: row.content.split(/\n\n+/).filter(Boolean),
-    imageUrl: row.image_url || undefined,
-  };
-}
-
-export function NewsTabs({ posts, faqs }: NewsTabsProps) {
+export function NewsTabs({ faqs }: NewsTabsProps) {
   const [livePosts, setLivePosts] = useState<Post[]>([]);
 
   useEffect(() => {
     let mounted = true;
     fetchPublishedPosts().then(({ data }) => {
       if (!mounted || !data) return;
-      setLivePosts((data as SitePost[]).map(toPost));
+      setLivePosts((data as SitePost[]).map(sitePostAsCard));
     });
     return () => {
       mounted = false;
     };
   }, []);
 
-  const allPosts = livePosts.length > 0 ? livePosts : posts;
+  const allPosts = livePosts;
 
   return (
     <Tabs defaultValue="posts">

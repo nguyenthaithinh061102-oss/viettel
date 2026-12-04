@@ -34,7 +34,7 @@ function readConfigError() {
   } catch (error) {
     return error instanceof Error
       ? error.message
-      : "Supabase configuration is missing.";
+      : "Website chưa kết nối được dữ liệu. Hãy báo người phụ trách website.";
   }
 }
 

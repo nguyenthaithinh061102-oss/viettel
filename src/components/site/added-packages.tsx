@@ -6,7 +6,7 @@ import type { PackageCategory } from "@/lib/content";
 
 const title: Record<PackageCategory, string> = {
   internet: "Gói Internet mới",
-  tv: "Gói truyền hình mới",
+  "truyen-hinh": "Gói truyền hình mới",
   camera: "Gói camera mới",
 };
 

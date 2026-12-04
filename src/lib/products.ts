@@ -1,3 +1,5 @@
+import { isAcceptablePrice, priceErrorText } from "@/lib/money";
+import { plainDataError } from "@/lib/plain-error";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export type ProductStatus = "draft" | "active" | "archived";
@@ -41,11 +43,11 @@ export function productErrorMessage(error: { code?: string; message: string }) {
   const message = error.message ?? "";
 
   if (error.code === "PGRST204" || message.includes("image_url")) {
-    return "Ảnh không bị chặn theo chiều rộng hay chiều cao. Bảng products chưa có cột image_url nên chưa lưu được đường dẫn. Mở SQL Editor và chạy supabase/migrations/016_products_image_url.sql, rồi lưu lại.";
+    return "Chưa lưu được ảnh sản phẩm. Hãy báo người phụ trách website.";
   }
 
   if (error.code === "42501" || error.code === "PGRST301") {
-    return "Chưa có quyền sửa sản phẩm. Mở SQL Editor và chạy file supabase/migrations/003_products.sql.";
+    return "Bạn chưa được phép sửa sản phẩm.";
   }
 
   if (
@@ -53,10 +55,10 @@ export function productErrorMessage(error: { code?: string; message: string }) {
     error.code === "42P01" ||
     error.code === "42703"
   ) {
-    return "Bảng products chưa đúng. Mở SQL Editor và chạy file supabase/migrations/003_products.sql, rồi chạy 016_products_image_url.sql.";
+    return "Danh sách sản phẩm chưa sẵn sàng. Hãy báo người phụ trách website.";
   }
 
-  return message;
+  return plainDataError(error, "sản phẩm");
 }
 
 async function selectProducts(status?: ProductStatus) {
@@ -89,12 +91,31 @@ export async function fetchPublishedProducts() {
   return selectProducts("active");
 }
 
+const categoryLabels: Record<string, string> = {
+  "Tech Accessories": "Phụ kiện",
+  Accessories: "Phụ kiện",
+};
+
+export function productCategoryLabel(value: string) {
+  const text = value.trim();
+  return categoryLabels[text] || text || "Chưa có danh mục";
+}
+
+function rejectBadPrice(price: string) {
+  if (isAcceptablePrice(price)) return null;
+  return { data: null, error: { message: priceErrorText } };
+}
+
 export async function createProduct(input: ProductInput) {
+  const rejected = rejectBadPrice(input.price);
+  if (rejected) return rejected;
   const supabase = createSupabaseBrowserClient();
   return supabase.from("products").insert(input).select(productColumns).single();
 }
 
 export async function updateProduct(id: string, input: ProductInput) {
+  const rejected = rejectBadPrice(input.price);
+  if (rejected) return rejected;
   const supabase = createSupabaseBrowserClient();
   return supabase
     .from("products")

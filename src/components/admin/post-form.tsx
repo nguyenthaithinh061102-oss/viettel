@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Eye, PenLine, RefreshCw, Search } from "lucide-react";
+import { useAdminAccess } from "@/components/admin/admin-access";
 import { AdminImageField } from "@/components/admin/admin-image-field";
 import { PostRichEditor } from "@/components/admin/post-rich-editor";
 import { AdminSelect } from "@/components/admin/admin-select";
@@ -58,7 +59,7 @@ const emptyDraft: Draft = {
   title: "",
   slug: "",
   slugTouched: false,
-  category: "tu-van",
+  category: "huong-dan",
   excerpt: "",
   tags: "",
   imageUrl: "",
@@ -124,6 +125,7 @@ type PostFormProps = {
 };
 
 export function PostForm({ slug }: PostFormProps) {
+  const { canEdit } = useAdminAccess();
   const router = useRouter();
   const isEdit = Boolean(slug);
   const [postId, setPostId] = useState<string | null>(null);
@@ -194,11 +196,11 @@ export function PostForm({ slug }: PostFormProps) {
 
   async function persist(status: "draft" | "published") {
     const title = draft.title.trim();
-    const nextSlug = draft.slug.trim();
+    const nextSlug = slugifyTitle(draft.slug.trim() || title);
     if (!title || !nextSlug) {
       toast({
         title: "Thiếu tiêu đề hoặc đường dẫn",
-        description: "Điền tiêu đề và slug trước khi lưu.",
+        description: "Điền tiêu đề trước khi lưu. Đường dẫn được tạo từ tiêu đề.",
         tone: "destructive",
       });
       setTab("compose");
@@ -305,22 +307,26 @@ export function PostForm({ slug }: PostFormProps) {
             <ArrowLeft className="size-4" />
             Quay lại
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={saving !== null}
-            onClick={() => void persist("draft")}
-          >
-            {saving === "draft" ? "Đang lưu…" : "Lưu nháp"}
-          </Button>
-          <Button
-            type="button"
-            className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
-            disabled={saving !== null}
-            onClick={() => void persist("published")}
-          >
-            {saving === "published" ? "Đang xuất bản…" : "Xuất bản"}
-          </Button>
+          {canEdit ? (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={saving !== null}
+              onClick={() => void persist("draft")}
+            >
+              {saving === "draft" ? "Đang lưu…" : "Lưu nháp"}
+            </Button>
+          ) : null}
+          {canEdit ? (
+            <Button
+              type="button"
+              className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
+              disabled={saving !== null}
+              onClick={() => void persist("published")}
+            >
+              {saving === "published" ? "Đang xuất bản…" : "Xuất bản"}
+            </Button>
+          ) : null}
         </div>
       </div>
 
@@ -342,6 +348,7 @@ export function PostForm({ slug }: PostFormProps) {
           </TabsList>
 
           <TabsContent value="compose" keepMounted className="space-y-5">
+            <fieldset disabled={!canEdit} className="min-w-0 space-y-5 border-0 p-0">
             <Field
               label="Tiêu đề (Heading 1)"
               hint="Tiêu đề hiện trên trang bài viết và là nguồn tạo đường dẫn."
@@ -392,11 +399,13 @@ export function PostForm({ slug }: PostFormProps) {
             <AdminImageField
               id="post-cover"
               label="Ảnh bìa"
+              hint="Ảnh hiện trên thẻ bài và đầu bài viết."
               slot="card"
+              variant="cover"
               value={draft.imageUrl}
               onChange={(value) => patch({ imageUrl: value })}
             />
-            <Field label="Nội dung" hint="Soạn bằng trình soạn thảo hoặc Markdown. Có thể xem trước ngay bên cạnh." required>
+            <Field label="Nội dung" hint="Soạn nội dung rồi xem trước ngay bên cạnh." required>
               <PostRichEditor
                 value={draft.content}
                 onChange={(content) => patch({ content })}
@@ -404,11 +413,14 @@ export function PostForm({ slug }: PostFormProps) {
                 onModeChange={(editor) => patch({ editor })}
                 view={draft.view}
                 onViewChange={(view) => patch({ view })}
+                readOnly={!canEdit}
               />
             </Field>
+            </fieldset>
           </TabsContent>
 
           <TabsContent value="seo" keepMounted className="space-y-5">
+            <fieldset disabled={!canEdit} className="min-w-0 space-y-5 border-0 p-0">
             <Field label="Meta title" hint="Tiêu đề trên Google. Bỏ trống sẽ dùng tiêu đề bài. Tối đa 70 ký tự." count={draft.metaTitle.length} max={70}>
               <Input value={draft.metaTitle} onChange={(event) => patch({ metaTitle: event.target.value })} placeholder="Tối đa 70 ký tự" />
             </Field>
@@ -458,6 +470,7 @@ export function PostForm({ slug }: PostFormProps) {
                 </div>
               </div>
             </Field>
+            </fieldset>
           </TabsContent>
 
           <TabsContent value="preview" keepMounted className="space-y-4">

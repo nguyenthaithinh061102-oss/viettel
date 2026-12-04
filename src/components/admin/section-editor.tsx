@@ -2,25 +2,23 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useAdminAccess } from "@/components/admin/admin-access";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  getInstallPromosByLine,
-  getInternetPackageGroups,
   getPackageDisplayName,
-  getPackagesByCategory,
   type InstallPromo,
   type InstallPromoLine,
   type PackageCategory,
   type ServicePackage,
 } from "@/lib/content";
 import {
-  customPackageFromEdit,
   fetchPackageEdits,
   packageEditErrorMessage,
+  packageFromStoredEdit,
   savePackageEdit,
   type PackageEdit,
   type PackageEditDetails,
@@ -52,13 +50,21 @@ const promoSlug: Record<InstallPromoLine, string> = {
   wifi6: "__promo_wifi6",
   wifi7: "__promo_wifi7",
   business: "__promo_business",
+  tv: "__promo_tv",
+  camera: "__promo_camera",
+  smoke: "__promo_smoke",
 };
 
 const promoLabel: Record<InstallPromoLine, string> = {
   wifi6: "Ưu đãi lắp đặt Wi-Fi 6",
   wifi7: "Ưu đãi lắp đặt Wi-Fi 7",
   business: "Ghi chú doanh nghiệp",
+  tv: "Ưu đãi truyền hình",
+  camera: "Ưu đãi camera",
+  smoke: "Ưu đãi cảm biến khói",
 };
+
+const promoEditorLines: InstallPromoLine[] = ["wifi6", "wifi7", "business"];
 
 type SectionEditorProps = {
   category: PackageCategory;
@@ -108,8 +114,6 @@ function blankPackage(category: PackageCategory, slug: string): ServicePackage {
             equipment: "",
             standalone: "",
             areaZone: "",
-            comboEntertainment: { app: "", box: "" },
-            comboPremium: { app: "", box: "" },
           }
         : undefined,
   };
@@ -155,9 +159,9 @@ function detailsFromDraft(draft: Draft, item: ServicePackage): PackageEditDetail
     install_fee: draft.install_fee.trim(),
     features: draft.features.trim(),
     conditions: draft.conditions.trim(),
-    area_zone: draft.area_zone.trim(),
+    area_zone: draft.area_zone.trim() || draft.price_note.trim(),
     equipment: draft.equipment.trim(),
-    standalone: draft.standalone.trim(),
+    standalone: draft.standalone.trim() || draft.price.trim(),
     combo_entertainment_app: draft.combo_entertainment_app.trim(),
     combo_entertainment_box: draft.combo_entertainment_box.trim(),
     combo_premium_app: draft.combo_premium_app.trim(),
@@ -166,8 +170,9 @@ function detailsFromDraft(draft: Draft, item: ServicePackage): PackageEditDetail
     international_bandwidth: draft.international_bandwidth.trim(),
     ip_type: draft.ip_type.trim(),
     custom: item.slug.startsWith("moi-") ? true : undefined,
-    category: item.slug.startsWith("moi-") ? item.category : undefined,
-    code: item.slug.startsWith("moi-") ? item.name : undefined,
+    category: item.category === "truyen-hinh" ? "tv" : item.category,
+    code: item.name,
+    image_url: item.imageUrl ?? "",
   };
 }
 
@@ -176,7 +181,8 @@ export function SectionEditor({
   title,
   publicPath,
 }: SectionEditorProps) {
-  const items = getPackagesByCategory(category);
+  const { canEdit } = useAdminAccess();
+  const [items, setItems] = useState<ServicePackage[]>([]);
   const [customPackages, setCustomPackages] = useState<ServicePackage[]>([]);
   const [newSlug, setNewSlug] = useState<string | null>(null);
   const [newDraft, setNewDraft] = useState<Draft | null>(null);
@@ -190,45 +196,44 @@ export function SectionEditor({
   const [error, setError] = useState<string | null>(null);
   const [savedSlug, setSavedSlug] = useState<string | null>(null);
   const [promos, setPromos] = useState<Record<InstallPromoLine, InstallPromo[]>>({
-    wifi6: getInstallPromosByLine("wifi6"),
-    wifi7: getInstallPromosByLine("wifi7"),
-    business: getInstallPromosByLine("business"),
+    wifi6: [],
+    wifi7: [],
+    business: [],
+    tv: [],
+    camera: [],
+    smoke: [],
   });
   const [savingPromo, setSavingPromo] = useState<InstallPromoLine | null>(null);
   const [savedPromo, setSavedPromo] = useState<InstallPromoLine | null>(null);
 
   useEffect(() => {
     let mounted = true;
-    const list = getPackagesByCategory(category);
-
     fetchPackageEdits().then(({ data, error: fetchError }) => {
       if (!mounted) return;
 
       const edits = new Map(
         ((data ?? []) as PackageEdit[]).map((row) => [row.slug, row])
       );
-      const custom = [...edits.values()]
-        .map(customPackageFromEdit)
-        .filter(
-          (item): item is ServicePackage => item?.category === category
-        );
+      const stored = [...edits.values()]
+        .map((row) => packageFromStoredEdit(row))
+        .filter((item): item is ServicePackage => item?.category === category);
+      const custom = stored.filter((item) => item.slug.startsWith("moi-"));
+      const catalog = stored.filter((item) => !item.slug.startsWith("moi-"));
       const next: Record<string, Draft> = {};
-      for (const item of [...list, ...custom]) {
+      for (const item of stored) {
         next[item.slug] = draftFor(item, edits.get(item.slug));
       }
+      setItems(catalog);
       setCustomPackages(custom);
       setDrafts(next);
       setBaselines(next);
       setPromos({
-        wifi6:
-          (edits.get(promoSlug.wifi6)?.details?.items as InstallPromo[]) ||
-          getInstallPromosByLine("wifi6"),
-        wifi7:
-          (edits.get(promoSlug.wifi7)?.details?.items as InstallPromo[]) ||
-          getInstallPromosByLine("wifi7"),
-        business:
-          (edits.get(promoSlug.business)?.details?.items as InstallPromo[]) ||
-          getInstallPromosByLine("business"),
+        wifi6: (edits.get(promoSlug.wifi6)?.details?.items as InstallPromo[]) ?? [],
+        wifi7: (edits.get(promoSlug.wifi7)?.details?.items as InstallPromo[]) ?? [],
+        business: (edits.get(promoSlug.business)?.details?.items as InstallPromo[]) ?? [],
+        tv: (edits.get(promoSlug.tv)?.details?.items as InstallPromo[]) ?? [],
+        camera: (edits.get(promoSlug.camera)?.details?.items as InstallPromo[]) ?? [],
+        smoke: (edits.get(promoSlug.smoke)?.details?.items as InstallPromo[]) ?? [],
       });
 
       if (fetchError) setError(packageEditErrorMessage(fetchError));
@@ -347,6 +352,7 @@ export function SectionEditor({
       display_name: promoLabel[line],
       price: "",
       description: "",
+      source: "uu-dai",
       details: { items: promos[line] },
     });
     setSavingPromo(null);
@@ -365,18 +371,20 @@ export function SectionEditor({
             {title} ({items.length + customPackages.length} gói)
           </h1>
           <p className="text-sm text-muted-foreground">
-            Sửa tên, giá, bảng giá, thông số và điều kiện. Bấm lưu rồi mở
-            trang chi tiết gói để xem.
+            Nhập tên, giá, tốc độ và thiết bị. Phí hòa mạng và quà tặng nằm ở
+            mục Ưu đãi.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            onClick={openNewPackage}
-            className="h-10 bg-[#ee0033] px-3 text-[17.5px] text-white hover:bg-[#d4002d]"
-          >
-            Thêm gói mới
-          </Button>
+          {canEdit ? (
+            <Button
+              type="button"
+              onClick={openNewPackage}
+              className="h-10 bg-[#ee0033] px-3 text-[17.5px] text-white hover:bg-[#d4002d]"
+            >
+              Thêm gói mới
+            </Button>
+          ) : null}
           <Button
             nativeButton={false}
             render={<Link href={publicPath} />}
@@ -440,9 +448,10 @@ export function SectionEditor({
           <p className="text-sm text-muted-foreground">
             Các ô này dùng chung cho mọi gói trong cùng dòng.
           </p>
-          {(Object.keys(promoLabel) as InstallPromoLine[]).map((line) => (
+          {promoEditorLines.map((line) => (
             <div key={line} className="space-y-3 rounded-xl border p-4">
               <h3 className="font-medium">{promoLabel[line]}</h3>
+              <fieldset disabled={!canEdit} className="min-w-0 space-y-2 border-0 p-0">
               {promos[line].map((promo, index) => (
                 <div key={promo.id} className="grid gap-2 sm:grid-cols-2">
                   <Input
@@ -473,6 +482,8 @@ export function SectionEditor({
                   />
                 </div>
               ))}
+              </fieldset>
+              {canEdit ? (
               <div className="flex items-center gap-3">
                 <Button
                   type="button"
@@ -486,6 +497,7 @@ export function SectionEditor({
                   <span className="text-sm text-emerald-700">Đã lưu.</span>
                 ) : null}
               </div>
+              ) : null}
             </div>
           ))}
         </div>
@@ -544,11 +556,7 @@ function PackageList({
           ...(customPackages.length > 0
             ? [{ key: "moi", label: "Gói mới", items: customPackages }]
             : []),
-          ...getInternetPackageGroups().map((group) => ({
-            key: group.key,
-            label: group.title,
-            items: group.items,
-          })),
+          { key: "catalog", label: "Gói đang có", items },
         ]
       : [{ key: "all", label: "", items: [...customPackages, ...items] }];
 
@@ -686,13 +694,20 @@ function PackageFields({
   onSaveAndClose: () => void;
   onClose: () => void;
 }) {
-  const pricing = item.internetPricing;
+  const { canEdit } = useAdminAccess();
   const hasCombo = Boolean(
-    pricing?.comboEntertainment && pricing?.comboPremium
+    draft.combo_entertainment_app ||
+      draft.combo_entertainment_box ||
+      draft.combo_premium_app ||
+      draft.combo_premium_box
+  );
+  const hasExtra = Boolean(
+    draft.ip_type || draft.domestic_bandwidth || draft.international_bandwidth
   );
 
   return (
     <div className="space-y-4 border-t px-4 py-4">
+      <fieldset disabled={!canEdit} className="min-w-0 space-y-4 border-0 p-0">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Tên hiển thị" id={`${item.slug}-name`}>
           <Input
@@ -701,69 +716,39 @@ function PackageFields({
             onChange={(event) => onChange({ display_name: event.target.value })}
           />
         </Field>
-        <Field label="Giá nổi bật" id={`${item.slug}-price`}>
+        <Field label="Giá / tháng" id={`${item.slug}-price`}>
           <Input
             id={`${item.slug}-price`}
             value={draft.price}
             onChange={(event) => onChange({ price: event.target.value })}
           />
         </Field>
-        <Field label="Nhãn" id={`${item.slug}-promo`}>
-          <Input
-            id={`${item.slug}-promo`}
-            value={draft.promo}
-            onChange={(event) => onChange({ promo: event.target.value })}
-          />
-        </Field>
-        <Field label="Ghi chú giá" id={`${item.slug}-note`}>
+        <Field label="Khu vực" id={`${item.slug}-note`}>
           <Input
             id={`${item.slug}-note`}
             value={draft.price_note}
             onChange={(event) => onChange({ price_note: event.target.value })}
           />
         </Field>
-        <Field label="Thông số chính" id={`${item.slug}-headline`}>
+        <Field label="Tốc độ hoặc hình thức" id={`${item.slug}-headline`}>
           <Input
             id={`${item.slug}-headline`}
             value={draft.headline}
             onChange={(event) => onChange({ headline: event.target.value })}
           />
         </Field>
-        <Field label="Phí lắp đặt" id={`${item.slug}-install`}>
+        <Field label="Thiết bị đi kèm" id={`${item.slug}-equipment`}>
           <Input
-            id={`${item.slug}-install`}
-            value={draft.install_fee}
-            onChange={(event) => onChange({ install_fee: event.target.value })}
+            id={`${item.slug}-equipment`}
+            value={draft.equipment}
+            onChange={(event) => onChange({ equipment: event.target.value })}
           />
         </Field>
       </div>
 
-      {pricing ? (
+      {hasExtra ? (
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Thiết bị" id={`${item.slug}-equipment`}>
-            <Input
-              id={`${item.slug}-equipment`}
-              value={draft.equipment}
-              onChange={(event) => onChange({ equipment: event.target.value })}
-            />
-          </Field>
-          <Field label="Giá chỉ Internet" id={`${item.slug}-standalone`}>
-            <Input
-              id={`${item.slug}-standalone`}
-              value={draft.standalone}
-              onChange={(event) => onChange({ standalone: event.target.value })}
-            />
-          </Field>
-          {pricing.areaZone !== undefined ? (
-            <Field label="Khu vực" id={`${item.slug}-area`}>
-              <Input
-                id={`${item.slug}-area`}
-                value={draft.area_zone}
-                onChange={(event) => onChange({ area_zone: event.target.value })}
-              />
-            </Field>
-          ) : null}
-          {pricing.ipType ? (
+          {draft.ip_type ? (
             <Field label="Loại IP" id={`${item.slug}-ip`}>
               <Input
                 id={`${item.slug}-ip`}
@@ -772,7 +757,7 @@ function PackageFields({
               />
             </Field>
           ) : null}
-          {pricing.domesticBandwidth ? (
+          {draft.domestic_bandwidth ? (
             <Field label="Băng thông trong nước" id={`${item.slug}-domestic`}>
               <Input
                 id={`${item.slug}-domestic`}
@@ -783,7 +768,7 @@ function PackageFields({
               />
             </Field>
           ) : null}
-          {pricing.internationalBandwidth ? (
+          {draft.international_bandwidth ? (
             <Field label="Băng thông quốc tế" id={`${item.slug}-intl`}>
               <Input
                 id={`${item.slug}-intl`}
@@ -838,7 +823,7 @@ function PackageFields({
         </div>
       ) : null}
 
-      <Field label="Mô tả" id={`${item.slug}-description`}>
+      <Field label="Mô tả ngắn" id={`${item.slug}-description`}>
         <Textarea
           id={`${item.slug}-description`}
           value={draft.description}
@@ -846,39 +831,28 @@ function PackageFields({
           className="min-h-20"
         />
       </Field>
-      <Field label="Thông số và quyền lợi, mỗi dòng một ý" id={`${item.slug}-features`}>
-        <Textarea
-          id={`${item.slug}-features`}
-          value={draft.features}
-          onChange={(event) => onChange({ features: event.target.value })}
-          className="min-h-24"
-        />
-      </Field>
-      <Field label="Điều kiện áp dụng, mỗi dòng một ý" id={`${item.slug}-conditions`}>
-        <Textarea
-          id={`${item.slug}-conditions`}
-          value={draft.conditions}
-          onChange={(event) => onChange({ conditions: event.target.value })}
-          className="min-h-24"
-        />
-      </Field>
+      </fieldset>
       <div className="flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          disabled={saving}
-          onClick={onSave}
-          className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
-        >
-          {saving ? "Đang lưu…" : "Lưu"}
-        </Button>
-        <Button
-          type="button"
-          disabled={saving}
-          onClick={onSaveAndClose}
-          variant="outline"
-        >
-          Lưu và đóng
-        </Button>
+        {canEdit ? (
+          <Button
+            type="button"
+            disabled={saving}
+            onClick={onSave}
+            className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
+          >
+            {saving ? "Đang lưu…" : "Lưu"}
+          </Button>
+        ) : null}
+        {canEdit ? (
+          <Button
+            type="button"
+            disabled={saving}
+            onClick={onSaveAndClose}
+            variant="outline"
+          >
+            Lưu và đóng
+          </Button>
+        ) : null}
         <Button type="button" disabled={saving} onClick={onClose} variant="ghost">
           Đóng
         </Button>

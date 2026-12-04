@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { toast } from "@/components/admin/admin-toast";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   ADMIN_IMAGE_SLOTS,
@@ -21,6 +20,9 @@ type AdminImageFieldProps = {
   onChange: (value: string) => void;
   /** Display / validation rules for this image use-case */
   slot?: AdminImageSlot;
+  /** cover: chỉ hiện ảnh, không hiện ô URL */
+  variant?: "field" | "cover";
+  hint?: string;
 };
 
 export function AdminImageField({
@@ -29,11 +31,12 @@ export function AdminImageField({
   value,
   onChange,
   slot = "card",
+  variant = "field",
+  hint,
 }: AdminImageFieldProps) {
   const config = ADMIN_IMAGE_SLOTS[slot];
   const autoId = useId();
-  const fieldId = id ?? autoId;
-  const fileId = `${fieldId}-file`;
+  const fileId = id ?? autoId;
   const fileRef = useRef<HTMLInputElement>(null);
   const blobUrlRef = useRef<string | null>(null);
   const [message, setMessage] = useState<{
@@ -63,10 +66,7 @@ export function AdminImageField({
     if (fileRef.current) fileRef.current.value = "";
   }
 
-  async function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
+  async function processFile(file: File) {
     setMessage(null);
 
     const allowed = config.accept.split(",").map((t) => t.trim());
@@ -98,7 +98,7 @@ export function AdminImageField({
     if (uploaded.error || !uploaded.url) {
       clearBlob();
       setLocalPreview("");
-      const text = uploaded.error ?? "Không tải được ảnh lên Storage.";
+      const text = uploaded.error ?? "Không tải được ảnh. Hãy thử lại.";
       setMessage({ tone: "error", text });
       toast({ title: "Chưa tải được ảnh", description: text, tone: "destructive" });
       resetFileInput();
@@ -109,11 +109,106 @@ export function AdminImageField({
     setLocalPreview("");
     onChange(uploaded.url);
     setMessage(null);
+    resetFileInput();
+  }
+
+  function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    void processFile(file);
+  }
+
+  function clearImage() {
+    if (value) void deleteMediaByUrl(value);
+    clearBlob();
+    setLocalPreview("");
+    setMessage(null);
+    onChange("");
+    resetFileInput();
+  }
+
+  const preview = localPreview || value;
+
+  if (variant === "cover") {
+    return (
+      <div className="space-y-2">
+        <Label htmlFor={fileId}>{label}</Label>
+        {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+        <input
+          ref={fileRef}
+          id={fileId}
+          type="file"
+          accept={config.accept}
+          className="sr-only"
+          onChange={handleFile}
+        />
+        {preview ? (
+          <div className="max-w-lg overflow-hidden rounded-lg ring-1 ring-[#ee0033]/15">
+            {/* eslint-disable-next-line @next/next/no-img-element -- preview may be a storage URL */}
+            <img
+              src={preview}
+              alt=""
+              className="h-48 w-full object-cover"
+            />
+            <div className="flex gap-2 border-t bg-white px-3 py-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={uploading}
+                onClick={() => fileRef.current?.click()}
+              >
+                <ImagePlus className="size-4" />
+                {uploading ? "Đang tải…" : "Đổi ảnh"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={uploading}
+                onClick={clearImage}
+              >
+                <Trash2 className="size-4" />
+                Xóa ảnh
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => fileRef.current?.click()}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => {
+              event.preventDefault();
+              const file = event.dataTransfer.files?.[0];
+              if (file) void processFile(file);
+            }}
+            className="flex h-48 w-full max-w-lg flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#ee0033]/30 bg-[#fff7f8] px-4 text-center text-sm text-muted-foreground hover:bg-[#fff1f3]"
+          >
+            <ImagePlus className="size-6 text-[#ee0033]/70" />
+            {uploading
+              ? "Đang tải ảnh…"
+              : "Kéo thả hoặc bấm để chọn ảnh. JPEG, PNG, WebP."}
+          </button>
+        )}
+        {message ? (
+          <p
+            className={cn(
+              "text-xs",
+              message.tone === "error" ? "text-destructive" : "text-amber-700"
+            )}
+          >
+            {message.text}
+          </p>
+        ) : null}
+      </div>
+    );
   }
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={fieldId}>{label}</Label>
+      <Label htmlFor={fileId}>{label}</Label>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
         <div
           className={cn(
@@ -136,25 +231,6 @@ export function AdminImageField({
           )}
         </div>
         <div className="min-w-0 flex-1 space-y-2">
-          <Input
-            id={fieldId}
-            value={localPreview ? "" : value}
-            disabled={uploading}
-            onChange={(event) => {
-              const next = event.target.value.trim();
-              if (next.startsWith("data:")) {
-                toast({
-                  title: "Không lưu file ảnh vào database",
-                  description: "Chọn file để tải lên Storage, hoặc dán một URL.",
-                  tone: "destructive",
-                });
-                return;
-              }
-              setMessage(null);
-              onChange(next);
-            }}
-            placeholder={uploading ? "Đang tải ảnh lên Storage…" : "URL ảnh sau khi tải lên"}
-          />
           <div className="flex flex-wrap gap-2">
             <input
               ref={fileRef}
@@ -179,14 +255,7 @@ export function AdminImageField({
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => {
-                  if (value) void deleteMediaByUrl(value);
-                  clearBlob();
-                  setLocalPreview("");
-                  setMessage(null);
-                  onChange("");
-                  resetFileInput();
-                }}
+                onClick={clearImage}
               >
                 <Trash2 className="size-4" />
                 Xóa ảnh
@@ -194,7 +263,7 @@ export function AdminImageField({
             ) : null}
           </div>
           <p className="text-xs text-muted-foreground">
-            {config.hint} File nằm ở Storage, database chỉ giữ đường dẫn.
+            {config.hint}
           </p>
           {message ? (
             <p

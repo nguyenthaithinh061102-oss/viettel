@@ -2,18 +2,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Trash2 } from "lucide-react";
+import { useAdminAccess } from "@/components/admin/admin-access";
 import { AdminBulkDeleteButton } from "@/components/admin/admin-bulk-delete-button";
 import { AdminDeleteDialog } from "@/components/admin/admin-delete-dialog";
 import { AdminListHeader } from "@/components/admin/admin-list-header";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
-import { AdminRowCheckbox } from "@/components/admin/admin-row-checkbox";
+import { AdminRowCheckbox, AdminSelectHead } from "@/components/admin/admin-row-checkbox";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminSortHead } from "@/components/admin/admin-sort-head";
 import { AdminStatusSelect } from "@/components/admin/admin-status-select";
 import { AdminThumb } from "@/components/admin/admin-thumb";
 import { ProductForm } from "@/components/admin/product-form";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -31,12 +31,14 @@ import {
   createProduct,
   deleteProduct,
   fetchProducts,
+  productCategoryLabel,
   productErrorMessage,
   updateProduct,
   type ProductRow,
   type ProductStatus,
 } from "@/lib/products";
 import { toast } from "@/components/admin/admin-toast";
+import { formatAdminPrice } from "@/lib/money";
 import type { Product } from "@/types";
 
 const statusFilterOptions = getAdminTypeOptions("product-status", {
@@ -82,6 +84,7 @@ function toProduct(row: ProductRow): Product {
 }
 
 export function ProductsTable({ title, description }: ProductsTableProps) {
+  const { canEdit } = useAdminAccess();
   const [items, setItems] = useState<Product[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -195,16 +198,18 @@ export function ProductsTable({ title, description }: ProductsTableProps) {
         title={title}
         description={description}
         action={
-          <Button
-            type="button"
-            className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
-            onClick={() => {
-              setEditing(null);
-              setCreating(true);
-            }}
-          >
-            Thêm sản phẩm
-          </Button>
+          canEdit ? (
+            <Button
+              type="button"
+              className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
+              onClick={() => {
+                setEditing(null);
+                setCreating(true);
+              }}
+            >
+              Thêm sản phẩm
+            </Button>
+          ) : undefined
         }
       />
 
@@ -265,18 +270,15 @@ export function ProductsTable({ title, description }: ProductsTableProps) {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl ring-1 ring-foreground/10">
+        <div className="min-w-0 overflow-hidden rounded-xl ring-1 ring-foreground/10">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-10">
-                  <Checkbox
-                    checked={allSelected}
-                    onCheckedChange={(checked) => toggleAll(Boolean(checked))}
-                    aria-label="Chọn tất cả"
-                    disabled={filtered.length === 0}
-                  />
-                </TableHead>
+                <AdminSelectHead
+                  checked={allSelected}
+                  disabled={filtered.length === 0}
+                  onCheckedChange={toggleAll}
+                />
                 <TableHead className="w-14">Ảnh</TableHead>
                 <AdminSortHead label="Tên sản phẩm" column="name" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
                 <AdminSortHead label="Danh mục" column="category" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
@@ -284,7 +286,7 @@ export function ProductsTable({ title, description }: ProductsTableProps) {
                 <AdminSortHead label="Trạng thái" column="status" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
                 <AdminSortHead label="Ngày tạo" column="createdAt" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} className="hidden md:table-cell" />
                 <AdminSortHead label="Cập nhật" column="updatedAt" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} className="hidden md:table-cell" />
-                <TableHead className="text-right">Thao tác</TableHead>
+                <TableHead className="whitespace-nowrap text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -300,15 +302,13 @@ export function ProductsTable({ title, description }: ProductsTableProps) {
               ) : (
                 sorted.map((product) => (
                   <TableRow key={product.id}>
-                    <TableCell>
-                      <AdminRowCheckbox
-                        checked={selected.has(product.id)}
-                        onCheckedChange={(checked) =>
-                          toggleOne(product.id, checked)
-                        }
-                        aria-label={`Chọn ${product.name}`}
-                      />
-                    </TableCell>
+                    <AdminRowCheckbox
+                      checked={selected.has(product.id)}
+                      onCheckedChange={(checked) =>
+                        toggleOne(product.id, checked)
+                      }
+                      aria-label={`Chọn ${product.name}`}
+                    />
                     <TableCell>
                       <AdminThumb src={product.imageUrl} alt={product.name} />
                     </TableCell>
@@ -318,8 +318,8 @@ export function ProductsTable({ title, description }: ProductsTableProps) {
                         {product.description}
                       </div>
                     </TableCell>
-                    <TableCell>{product.category}</TableCell>
-                    <TableCell>{product.price}</TableCell>
+                    <TableCell>{productCategoryLabel(product.category)}</TableCell>
+                    <TableCell>{formatAdminPrice(product.price)}</TableCell>
                     <TableCell>
                       <AdminStatusSelect
                         value={product.status}
@@ -367,21 +367,23 @@ export function ProductsTable({ title, description }: ProductsTableProps) {
                     <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                       {product.updatedAt}
                     </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-1">
+                    <TableCell className="whitespace-nowrap text-right">
+                      <div className="inline-flex items-center justify-end gap-1">
                         <AdminRowActions onEdit={() => openEdit(product)} />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label="Xóa sản phẩm"
-                          onClick={() => {
-                            setSelected(new Set([product.id]));
-                            setConfirmDelete(true);
-                          }}
-                        >
-                          <Trash2 className="size-4 text-[#ee0033]" />
-                        </Button>
+                        {canEdit ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label="Xóa sản phẩm"
+                            onClick={() => {
+                              setSelected(new Set([product.id]));
+                              setConfirmDelete(true);
+                            }}
+                          >
+                            <Trash2 className="size-4 text-[#ee0033]" />
+                          </Button>
+                        ) : null}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -433,23 +435,25 @@ export function ProductsTable({ title, description }: ProductsTableProps) {
       <AdminDeleteDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        description={`Bạn có chắc muốn xóa ${selected.size} sản phẩm đã chọn? Bản ghi sẽ bị xóa khỏi bảng products.`}
-        onConfirm={() => {
+        description={`Bạn có chắc muốn xóa ${selected.size} sản phẩm đã chọn? Sản phẩm sẽ mất và không lấy lại được.`}
+        successTitle="Đã xóa sản phẩm"
+        successDescription="Sản phẩm đã được gỡ khỏi danh sách."
+        onConfirm={async () => {
           const ids = Array.from(selected);
-          Promise.all(ids.map((id) => deleteProduct(id))).then((results) => {
-            const failed = results.find((result) => result.error);
-            if (failed?.error) {
-              toast({
-                title: "Chưa xóa được sản phẩm",
-                description: productErrorMessage(failed.error),
-                tone: "destructive",
-              });
-              return;
-            }
-            setItems((prev) => prev.filter((item) => !selected.has(item.id)));
-            if (editing && selected.has(editing.id)) setEditing(null);
-            setSelected(new Set());
-          });
+          const results = await Promise.all(ids.map((id) => deleteProduct(id)));
+          const failed = results.find((result) => result.error);
+          if (failed?.error) {
+            toast({
+              title: "Chưa xóa được sản phẩm",
+              description: productErrorMessage(failed.error),
+              tone: "destructive",
+            });
+            return false;
+          }
+          setItems((prev) => prev.filter((item) => !ids.includes(item.id)));
+          if (editing && ids.includes(editing.id)) setEditing(null);
+          setSelected(new Set());
+          return true;
         }}
       />
     </div>

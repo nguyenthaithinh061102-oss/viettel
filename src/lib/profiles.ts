@@ -1,4 +1,5 @@
 import type { User } from "@supabase/supabase-js";
+import { plainDataError } from "@/lib/plain-error";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export type ProfileRow = {
@@ -15,7 +16,7 @@ const profileColumns =
 
 export function profileErrorMessage(error: { code?: string; message: string }) {
   if (error.code === "42501" || error.code === "PGRST301") {
-    return "Chưa có quyền đọc hồ sơ. Mở SQL Editor và chạy file supabase/migrations/002_admin_access.sql.";
+    return "Bạn chưa được phép xem danh sách người dùng.";
   }
 
   if (
@@ -23,10 +24,26 @@ export function profileErrorMessage(error: { code?: string; message: string }) {
     error.code === "42P01" ||
     error.code === "42703"
   ) {
-    return "Bảng profiles chưa đúng cột. Mở SQL Editor và chạy file supabase/migrations/002_admin_access.sql.";
+    return "Danh sách người dùng chưa sẵn sàng. Hãy báo người phụ trách website.";
   }
 
-  return error.message;
+  if (error.code === "PGRST202" || error.message.includes("set_user_role")) {
+    return "Chưa đổi được vai trò. Hãy báo người phụ trách website.";
+  }
+
+  if (error.message.includes("not admin")) {
+    return "Chỉ quản trị viên mới cấp được quyền.";
+  }
+
+  if (error.message.includes("cannot change own role")) {
+    return "Không đổi vai trò của chính mình tại đây.";
+  }
+
+  if (error.message.includes("last admin")) {
+    return "Phải còn ít nhất một quản trị viên.";
+  }
+
+  return plainDataError(error, "người dùng");
 }
 
 export async function fetchOwnRole(userId: string) {
@@ -36,6 +53,17 @@ export async function fetchOwnRole(userId: string) {
     .select("role")
     .eq("id", userId)
     .maybeSingle();
+}
+
+export async function setProfileRole(
+  userId: string,
+  role: "admin" | "admin_view" | "user"
+) {
+  const supabase = createSupabaseBrowserClient();
+  return supabase.rpc("set_user_role", {
+    target: userId,
+    next_role: role,
+  });
 }
 
 export async function fetchProfiles() {

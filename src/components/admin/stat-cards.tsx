@@ -9,27 +9,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  businessInstallPromos,
-  packages,
-  posts,
-  wifi6InstallPromos,
-  wifi7InstallPromos,
-} from "@/lib/content";
 import { fetchContactMessages } from "@/lib/contact-messages";
-import { fetchPackageEdits } from "@/lib/package-edits";
+import { fetchPackageEdits, packageEditSource, packageFromStoredEdit } from "@/lib/package-edits";
 import { fetchAllPosts } from "@/lib/site-posts";
-
-const promoCount =
-  wifi6InstallPromos.length +
-  wifi7InstallPromos.length +
-  businessInstallPromos.length;
 
 export function StatCards() {
   const [leadCount, setLeadCount] = useState(0);
   const [newLeadCount, setNewLeadCount] = useState(0);
-  const [postCount, setPostCount] = useState(posts.length);
-  const [storedPromoCount, setStoredPromoCount] = useState(promoCount);
+  const [postCount, setPostCount] = useState(0);
+  const [packageCount, setPackageCount] = useState(0);
+  const [storedPromoCount, setStoredPromoCount] = useState(0);
 
   useEffect(() => {
     let mounted = true;
@@ -44,13 +33,11 @@ export function StatCards() {
     });
     fetchPackageEdits().then(({ data, error }) => {
       if (!mounted || error || !data) return;
-      const promoRows = data.filter((row) => row.slug.startsWith("__promo_"));
-      if (promoRows.length === 0) return;
+      setPackageCount(data.filter((row) => packageFromStoredEdit(row)).length);
       setStoredPromoCount(
-        promoRows.reduce(
-          (sum, row) => sum + (row.details?.items?.length ?? 0),
-          0
-        )
+        data
+          .filter((row) => packageEditSource(row) === "uu-dai")
+          .reduce((sum, row) => sum + (row.details?.items?.length ?? 0), 0)
       );
     });
     return () => {
@@ -61,8 +48,8 @@ export function StatCards() {
   const stats = [
   {
     title: "Gói cước",
-    value: String(packages.length),
-    change: `${packages.filter((item) => item.highlight).length} nổi bật`,
+    value: String(packageCount),
+    change: "Đang hiển thị trên website",
     icon: Wifi,
     href: "/admin/packages",
     tone: "bg-[#ee0033]/10 text-[#ee0033]",
@@ -86,7 +73,7 @@ export function StatCards() {
   {
     title: "Ưu đãi",
     value: String(storedPromoCount),
-    change: "3 nhóm lắp đặt",
+    change: "Đang hiện trên website",
     icon: Tag,
     href: "/admin/promos",
     tone: "bg-emerald-500/10 text-emerald-700",

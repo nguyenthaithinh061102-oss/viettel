@@ -9,7 +9,7 @@ export default function AdminPackagesPage() {
   return (
     <PackagesTable
       title="Gói cước"
-      description="Dữ liệu gói lưu trong database. Sửa bằng biểu tượng bút; giá và tên hiện trên website."
+      description="Internet, truyền hình và combo có giá tháng. Form chỉ gồm mã, tên, giá, tốc độ và thiết bị. Ưu đãi nhập ở mục Ưu đãi."
     />
   );
 }

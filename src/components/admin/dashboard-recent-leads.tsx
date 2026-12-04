@@ -40,16 +40,13 @@ export function DashboardRecentLeads() {
     fetchContactMessages().then(({ data, error }) => {
       if (!mounted || error || !data) return;
       setRecent(
-        (data as ContactMessage[])
-          .filter((row) => row.status !== "off")
-          .slice(0, 5)
-          .map((row) => ({
+        (data as ContactMessage[]).slice(0, 5).map((row) => ({
           id: row.id,
           name: row.name,
           phone: row.phone,
           packageName: row.package_name || "—",
           areaName: row.area_name || "—",
-          status: row.status === "read" ? "da-lien-he" : "moi",
+          status: row.status === "new" ? "moi" : "da-lien-he",
           submittedAt: new Date(row.created_at).toLocaleString("vi-VN"),
         }))
       );

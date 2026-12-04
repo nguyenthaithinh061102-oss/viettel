@@ -2,17 +2,17 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { useAdminAccess } from "@/components/admin/admin-access";
 import { AdminBulkDeleteButton } from "@/components/admin/admin-bulk-delete-button";
 import { AdminDeleteDialog } from "@/components/admin/admin-delete-dialog";
 import { AdminListHeader } from "@/components/admin/admin-list-header";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
-import { AdminRowCheckbox } from "@/components/admin/admin-row-checkbox";
+import { AdminRowCheckbox, AdminSelectHead } from "@/components/admin/admin-row-checkbox";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminSortHead } from "@/components/admin/admin-sort-head";
 import { AdminThumb } from "@/components/admin/admin-thumb";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -28,7 +28,7 @@ import { asPostCategory, type PostCategory } from "@/lib/content/types";
 import { Eye, Trash2 } from "lucide-react";
 import { getAdminTypeOptions } from "@/lib/data";
 import { sortRows, useAdminSort } from "@/lib/admin-sort";
-import { articleHref } from "@/lib/post-href";
+import { articleHref, publicPostSlug } from "@/lib/post-href";
 import {
   deleteSitePost,
   fetchAllPosts,
@@ -84,6 +84,7 @@ type PostsTableProps = {
 };
 
 export function PostsTable({ title, description }: PostsTableProps) {
+  const { canEdit } = useAdminAccess();
   const [items, setItems] = useState<ListPost[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -206,13 +207,15 @@ export function PostsTable({ title, description }: PostsTableProps) {
         title={title}
         description={description}
         action={
-          <Button
-            className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
-            nativeButton={false}
-            render={<Link href="/admin/posts/new" />}
-          >
-            Thêm bài viết
-          </Button>
+          canEdit ? (
+            <Button
+              className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
+              nativeButton={false}
+              render={<Link href="/admin/posts/new" />}
+            >
+              Thêm bài viết
+            </Button>
+          ) : undefined
         }
       />
 
@@ -276,24 +279,21 @@ export function PostsTable({ title, description }: PostsTableProps) {
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
+        <div className="min-w-0 overflow-hidden rounded-xl ring-1 ring-foreground/10">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-10">
-                  <Checkbox
-                    checked={allSelected}
-                    onCheckedChange={(checked) => toggleAll(Boolean(checked))}
-                    aria-label="Chọn tất cả"
-                    disabled={filtered.length === 0}
-                  />
-                </TableHead>
+                <AdminSelectHead
+                  checked={allSelected}
+                  disabled={filtered.length === 0}
+                  onCheckedChange={toggleAll}
+                />
                 <TableHead className="w-14">Ảnh</TableHead>
                 <AdminSortHead label="Tiêu đề" column="title" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
                 <AdminSortHead label="Danh mục" column="category" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
                 <AdminSortHead label="Trạng thái" column="status" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
                 <AdminSortHead label="Cập nhật" column="updatedAt" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} className="hidden md:table-cell" />
-                <TableHead className="text-right">Thao tác</TableHead>
+                <TableHead className="whitespace-nowrap text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -311,22 +311,20 @@ export function PostsTable({ title, description }: PostsTableProps) {
                   const editHref = `/admin/posts/edit?id=${item.id}`;
                   return (
                     <TableRow key={item.id}>
-                      <TableCell>
-                        <AdminRowCheckbox
-                          checked={selected.has(item.id)}
-                          onCheckedChange={(checked) =>
-                            toggleOne(item.id, checked)
-                          }
-                          aria-label={`Chọn ${item.title}`}
-                        />
-                      </TableCell>
+                      <AdminRowCheckbox
+                        checked={selected.has(item.id)}
+                        onCheckedChange={(checked) =>
+                          toggleOne(item.id, checked)
+                        }
+                        aria-label={`Chọn ${item.title}`}
+                      />
                       <TableCell>
                         <AdminThumb src={item.imageUrl} alt={item.title} />
                       </TableCell>
                       <TableCell>
                         <div className="font-medium">{item.title}</div>
                         <div className="text-xs text-muted-foreground">
-                          /{item.slug}
+                          /{publicPostSlug(item.slug)}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -342,8 +340,8 @@ export function PostsTable({ title, description }: PostsTableProps) {
                       <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                         {item.updatedAt}
                       </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-1">
+                      <TableCell className="whitespace-nowrap text-right">
+                        <div className="inline-flex items-center justify-end gap-1">
                           <Button
                             variant="ghost"
                             size="icon-sm"
@@ -359,31 +357,35 @@ export function PostsTable({ title, description }: PostsTableProps) {
                             <Eye className="size-4" />
                           </Button>
                           <AdminRowActions editHref={editHref} />
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() =>
-                              void setStatusFor(
-                                item,
-                                item.status === "published" ? "draft" : "published"
-                              )
-                            }
-                          >
-                            {item.status === "published" ? "Gỡ xuất bản" : "Xuất bản"}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            aria-label="Xóa bài"
-                            onClick={() => {
-                              setSelected(new Set([item.id]));
-                              setConfirmDelete(true);
-                            }}
-                          >
-                            <Trash2 className="size-4 text-[#ee0033]" />
-                          </Button>
+                          {canEdit ? (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                void setStatusFor(
+                                  item,
+                                  item.status === "published" ? "draft" : "published"
+                                )
+                              }
+                            >
+                              {item.status === "published" ? "Gỡ xuất bản" : "Xuất bản"}
+                            </Button>
+                          ) : null}
+                          {canEdit ? (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-sm"
+                              aria-label="Xóa bài"
+                              onClick={() => {
+                                setSelected(new Set([item.id]));
+                                setConfirmDelete(true);
+                              }}
+                            >
+                              <Trash2 className="size-4 text-[#ee0033]" />
+                            </Button>
+                          ) : null}
                         </div>
                       </TableCell>
                     </TableRow>
@@ -398,22 +400,24 @@ export function PostsTable({ title, description }: PostsTableProps) {
       <AdminDeleteDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        description={`Bạn có chắc muốn xóa ${selected.size} bài viết đã chọn? Bản ghi sẽ bị xóa khỏi bảng posts.`}
-        onConfirm={() => {
+        description={`Bạn có chắc muốn xóa ${selected.size} bài viết đã chọn? Bài sẽ mất và không lấy lại được.`}
+        successTitle="Đã xóa bài viết"
+        successDescription="Bài đã được gỡ khỏi danh sách."
+        onConfirm={async () => {
           const ids = Array.from(selected);
-          Promise.all(ids.map((id) => deleteSitePost(id))).then((results) => {
-            const failed = results.find((result) => result.error);
-            if (failed?.error) {
-              toast({
-                title: "Chưa xóa được bài viết",
-                description: sitePostErrorMessage(failed.error),
-                tone: "destructive",
-              });
-              return;
-            }
-            setItems((prev) => prev.filter((item) => !selected.has(item.id)));
-            setSelected(new Set());
-          });
+          const results = await Promise.all(ids.map((id) => deleteSitePost(id)));
+          const failed = results.find((result) => result.error);
+          if (failed?.error) {
+            toast({
+              title: "Chưa xóa được bài viết",
+              description: sitePostErrorMessage(failed.error),
+              tone: "destructive",
+            });
+            return false;
+          }
+          setItems((prev) => prev.filter((item) => !ids.includes(item.id)));
+          setSelected(new Set());
+          return true;
         }}
       />
     </div>

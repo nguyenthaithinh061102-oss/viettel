@@ -159,7 +159,7 @@ export function TypesTable({ title, description }: TypesTableProps) {
           </Button>
         </div>
 
-        <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
+        <div className="min-w-0 overflow-hidden rounded-xl ring-1 ring-foreground/10">
           <Table>
             <TableHeader>
               <TableRow>
@@ -169,7 +169,7 @@ export function TypesTable({ title, description }: TypesTableProps) {
                 <AdminSortHead label="Trạng thái" column="status" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
                 <AdminSortHead label="Ngày tạo" column="createdAt" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} className="hidden md:table-cell" />
                 <AdminSortHead label="Cập nhật" column="updatedAt" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} className="hidden md:table-cell" />
-                <TableHead className="text-right">Thao tác</TableHead>
+                <TableHead className="whitespace-nowrap text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -203,7 +203,7 @@ export function TypesTable({ title, description }: TypesTableProps) {
                     <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                       {item.updatedAt}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="whitespace-nowrap text-right">
                       <AdminRowActions editHref={adminTypeSourceHref(item.domain)} />
                     </TableCell>
                   </TableRow>

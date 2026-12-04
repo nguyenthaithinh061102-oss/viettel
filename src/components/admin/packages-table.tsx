@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, Trash2 } from "lucide-react";
+import { useAdminAccess } from "@/components/admin/admin-access";
 import { AdminBulkDeleteButton } from "@/components/admin/admin-bulk-delete-button";
 import { AdminDeleteDialog } from "@/components/admin/admin-delete-dialog";
 import { AdminListHeader } from "@/components/admin/admin-list-header";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
-import { AdminRowCheckbox } from "@/components/admin/admin-row-checkbox";
+import { AdminRowCheckbox, AdminSelectHead } from "@/components/admin/admin-row-checkbox";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminStatusSelect } from "@/components/admin/admin-status-select";
 import { AdminSortHead } from "@/components/admin/admin-sort-head";
@@ -15,7 +16,6 @@ import { AdminThumb } from "@/components/admin/admin-thumb";
 import { toast } from "@/components/admin/admin-toast";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -26,35 +26,24 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getPackageDisplayName, packages as rawPackages } from "@/lib/content";
+import { getPackageDisplayName } from "@/lib/content";
 import type { PackageCategory, ServicePackage } from "@/lib/content/types";
-import { demoImageUrl, demoTimestamps, todayDate } from "@/lib/admin-timestamps";
+import { todayDate } from "@/lib/admin-timestamps";
 import { getAdminTypeOptions } from "@/lib/data";
 import { priceSortValue, sortRows, useAdminSort } from "@/lib/admin-sort";
-import { ensureStoredPromos } from "@/lib/promo-edits";
 import {
-  applyPackageEdit,
   fetchPackageEdits,
-  hidePackageEdits,
+  deletePackageEdits,
   packageEditErrorMessage,
-  seedCatalogPackageEdits,
+  packageFromStoredEdit,
   type PackageEdit,
 } from "@/lib/package-edits";
+import { formatAdminPrice } from "@/lib/money";
 
 const highlightOptions = [
   { value: "1", label: "Nổi bật" },
   { value: "0", label: "Thường" },
 ];
-
-const initialPackages: ServicePackage[] = rawPackages.map((item, index) => {
-  const dates = demoTimestamps(item.slug, index);
-  return {
-    ...item,
-    imageUrl: item.imageUrl ?? demoImageUrl(item.category || item.slug),
-    createdAt: item.createdAt ?? dates.createdAt,
-    updatedAt: item.updatedAt ?? dates.updatedAt,
-  };
-});
 
 const categoryLabel = Object.fromEntries(
   getAdminTypeOptions("package-category").map((item) => [item.value, item.label])
@@ -70,33 +59,29 @@ function publicPackagesHref(category: string) {
   return "/internet";
 }
 
+function publicPackageHref(slug: string) {
+  return `/goi-cuoc/xem?slug=${encodeURIComponent(slug)}`;
+}
+
 type PackagesTableProps = {
   title: string;
   description: string;
 };
 
 export function PackagesTable({ title, description }: PackagesTableProps) {
-  const [items, setItems] = useState<ServicePackage[]>(initialPackages);
+  const { canEdit } = useAdminAccess();
+  const [items, setItems] = useState<ServicePackage[]>([]);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
 
     async function load() {
-      const seeded = await seedCatalogPackageEdits();
-      if (!mounted) return;
-      if (seeded.error) {
-        setError(packageEditErrorMessage(seeded.error));
-        setLoading(false);
-        return;
-      }
-
       const { data, error: fetchError } = await fetchPackageEdits();
       if (!mounted) return;
       if (fetchError) {
@@ -105,30 +90,16 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
         return;
       }
 
-      const edits = new Map(
-        ((data ?? []) as PackageEdit[]).map((row) => [row.slug, row])
-      );
-      void ensureStoredPromos([...edits.values()]);
       setItems(
-        rawPackages.flatMap((item, index) => {
-          const edit = edits.get(item.slug);
-          if (edit?.details?.hidden) return [];
-          const merged = applyPackageEdit(item, edit);
-          const demo = demoTimestamps(item.slug, index);
-          return [
-            {
-              ...merged,
-              createdAt: demo.createdAt,
-              updatedAt: edit?.updated_at
-                ? new Date(edit.updated_at).toLocaleString("vi-VN")
-                : demo.updatedAt,
-            },
-          ];
+        ((data ?? []) as PackageEdit[]).flatMap((edit) => {
+          const item = packageFromStoredEdit(edit);
+          if (!item) return [];
+          const updatedAt = edit.updated_at
+            ? new Date(edit.updated_at).toLocaleString("vi-VN")
+            : "";
+          return [{ ...item, createdAt: updatedAt, updatedAt }];
         })
       );
-      if (seeded.inserted > 0) {
-        setNotice(`Đã lưu ${seeded.inserted} gói cước vào database.`);
-      }
       setLoading(false);
     }
 
@@ -228,13 +199,15 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
               <ExternalLink className="size-4" />
               Xem trên web
             </Button>
-            <Button
-              className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
-              nativeButton={false}
-              render={<Link href="/admin/packages/new" />}
-            >
-              Thêm gói
-            </Button>
+            {canEdit ? (
+              <Button
+                className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
+                nativeButton={false}
+                render={<Link href="/admin/packages/new" />}
+              >
+                Thêm gói
+              </Button>
+            ) : null}
           </div>
         }
       />
@@ -264,7 +237,7 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">
             {loading
-              ? "Đang đồng bộ gói cước với database…"
+              ? "Đang tải danh sách gói cước…"
               : `Hiển thị ${filtered.length}/${items.length} gói cước`}
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -283,11 +256,6 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
           </div>
         </div>
 
-        {notice ? (
-          <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-            {notice}
-          </p>
-        ) : null}
         {error ? (
           <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
             {error}
@@ -295,18 +263,15 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
         ) : null}
         {loading ? <Skeleton className="h-40 w-full" /> : null}
         {!loading ? (
-        <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
+        <div className="min-w-0 overflow-hidden rounded-xl ring-1 ring-foreground/10">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-10">
-                  <Checkbox
-                    checked={allSelected}
-                    onCheckedChange={(checked) => toggleAll(Boolean(checked))}
-                    aria-label="Chọn tất cả"
-                    disabled={filtered.length === 0}
-                  />
-                </TableHead>
+                <AdminSelectHead
+                  checked={allSelected}
+                  disabled={filtered.length === 0}
+                  onCheckedChange={toggleAll}
+                />
                 <TableHead className="w-14">Ảnh</TableHead>
                 <AdminSortHead label="Tên gói" column="name" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
                 <AdminSortHead label="Danh mục" column="category" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
@@ -315,7 +280,7 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
                 <AdminSortHead label="Nổi bật" column="highlight" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
                 <AdminSortHead label="Ngày tạo" column="createdAt" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} className="hidden md:table-cell" />
                 <AdminSortHead label="Cập nhật" column="updatedAt" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} className="hidden md:table-cell" />
-                <TableHead className="text-right">Thao tác</TableHead>
+                <TableHead className="whitespace-nowrap text-right">Thao tác</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -330,18 +295,16 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
                 </TableRow>
               ) : (
                 sorted.map((item) => {
-                  const editHref = `/admin/packages/${item.slug}/edit`;
+                  const editHref = `/admin/packages/edit?slug=${encodeURIComponent(item.slug)}`;
                   return (
                     <TableRow key={item.slug}>
-                      <TableCell>
-                        <AdminRowCheckbox
-                          checked={selected.has(item.slug)}
-                          onCheckedChange={(checked) =>
-                            toggleOne(item.slug, checked)
-                          }
-                          aria-label={`Chọn ${getPackageDisplayName(item)}`}
-                        />
-                      </TableCell>
+                      <AdminRowCheckbox
+                        checked={selected.has(item.slug)}
+                        onCheckedChange={(checked) =>
+                          toggleOne(item.slug, checked)
+                        }
+                        aria-label={`Chọn ${getPackageDisplayName(item)}`}
+                      />
                       <TableCell>
                         <AdminThumb
                           src={item.imageUrl}
@@ -357,7 +320,7 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
                         </div>
                       </TableCell>
                       <TableCell>{categoryLabel[item.category]}</TableCell>
-                      <TableCell>{item.price}</TableCell>
+                      <TableCell>{formatAdminPrice(item.price)}</TableCell>
                       <TableCell>{item.promo || "—"}</TableCell>
                       <TableCell>
                         <AdminStatusSelect
@@ -386,15 +349,15 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
                     <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                       {item.updatedAt}
                     </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-1">
+                    <TableCell className="whitespace-nowrap text-right">
+                      <div className="inline-flex items-center justify-end gap-1">
                         <Button
                           variant="ghost"
                           size="icon-sm"
                           nativeButton={false}
                           render={
                             <Link
-                              href={`/goi-cuoc/${item.slug}`}
+                              href={publicPackageHref(item.slug)}
                               target="_blank"
                               rel="noopener noreferrer"
                             />
@@ -406,18 +369,20 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
                           <ExternalLink className="size-4" />
                         </Button>
                         <AdminRowActions editHref={editHref} />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label="Xóa gói cước"
-                          onClick={() => {
-                            setSelected(new Set([item.slug]));
-                            setConfirmDelete(true);
-                          }}
-                        >
-                          <Trash2 className="size-4 text-[#ee0033]" />
-                        </Button>
+                        {canEdit ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label="Xóa gói cước"
+                            onClick={() => {
+                              setSelected(new Set([item.slug]));
+                              setConfirmDelete(true);
+                            }}
+                          >
+                            <Trash2 className="size-4 text-[#ee0033]" />
+                          </Button>
+                        ) : null}
                       </div>
                     </TableCell>
                     </TableRow>
@@ -434,20 +399,26 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
         description={`Xóa ${selected.size} gói đã chọn khỏi danh sách và trang web.`}
-        onConfirm={() => {
+        successTitle={`Đã xóa thành công ${selected.size} gói cước`}
+        successDescription={
+          selected.size === 1
+            ? "1 gói đã được gỡ khỏi danh sách và trang web."
+            : `${selected.size} gói đã được gỡ khỏi danh sách và trang web.`
+        }
+        onConfirm={async () => {
           const slugs = Array.from(selected);
-          void hidePackageEdits(slugs).then((result) => {
-            if (result.error) {
-              toast({
-                title: "Chưa xóa được gói cước",
-                description: packageEditErrorMessage(result.error),
-                tone: "destructive",
-              });
-              return;
-            }
-            setItems((prev) => prev.filter((item) => !selected.has(item.slug)));
-            setSelected(new Set());
-          });
+          const result = await deletePackageEdits(slugs);
+          if (result.error) {
+            toast({
+              title: "Chưa xóa được gói cước",
+              description: packageEditErrorMessage(result.error),
+              tone: "destructive",
+            });
+            return false;
+          }
+          setItems((prev) => prev.filter((item) => !slugs.includes(item.slug)));
+          setSelected(new Set());
+          return true;
         }}
       />
     </div>

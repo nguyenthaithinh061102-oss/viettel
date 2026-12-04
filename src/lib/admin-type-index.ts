@@ -1,20 +1,23 @@
-import { packages } from "@/lib/content";
 import { adminTypes } from "@/lib/data";
-import { fetchContactMessages } from "@/lib/contact-messages";
+import { contactMessageErrorMessage, fetchContactMessages } from "@/lib/contact-messages";
 import {
-  customPackageFromEdit,
   fetchPackageEdits,
+  packageEditErrorMessage,
+  packageFromStoredEdit,
   type PackageEdit,
 } from "@/lib/package-edits";
-import { fetchProducts, type ProductRow } from "@/lib/products";
-import { fetchProfiles, type ProfileRow } from "@/lib/profiles";
-import { fetchAllPosts, type SitePost } from "@/lib/site-posts";
+import { fetchProducts, productErrorMessage, type ProductRow } from "@/lib/products";
+import { fetchProfiles, profileErrorMessage, type ProfileRow } from "@/lib/profiles";
+import { fetchAllPosts, sitePostErrorMessage, type SitePost } from "@/lib/site-posts";
 import type { AdminType, AdminTypeDomain } from "@/types";
 
 const promoGroupBySlug: Record<string, string> = {
   __promo_wifi6: "wifi-6",
   __promo_wifi7: "wifi-7",
   __promo_business: "doanh-nghiep",
+  __promo_tv: "truyen-hinh",
+  __promo_camera: "camera",
+  __promo_smoke: "cam-bien-khoi",
 };
 
 const sourceHref: Record<AdminTypeDomain, string> = {
@@ -86,11 +89,6 @@ function productStatus(status: ProductRow["status"]) {
   return "dang-ban";
 }
 
-function packageCategory(value: string) {
-  if (value === "tv") return "truyen-hinh";
-  return value;
-}
-
 export function adminTypeSourceHref(domain: AdminTypeDomain) {
   return sourceHref[domain];
 }
@@ -107,7 +105,7 @@ export async function loadExtractedAdminTypes() {
   const buckets = new Map<string, Bucket>();
   const errors: string[] = [];
 
-  if (products.error) errors.push(products.error.message);
+  if (products.error) errors.push(productErrorMessage(products.error));
   else {
     for (const row of (products.data ?? []) as ProductRow[]) {
       add(
@@ -127,20 +125,16 @@ export async function loadExtractedAdminTypes() {
     }
   }
 
-  for (const item of packages) {
-    add(buckets, "package-category", item.category);
-  }
-
-  if (edits.error) errors.push(edits.error.message);
+  if (edits.error) errors.push(packageEditErrorMessage(edits.error));
   else {
     const rows = (edits.data ?? []) as PackageEdit[];
     for (const row of rows) {
-      const custom = customPackageFromEdit(row);
-      if (custom) {
+      const stored = packageFromStoredEdit(row);
+      if (stored) {
         add(
           buckets,
           "package-category",
-          packageCategory(custom.category),
+          stored.category,
           row.updated_at,
           row.updated_at
         );
@@ -152,7 +146,7 @@ export async function loadExtractedAdminTypes() {
     }
   }
 
-  if (posts.error) errors.push(posts.error.message);
+  if (posts.error) errors.push(sitePostErrorMessage(posts.error));
   else {
     for (const row of (posts.data ?? []) as SitePost[]) {
       add(
@@ -165,7 +159,7 @@ export async function loadExtractedAdminTypes() {
     }
   }
 
-  if (leads.error) errors.push(leads.error.message);
+  if (leads.error) errors.push(contactMessageErrorMessage(leads.error));
   else {
     for (const row of leads.data ?? []) {
       if (row.status !== "new") continue;
@@ -173,14 +167,18 @@ export async function loadExtractedAdminTypes() {
     }
   }
 
-  if (profiles.error) errors.push(profiles.error.message);
+  if (profiles.error) errors.push(profileErrorMessage(profiles.error));
   else {
     const rows = (profiles.data ?? []) as ProfileRow[];
     for (const row of rows) {
       add(
         buckets,
         "user-role",
-        row.role === "admin" ? "quan-tri-vien" : "nguoi-xem",
+        row.role === "admin"
+          ? "quan-tri-vien"
+          : row.role === "admin_view"
+            ? "quan-tri-xem"
+            : "nguoi-xem",
         row.created_at,
         row.last_sign_in_at ?? row.created_at
       );

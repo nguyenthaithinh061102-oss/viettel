@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useAdminAccess } from "@/components/admin/admin-access";
 import { AdminBulkDeleteButton } from "@/components/admin/admin-bulk-delete-button";
 import { AdminDeleteDialog } from "@/components/admin/admin-delete-dialog";
 import { AdminListHeader } from "@/components/admin/admin-list-header";
-import { AdminRowCheckbox } from "@/components/admin/admin-row-checkbox";
+import { AdminRowCheckbox, AdminSelectHead } from "@/components/admin/admin-row-checkbox";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminSortHead } from "@/components/admin/admin-sort-head";
+import { toast } from "@/components/admin/admin-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -30,6 +31,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { sortRows, useAdminSort } from "@/lib/admin-sort";
+import { notifyNewLeadCountChanged } from "@/components/admin/new-lead-count";
 import {
   contactMessageErrorMessage,
   deleteContactMessage,
@@ -38,7 +40,7 @@ import {
   type ContactMessage,
 } from "@/lib/contact-messages";
 
-type InboxStatus = "moi" | "da-xem" | "tat";
+type InboxStatus = "moi" | "da-xem";
 
 type InboxLead = {
   id: string;
@@ -49,6 +51,7 @@ type InboxLead = {
   areaName: string;
   note: string;
   submittedAt: string;
+  submittedTime: number;
   status: InboxStatus;
   createdAt: string;
 };
@@ -56,14 +59,12 @@ type InboxLead = {
 const statusFilterOptions = [
   { value: "all", label: "Tất cả" },
   { value: "moi", label: "Mới" },
-  { value: "da-xem", label: "Đã xem" },
-  { value: "tat", label: "Đã tắt" },
+  { value: "da-xem", label: "Đã tư vấn" },
 ];
 
 const statusText: Record<InboxStatus, string> = {
   moi: "Mới",
-  "da-xem": "Đã xem",
-  tat: "Đã tắt",
+  "da-xem": "Đã tư vấn",
 };
 
 type LeadsTableProps = {
@@ -72,9 +73,8 @@ type LeadsTableProps = {
 };
 
 function inboxStatus(status: ContactMessage["status"]): InboxStatus {
-  if (status === "read") return "da-xem";
-  if (status === "off") return "tat";
-  return "moi";
+  if (status === "new") return "moi";
+  return "da-xem";
 }
 
 function toLead(row: ContactMessage): InboxLead {
@@ -88,6 +88,7 @@ function toLead(row: ContactMessage): InboxLead {
     areaName: row.area_name || "—",
     note: row.message,
     submittedAt: created,
+    submittedTime: new Date(row.created_at).getTime(),
     status: inboxStatus(row.status),
     createdAt: created,
   };
@@ -103,6 +104,7 @@ function Detail({ label, children }: { label: string; children: React.ReactNode 
 }
 
 export function LeadsTable({ title, description }: LeadsTableProps) {
+  const { canEdit } = useAdminAccess();
   const [items, setItems] = useState<InboxLead[]>([]);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
@@ -133,9 +135,7 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((lead) => {
-      if (status === "all" ? lead.status === "tat" : lead.status !== status) {
-        return false;
-      }
+      if (status !== "all" && lead.status !== status) return false;
       if (!q) return true;
       return (
         lead.name.toLowerCase().includes(q) ||
@@ -148,31 +148,35 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
     });
   }, [items, query, status]);
 
-  const sort = useAdminSort("submittedAt");
-  const sorted = useMemo(
-    () =>
-      sortRows(filtered, sort.direction, (lead) => {
-        switch (sort.key) {
-          case "name":
-            return lead.name;
-          case "phone":
-            return lead.phone;
-          case "email":
-            return lead.email;
-          case "packageName":
-            return lead.packageName;
-          case "areaName":
-            return lead.areaName;
-          case "status":
-            return statusText[lead.status];
-          case "createdAt":
-            return lead.createdAt;
-          default:
-            return lead.submittedAt;
-        }
-      }),
-    [filtered, sort.direction, sort.key]
-  );
+  const sort = useAdminSort("inbox");
+  const sorted = useMemo(() => {
+    if (sort.key === "inbox") {
+      return [...filtered].sort((a, b) => {
+        if (a.status !== b.status) return a.status === "moi" ? -1 : 1;
+        return b.submittedTime - a.submittedTime;
+      });
+    }
+    return sortRows(filtered, sort.direction, (lead) => {
+      switch (sort.key) {
+        case "name":
+          return lead.name;
+        case "phone":
+          return lead.phone;
+        case "email":
+          return lead.email;
+        case "packageName":
+          return lead.packageName;
+        case "areaName":
+          return lead.areaName;
+        case "status":
+          return lead.status === "moi" ? 0 : 1;
+        case "createdAt":
+          return lead.createdAt;
+        default:
+          return lead.submittedAt;
+      }
+    });
+  }, [filtered, sort.direction, sort.key]);
 
   const allSelected = useMemo(
     () => filtered.length > 0 && filtered.every((item) => selected.has(item.id)),
@@ -202,21 +206,23 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
     });
   }
 
-  async function mark(next: "read" | "off") {
+  async function markRead() {
     if (!viewing) return;
     setBusy(true);
-    const { error: updateError } = await setContactMessageStatus(viewing.id, next);
+    const { error: updateError } = await setContactMessageStatus(viewing.id, "read");
     setBusy(false);
     if (updateError) {
       setError(contactMessageErrorMessage(updateError));
       return;
     }
-    const status = inboxStatus(next);
     setItems((prev) =>
-      prev.map((row) => (row.id === viewing.id ? { ...row, status } : row))
+      prev.map((row) =>
+        row.id === viewing.id ? { ...row, status: "da-xem" } : row
+      )
     );
     setViewing(null);
     setError(null);
+    notifyNewLeadCountChanged();
   }
 
   return (
@@ -249,7 +255,7 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
           <p className="text-sm text-muted-foreground">
             {loading
               ? "Đang tải tin nhắn liên hệ…"
-              : `Hiển thị ${filtered.length}/${items.filter((item) => item.status !== "tat").length} khách đăng ký`}
+              : `Hiển thị ${filtered.length}/${items.length} khách đăng ký`}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <AdminBulkDeleteButton
@@ -269,18 +275,15 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
         ) : null}
         {loading ? <Skeleton className="h-40 w-full" /> : null}
         {!loading && !error ? (
-          <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
+          <div className="min-w-0 overflow-hidden rounded-xl ring-1 ring-foreground/10">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-10">
-                    <Checkbox
-                      checked={allSelected}
-                      onCheckedChange={(checked) => toggleAll(Boolean(checked))}
-                      aria-label="Chọn tất cả"
-                      disabled={filtered.length === 0}
-                    />
-                  </TableHead>
+                  <AdminSelectHead
+                    checked={allSelected}
+                    disabled={filtered.length === 0}
+                    onCheckedChange={toggleAll}
+                  />
                   <AdminSortHead label="Họ tên" column="name" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
                   <AdminSortHead label="SĐT" column="phone" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
                   <AdminSortHead label="Email" column="email" sortKey={sort.key} direction={sort.direction} onSort={sort.toggle} />
@@ -306,13 +309,11 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
                       className="cursor-pointer"
                       onClick={() => setViewing(lead)}
                     >
-                      <TableCell onClick={(event) => event.stopPropagation()}>
-                        <AdminRowCheckbox
-                          checked={selected.has(lead.id)}
-                          onCheckedChange={(checked) => toggleOne(lead.id, checked)}
-                          aria-label={`Chọn ${lead.name}`}
-                        />
-                      </TableCell>
+                      <AdminRowCheckbox
+                        checked={selected.has(lead.id)}
+                        onCheckedChange={(checked) => toggleOne(lead.id, checked)}
+                        aria-label={`Chọn ${lead.name}`}
+                      />
                       <TableCell>
                         <div className="font-medium">{lead.name}</div>
                         {lead.note ? (
@@ -376,22 +377,16 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
                 </p>
               </Detail>
               <DialogFooter>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={busy || viewing.status !== "moi"}
-                  onClick={() => void mark("read")}
-                >
-                  Đã xem
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={busy || viewing.status === "tat"}
-                  onClick={() => void mark("off")}
-                >
-                  Tắt đi
-                </Button>
+                {canEdit ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={busy || viewing.status !== "moi"}
+                    onClick={() => void markRead()}
+                  >
+                    Đã tư vấn
+                  </Button>
+                ) : null}
                 <Button type="button" variant="outline" onClick={() => setViewing(null)}>
                   Đóng
                 </Button>
@@ -404,19 +399,27 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
       <AdminDeleteDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        description={`Xóa ${selected.size} tin nhắn khỏi database? Không khôi phục được.`}
-        onConfirm={() => {
+        description={`Xóa ${selected.size} tin nhắn? Không lấy lại được.`}
+        successTitle="Đã xóa tin nhắn"
+        successDescription="Tin nhắn đã được gỡ khỏi danh sách."
+        onConfirm={async () => {
           const ids = [...selected];
-          void Promise.all(ids.map((id) => deleteContactMessage(id))).then((results) => {
-            const failed = results.find((result) => result.error);
-            if (failed?.error) {
-              setError(contactMessageErrorMessage(failed.error));
-              return;
-            }
-            setItems((prev) => prev.filter((item) => !selected.has(item.id)));
-            if (viewing && selected.has(viewing.id)) setViewing(null);
-            setSelected(new Set());
-          });
+          const results = await Promise.all(ids.map((id) => deleteContactMessage(id)));
+          const failed = results.find((result) => result.error);
+          if (failed?.error) {
+            setError(contactMessageErrorMessage(failed.error));
+            toast({
+              title: "Chưa xóa được tin nhắn",
+              description: contactMessageErrorMessage(failed.error),
+              tone: "destructive",
+            });
+            return false;
+          }
+          setItems((prev) => prev.filter((item) => !ids.includes(item.id)));
+          if (viewing && ids.includes(viewing.id)) setViewing(null);
+          setSelected(new Set());
+          notifyNewLeadCountChanged();
+          return true;
         }}
       />
     </div>

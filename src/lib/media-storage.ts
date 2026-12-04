@@ -1,3 +1,4 @@
+import { plainDataError } from "@/lib/plain-error";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const bucket = "media";
@@ -16,15 +17,15 @@ export function mediaStorageError(error: { message?: string; statusCode?: string
     message.includes("does not exist") ||
     error.statusCode === "404"
   ) {
-    return "Chưa có kho ảnh. Mở SQL Editor và chạy file supabase/migrations/013_media_bucket.sql.";
+    return "Chưa lưu được ảnh. Hãy báo người phụ trách website.";
   }
   if (message.toLowerCase().includes("row-level security") || error.statusCode === "403") {
-    return "Chưa có quyền tải ảnh. Đăng nhập bằng tài khoản admin, rồi chạy 013_media_bucket.sql.";
+    return "Bạn chưa được phép tải ảnh. Hãy đăng nhập bằng tài khoản quản trị.";
   }
   if (/maximum allowed size|exceeded|too large|payload/i.test(message)) {
-    return "File nặng hơn mức Supabase đang cho phép. Chiều rộng và chiều cao không bị giới hạn. Vào Storage → Settings nâng giới hạn tải lên, rồi chạy lại 013_media_bucket.sql.";
+    return "Ảnh nặng quá mức cho phép. Hãy chọn ảnh nhẹ hơn.";
   }
-  return message || "Không tải được ảnh lên Storage.";
+  return plainDataError({ message }, "ảnh");
 }
 
 export function mediaPathFromPublicUrl(url: string) {

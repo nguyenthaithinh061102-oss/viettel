@@ -6,7 +6,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const categoryLabel: Record<PackageCategory, string> = {
   internet: "Internet",
-  tv: "Truyền hình",
+  "truyen-hinh": "Truyền hình",
   camera: "Camera",
 };
 

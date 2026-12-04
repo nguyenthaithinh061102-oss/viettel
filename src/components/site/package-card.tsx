@@ -16,6 +16,7 @@ import {
   getPackagePromoLine,
   type ServicePackage,
 } from "@/lib/content";
+import { formatPublicPrice } from "@/lib/money";
 import { applyPackageEdit } from "@/lib/package-edits";
 
 const categoryLabel = {
@@ -30,15 +31,19 @@ type PackageCardProps = {
 
 function lineBadge(item: ServicePackage): string {
   const line = getPackagePromoLine(item);
-  if (line === "wifi6") return "Nhà ở · Xã/ngoại thành";
+  if (line === "wifi6") return "Nhà ở · Wi-Fi 6";
   if (line === "wifi7") return "Nhà ở · Wi-Fi 7";
-  if (line === "business") return "Công ty";
+  if (line === "business") return "Doanh nghiệp";
+  if (line === "camera") return "Combo camera";
+  if (line === "tv") return "Truyền hình";
   return categoryLabel[item.category];
 }
 
 function decisionBullets(item: ServicePackage): string[] {
   const pricing = item.internetPricing;
-  const bullets: string[] = [`Tốc độ: ${item.headline}`];
+  const bullets: string[] = [
+    item.category === "internet" ? `Tốc độ: ${item.headline}` : item.headline,
+  ];
 
   if (pricing?.equipment) {
     bullets.push(`Thiết bị: ${pricing.equipment}`);
@@ -46,22 +51,23 @@ function decisionBullets(item: ServicePackage): string[] {
     bullets.push(item.features[0]);
   }
 
-  if (pricing?.areaZone) {
+  if (item.priceNote) {
+    bullets.push(item.priceNote);
+  } else if (pricing?.areaZone) {
     bullets.push(`Địa bàn: ${pricing.areaZone}`);
   } else if (pricing?.internationalBandwidth && pricing.domesticBandwidth) {
     bullets.push(`Quốc tế: ${pricing.internationalBandwidth}`);
   } else if (pricing?.ipType && !pricing.deviceCount) {
     bullets.push(pricing.ipType);
-  } else {
+  } else if (item.installFee) {
     bullets.push(item.installFee);
   }
 
-  return bullets.slice(0, 3);
+  return bullets.filter(Boolean).slice(0, 4);
 }
 
 export function PackageCard({ item: source }: PackageCardProps) {
   const edit = usePackageEdit(source.slug);
-  if (edit?.details?.hidden) return null;
   const item = applyPackageEdit(source, edit);
   const displayName = getPackageDisplayName(item);
   const showCode = displayName !== item.name;
@@ -70,12 +76,12 @@ export function PackageCard({ item: source }: PackageCardProps) {
   return (
     <Card className="h-full overflow-hidden transition-transform duration-300 hover:-translate-y-1">
       {item.imageUrl ? (
-        <div className="aspect-[16/10] bg-[#fff7f8]">
+        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#fff7f8]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={item.imageUrl}
             alt={displayName}
-            className="size-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover"
           />
         </div>
       ) : null}
@@ -89,7 +95,7 @@ export function PackageCard({ item: source }: PackageCardProps) {
         ) : null}
       </CardHeader>
       <CardContent className="flex flex-1 flex-col space-y-3">
-        <p className="text-2xl font-semibold text-[#ee0033]">{item.price}</p>
+        <p className="text-2xl font-semibold text-[#ee0033]">{formatPublicPrice(item.price)}</p>
         <ul className="space-y-1.5 text-sm text-muted-foreground">
           {bullets.map((bullet) => (
             <li key={bullet}>• {bullet}</li>
@@ -108,11 +114,7 @@ export function PackageCard({ item: source }: PackageCardProps) {
           nativeButton={false}
           render={
             <Link
-              href={
-                item.slug.startsWith("moi-")
-                  ? `/goi-cuoc/xem?slug=${item.slug}`
-                  : `/goi-cuoc/${item.slug}`
-              }
+              href={`/goi-cuoc/xem?slug=${encodeURIComponent(item.slug)}`}
             />
           }
           variant="ghost"

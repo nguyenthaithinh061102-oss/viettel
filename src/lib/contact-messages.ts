@@ -1,3 +1,5 @@
+import { isValidPhone } from "@/lib/auth/errors";
+import { plainDataError } from "@/lib/plain-error";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export type ContactMessage = {
@@ -37,11 +39,11 @@ export function contactMessageErrorMessage(error: {
     error.code === "42P01" ||
     error.code === "42883"
   ) {
-    return "Chưa có bảng tin nhắn. Mở SQL Editor và chạy file supabase/migrations/009_contact_messages.sql.";
+    return "Hộp tin nhắn chưa sẵn sàng. Hãy báo người phụ trách website.";
   }
 
   if (error.code === "42501" || error.code === "PGRST301") {
-    return "Chưa có quyền với tin nhắn liên hệ. Chạy lại file supabase/migrations/009_contact_messages.sql.";
+    return "Bạn chưa được phép xem hoặc sửa tin nhắn.";
   }
 
   if (error.message.includes("phone invalid")) {
@@ -52,15 +54,11 @@ export function contactMessageErrorMessage(error: {
     return "Email chưa hợp lệ.";
   }
 
-  if (error.message.includes("contact_messages_status_check")) {
-    return "Chưa tắt được tin nhắn. Mở SQL Editor và chạy supabase/migrations/017_contact_message_off.sql.";
-  }
-
   if (error.message.includes("name required")) {
     return "Vui lòng nhập họ và tên.";
   }
 
-  return error.message;
+  return plainDataError(error, "tin nhắn");
 }
 
 export function normalizeContactMessage(input: ContactMessageInput) {
@@ -83,8 +81,8 @@ export function validateContactMessage(
     return "Họ tên cần từ 1 đến 120 ký tự.";
   }
 
-  if (!/^[0-9+]{8,20}$/.test(input.phone)) {
-    return "Số điện thoại cần 8–20 chữ số.";
+  if (!isValidPhone(input.phone)) {
+    return "Số điện thoại chưa đúng. Ví dụ: 0978 040 606.";
   }
 
   if (
@@ -124,6 +122,14 @@ export async function fetchContactMessages() {
     .from("contact_messages")
     .select(columns)
     .order("created_at", { ascending: false });
+}
+
+export async function countNewContactMessages() {
+  const supabase = createSupabaseBrowserClient();
+  return supabase
+    .from("contact_messages")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "new");
 }
 
 export async function updateContactMessage(

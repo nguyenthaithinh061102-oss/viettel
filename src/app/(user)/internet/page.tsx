@@ -1,16 +1,12 @@
-import { BlurFade } from "@/components/landing/blur-fade";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
-import { InstallPromoGrid } from "@/components/site/install-promo-grid";
-import { AddedPackages } from "@/components/site/added-packages";
-import { PackageGrid } from "@/components/site/package-grid";
-import { PackageSeriesBanner } from "@/components/site/package-series-banner";
 import { PageHero } from "@/components/site/page-hero";
 import {
-  getFaqsByCategory,
-  getInternetPackageGroups,
-} from "@/lib/content";
+  StoredPackageList,
+  StoredPromoBlocks,
+} from "@/components/site/stored-catalog";
+import { getFaqsByCategory } from "@/lib/content";
 import {
   buildMetadata,
   faqPageJsonLd,
@@ -25,7 +21,6 @@ export const metadata = buildMetadata({
 });
 
 export default function InternetPage() {
-  const groups = getInternetPackageGroups();
   const faqs = getFaqsByCategory("internet");
 
   return (
@@ -49,41 +44,8 @@ export default function InternetPage() {
           { label: "Internet" },
         ]}
       />
-      <AddedPackages category="internet" />
-
-      {groups.map((group, index) => (
-        <section
-          key={group.key}
-          id={group.key}
-          className={
-            index % 2 === 0
-              ? "border-b py-14"
-              : "border-b bg-muted/20 py-14"
-          }
-        >
-          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-            <BlurFade>
-              <PackageSeriesBanner
-                title={group.bannerLabel}
-                description={group.description}
-              />
-            </BlurFade>
-            {group.showPromos ? (
-              <div className="mb-8">
-                <p className="mb-3 text-sm font-medium text-muted-foreground">
-                  {group.promoLine === "wifi7"
-                    ? "Điều kiện lắp đặt dòng Wi-Fi 7"
-                    : group.promoLine === "business"
-                      ? "Ghi chú bảng báo giá doanh nghiệp"
-                      : "Ưu đãi lắp đặt dòng Wi-Fi 6 (xã / ngoại thành)"}
-                </p>
-                <InstallPromoGrid line={group.promoLine} />
-              </div>
-            ) : null}
-            <PackageGrid items={group.items} />
-          </div>
-        </section>
-      ))}
+      <StoredPromoBlocks />
+      <StoredPackageList category="internet" title="Gói Internet" />
 
       <section className="bg-muted/30 py-14">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">

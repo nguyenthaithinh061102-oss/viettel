@@ -4,7 +4,7 @@ import { LogoutButton } from "@/components/auth/logout-button";
 import { UserProfile } from "@/components/auth/user-profile";
 
 export const metadata: Metadata = {
-  title: "Dashboard",
+  title: "Tài khoản",
 };
 
 export default function DashboardPage() {
@@ -12,7 +12,7 @@ export default function DashboardPage() {
     <AuthGuard>
       <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-10 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Tài khoản</h1>
           <LogoutButton />
         </div>
 

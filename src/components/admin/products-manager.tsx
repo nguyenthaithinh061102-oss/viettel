@@ -19,12 +19,14 @@ import {
   createProduct,
   deleteProduct,
   fetchProducts,
+  productCategoryLabel,
   productErrorMessage,
   updateProduct,
   type ProductInput,
   type ProductRow,
   type ProductStatus,
 } from "@/lib/products";
+import { formatAdminPrice } from "@/lib/money";
 import { importCatalogProducts } from "@/lib/seed-catalog";
 
 const emptyForm: ProductInput = {
@@ -185,7 +187,7 @@ export function ProductsManager() {
           onClick={onImportCatalog}
           className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
         >
-          {importing ? "Đang thêm…" : "Thêm vào database"}
+          {importing ? "Đang thêm…" : "Thêm vào danh sách"}
         </Button>
       </div>
       <form
@@ -301,7 +303,7 @@ export function ProductsManager() {
       ) : null}
 
       {!loading && rows.length > 0 ? (
-        <div className="overflow-hidden rounded-xl ring-1 ring-foreground/10">
+        <div className="min-w-0 overflow-hidden rounded-xl ring-1 ring-foreground/10">
           <Table>
             <TableHeader>
               <TableRow>
@@ -317,10 +319,10 @@ export function ProductsManager() {
                   <TableCell>
                     <div className="font-medium">{row.name}</div>
                     <div className="text-xs text-muted-foreground">
-                      {row.category || "Chưa có danh mục"}
+                      {productCategoryLabel(row.category)}
                     </div>
                   </TableCell>
-                  <TableCell>{row.price}</TableCell>
+                  <TableCell>{formatAdminPrice(row.price)}</TableCell>
                   <TableCell>
                     <Badge
                       variant={row.status === "active" ? "default" : "secondary"}
@@ -328,7 +330,7 @@ export function ProductsManager() {
                       {statusLabel[row.status] ?? row.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="space-x-2 text-right">
+                  <TableCell className="space-x-2 whitespace-nowrap text-right">
                     <Button
                       type="button"
                       variant="outline"

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 export default function AdminTvPage() {
   return (
     <SectionEditor
-      category="tv"
+      category="truyen-hinh"
       title="Truyền hình"
       publicPath="/truyen-hinh"
     />
