@@ -143,12 +143,12 @@ export function AdminImageField({
           onChange={handleFile}
         />
         {preview ? (
-          <div className="max-w-lg overflow-hidden rounded-lg ring-1 ring-[#ee0033]/15">
+          <div className="max-w-xl overflow-hidden rounded-lg ring-1 ring-[#ee0033]/15">
             {/* eslint-disable-next-line @next/next/no-img-element -- preview may be a storage URL */}
             <img
               src={preview}
               alt=""
-              className="h-48 w-full object-cover"
+              className="aspect-[1200/675] w-full object-cover"
             />
             <div className="flex gap-2 border-t bg-white px-3 py-2">
               <Button
@@ -184,12 +184,12 @@ export function AdminImageField({
               const file = event.dataTransfer.files?.[0];
               if (file) void processFile(file);
             }}
-            className="flex h-48 w-full max-w-lg flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#ee0033]/30 bg-[#fff7f8] px-4 text-center text-sm text-muted-foreground hover:bg-[#fff1f3]"
+            className="flex aspect-[1200/675] w-full max-w-xl flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#ee0033]/30 bg-[#fff7f8] px-4 text-center text-sm text-muted-foreground hover:bg-[#fff1f3]"
           >
             <ImagePlus className="size-6 text-[#ee0033]/70" />
             {uploading
               ? "Đang tải ảnh…"
-              : "Kéo thả hoặc bấm để chọn ảnh. JPEG, PNG, WebP."}
+              : "Kéo thả hoặc bấm để chọn ảnh. JPEG, PNG, WebP. Tỷ lệ 1200 × 675."}
           </button>
         )}
         {message ? (

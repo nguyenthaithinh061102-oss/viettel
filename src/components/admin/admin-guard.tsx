@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,7 +21,6 @@ function leaveAdmin(path: string) {
 
 export function AdminGuard({ children }: AdminGuardProps) {
   const { user, loading, configError } = useAuth();
-  const pathname = usePathname();
   const userId = user?.id ?? null;
   const [trackedUserId, setTrackedUserId] = useState<string | null>(null);
   const [role, setRole] = useState<string | null>(null);
@@ -39,15 +37,14 @@ export function AdminGuard({ children }: AdminGuardProps) {
   useEffect(() => {
     if (configError || user) return;
 
-    const loginPath = `/login?next=${encodeURIComponent(pathname || "/admin")}`;
     if (!loading) {
-      leaveAdmin(loginPath);
+      leaveAdmin("/");
       return;
     }
 
-    const timer = window.setTimeout(() => leaveAdmin(loginPath), 2500);
+    const timer = window.setTimeout(() => leaveAdmin("/"), 2500);
     return () => window.clearTimeout(timer);
-  }, [configError, loading, pathname, user]);
+  }, [configError, loading, user]);
 
   useEffect(() => {
     if (configError || loading || !user) return;
