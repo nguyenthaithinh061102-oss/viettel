@@ -2,7 +2,7 @@ import { contactInfo } from "@/lib/content/contact";
 
 /**
  * Site-wide SEO defaults.
- * TODO: đặt NEXT_PUBLIC_SITE_URL = domain production (hiện .env.local đang localhost).
+ * Production: set NEXT_PUBLIC_SITE_URL to https://www.lapdatwifiviettelgiare.com on Vercel.
  * TODO: thêm ảnh OG 1200×630 tại /public/og-default.png khi có.
  */
 export const siteConfig = {
@@ -23,7 +23,6 @@ export const siteConfig = {
 } as const;
 
 export function getSiteUrl() {
-  // TODO: production domain via NEXT_PUBLIC_SITE_URL
   return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 }
 
