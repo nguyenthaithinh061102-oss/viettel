@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   Building2,
-  Camera,
+  Cctv,
   MapPin,
   MonitorPlay,
   Phone,
@@ -11,7 +11,7 @@ import {
 const actions = [
   { href: "/internet", label: "Internet", icon: Wifi },
   { href: "/truyen-hinh", label: "Truyền hình", icon: MonitorPlay },
-  { href: "/camera", label: "Camera", icon: Camera },
+  { href: "/camera", label: "Camera", icon: Cctv },
   { href: "/internet#dn-nho", label: "Doanh nghiệp", icon: Building2 },
   { href: "/khu-vuc", label: "Khu vực", icon: MapPin },
   { href: "/lien-he", label: "Liên hệ", icon: Phone },

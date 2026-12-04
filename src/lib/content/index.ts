@@ -9,6 +9,11 @@ import {
 } from "@/lib/content/install-promos";
 import { packages } from "@/lib/content/packages";
 import { posts } from "@/lib/content/posts";
+import {
+  getPackageImageUrl,
+  getPostImageUrl,
+  seedImages,
+} from "@/lib/content/promo-images";
 import type {
   FaqCategory,
   InstallPromo,
@@ -24,16 +29,29 @@ export {
   businessInstallPromos,
   contactInfo,
   faqs,
+  getPackageImageUrl,
+  getPostImageUrl,
   installPromos,
   packages,
   posts,
+  seedImages,
   wifi6InstallPromos,
   wifi7InstallPromos,
 };
 
-/** Landing: 3 gói cùng dòng Wi-Fi 7 (điều kiện lắp đặt thống nhất) */
+function withPackageImage(item: ServicePackage): ServicePackage {
+  return {
+    ...item,
+    imageUrl: item.imageUrl ?? getPackageImageUrl(item),
+  };
+}
+
+/**
+ * Landing signatures: one distinctive pack per service line —
+ * Internet shows Wi‑Fi 6 + Wi‑Fi 7 + Doanh nghiệp (not three of the same type).
+ */
 const LANDING_PACKAGE_SLUGS: Partial<Record<PackageCategory, string[]>> = {
-  internet: ["giga1", "giga2", "giga6"],
+  internet: ["netvt2-t", "giga1", "pro1"],
   "truyen-hinh": ["tv-basic", "tv-family", "tv-sport"],
   camera: ["camera-1", "camera-2", "camera-4"],
 };
@@ -142,11 +160,14 @@ export function getInstallPromosByLine(
 }
 
 export function getPackagesByCategory(category: PackageCategory) {
-  return packages.filter((item) => item.category === category);
+  return packages
+    .filter((item) => item.category === category)
+    .map(withPackageImage);
 }
 
 export function getPackageBySlug(slug: string) {
-  return packages.find((item) => item.slug === slug);
+  const item = packages.find((pkg) => pkg.slug === slug);
+  return item ? withPackageImage(item) : undefined;
 }
 
 export function getPackageDisplayName(item: ServicePackage) {
@@ -179,7 +200,7 @@ export function getInternetPackageGroups(): PackageGroup[] {
 }
 
 export function getFeaturedPackages() {
-  return packages.filter((item) => item.highlight);
+  return packages.filter((item) => item.highlight).map(withPackageImage);
 }
 
 export function getAreaBySlug(slug: string) {
@@ -201,7 +222,7 @@ export function getFaqsByCategory(category?: FaqCategory) {
 
 export function getRelatedPackages(slug: string, limit = 3) {
   const current = getPackageBySlug(slug);
-  if (!current) return packages.slice(0, limit);
+  if (!current) return packages.slice(0, limit).map(withPackageImage);
   const sameSeries = current.internetPricing?.series;
   const related = packages.filter((item) => {
     if (item.category !== current.category || item.slug === slug) return false;
@@ -210,10 +231,13 @@ export function getRelatedPackages(slug: string, limit = 3) {
     }
     return true;
   });
-  if (related.length >= limit) return related.slice(0, limit);
+  if (related.length >= limit) {
+    return related.slice(0, limit).map(withPackageImage);
+  }
   return packages
     .filter(
       (item) => item.category === current.category && item.slug !== slug
     )
-    .slice(0, limit);
+    .slice(0, limit)
+    .map(withPackageImage);
 }

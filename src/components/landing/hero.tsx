@@ -5,92 +5,121 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { BlurFade } from "@/components/landing/blur-fade";
 
+const heroServices = [
+  { href: "/internet", label: "Internet" },
+  { href: "/truyen-hinh", label: "Truyền hình" },
+  { href: "/camera", label: "Camera" },
+] as const;
+
 export function Hero() {
   return (
-    <section className="relative overflow-hidden bg-[#0b1220] text-white">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 65% 55% at 78% 45%, rgba(238,0,51,0.38), transparent 58%), radial-gradient(ellipse 45% 40% at 12% 75%, rgba(56,120,255,0.16), transparent 50%)",
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.1]"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-          maskImage:
-            "radial-gradient(ellipse 85% 75% at 50% 40%, black, transparent)",
-        }}
+    <section className="relative isolate min-h-[28rem] overflow-hidden text-white sm:min-h-[34rem] lg:min-h-[38rem]">
+      <Image
+        src="/seed/home-internet.jpg"
+        alt="Internet Fiber Viettel cho không gian gia đình hiện đại"
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-[center_35%]"
       />
 
-      <div className="relative mx-auto grid min-h-[28rem] w-full max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:min-h-[32rem] lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-16">
-        <div className="order-2 lg:order-1">
+      {/* Gradient blur behind copy */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 left-0 w-[78%] sm:w-[68%]"
+        style={{
+          maskImage:
+            "linear-gradient(to right, black 0%, black 55%, transparent 100%)",
+          WebkitMaskImage:
+            "linear-gradient(to right, black 0%, black 55%, transparent 100%)",
+        }}
+      >
+        <Image
+          src="/seed/home-internet.jpg"
+          alt=""
+          fill
+          priority
+          sizes="80vw"
+          className="scale-125 object-cover object-[center_35%] blur-xl brightness-75"
+        />
+      </div>
+
+      {/* Strong left scrim for contrast */}
+      <div
+        aria-hidden
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(11,18,32,0.92) 0%, rgba(11,18,32,0.78) 32%, rgba(11,18,32,0.35) 58%, transparent 78%)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-gradient-to-t from-[#0b1220]/65 via-transparent to-[#0b1220]/30"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[radial-gradient(ellipse_45%_55%_at_88%_42%,rgba(238,0,51,0.28),transparent_65%)]"
+      />
+
+      <div className="relative mx-auto flex w-full max-w-6xl items-end px-4 py-10 sm:items-center sm:px-6 sm:py-16 lg:min-h-[38rem] lg:py-20">
+        <div className="max-w-xl">
           <BlurFade delay={0.05}>
-            <p className="mb-4 text-sm font-medium tracking-[0.2em] text-[#ff4d6d] uppercase">
+            <p className="mb-2 text-xs font-medium tracking-[0.2em] text-[#ff6b85] uppercase sm:mb-4 sm:text-sm">
               Viettel địa bàn
             </p>
           </BlurFade>
 
           <BlurFade delay={0.12}>
-            <h1 className="max-w-xl text-4xl font-semibold tracking-tight sm:text-5xl md:text-[3.35rem] md:leading-[1.08]">
-              Lắp mạng, truyền hình &amp; camera{" "}
-              <span className="bg-gradient-to-r from-white via-[#ffb3c1] to-[#ee0033] bg-clip-text text-transparent">
-                tận nơi
-              </span>
+            <h1 className="text-3xl font-semibold tracking-tight text-white [text-shadow:0_2px_28px_rgba(0,0,0,0.7)] sm:text-5xl md:text-[3.35rem] md:leading-[1.08]">
+              3 dịch vụ lắp đặt{" "}
+              <span className="text-[#ff8aa3]">tận nơi</span>
             </h1>
           </BlurFade>
 
-          <BlurFade delay={0.22}>
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-white/65 sm:text-lg">
-              Tư vấn gói cước rõ ràng, khảo sát miễn phí, lắp đặt nhanh trong khu
-              vực phụ trách. Ưu đãi lắp mới cập nhật hàng tháng.
+          <BlurFade delay={0.2}>
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.65)] sm:mt-5 sm:text-lg">
+              Internet · Truyền hình · Camera — tư vấn gói rõ ràng, khảo sát
+              miễn phí trong khu vực phụ trách.
             </p>
           </BlurFade>
 
+          <BlurFade delay={0.26}>
+            <div className="mt-3 flex flex-wrap gap-2 sm:mt-5">
+              {heroServices.map((service) => (
+                <Link
+                  key={service.href}
+                  href={service.href}
+                  className="rounded-full border border-white/30 bg-[#0b1220]/55 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm transition hover:border-[#ee0033]/60 hover:bg-[#ee0033]/35 sm:px-3.5 sm:py-1.5 sm:text-sm"
+                >
+                  {service.label}
+                </Link>
+              ))}
+            </div>
+          </BlurFade>
+
           <BlurFade delay={0.32}>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
               <Button
                 nativeButton={false}
-                render={<Link href="#goi-cuoc" />}
+                render={<Link href="#dich-vu" />}
                 size="lg"
                 className="bg-[#ee0033] px-5 text-white hover:bg-[#d4002d]"
               >
-                Xem tất cả gói
+                Chọn dịch vụ
               </Button>
               <Button
                 nativeButton={false}
                 render={<Link href="/lien-he" />}
                 size="lg"
                 variant="outline"
-                className="border-white/20 bg-transparent px-5 text-white hover:bg-white/10 hover:text-white"
+                className="border-white/45 bg-[#0b1220]/45 px-5 text-white backdrop-blur-sm hover:bg-white/15 hover:text-white"
               >
                 Đăng ký tư vấn
               </Button>
             </div>
           </BlurFade>
         </div>
-
-        <BlurFade delay={0.18} className="order-1 lg:order-2">
-          <div className="relative mx-auto flex max-w-[420px] items-end justify-center lg:max-w-none">
-            <div
-              aria-hidden
-              className="absolute bottom-[8%] left-1/2 h-[42%] w-[78%] -translate-x-1/2 rounded-[100%] bg-[#ee0033]/35 blur-3xl"
-            />
-            <Image
-              src="/hero-mascot.png"
-              alt="Linh vật Viettel — hỗ trợ lắp đặt dịch vụ"
-              width={640}
-              height={640}
-              priority
-              className="relative z-10 h-auto w-full max-w-[380px] object-contain drop-shadow-[0_24px_48px_rgba(0,0,0,0.45)] sm:max-w-[420px] lg:max-w-[480px]"
-            />
-          </div>
-        </BlurFade>
       </div>
     </section>
   );

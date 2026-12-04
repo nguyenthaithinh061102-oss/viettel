@@ -10,11 +10,11 @@ export const siteConfig = {
   titleDefault: "Viettel — Internet, Truyền hình, Camera",
   titleTemplate: "%s | Viettel",
   description:
-    "Tư vấn lắp đặt Internet Fiber Viettel, Truyền hình và Camera theo địa bàn. Bảng giá Wi-Fi 6, Wi-Fi 7, gói doanh nghiệp. Hotline 0978.04.0606.",
+    "Tư vấn lắp đặt Internet Fiber Viettel, Truyền hình và Camera theo địa bàn. Bảng giá Wi-Fi 6, Wi-Fi 7, gói doanh nghiệp. Hotline 0978.040.606.",
   locale: "vi_VN",
   language: "vi",
-  /** Fallback OG — chưa có ảnh 1200×630 riêng */
-  ogImagePath: "/hero-mascot.png",
+  /** Public OG — đăng ký Internet / Truyền hình / Camera */
+  ogImagePath: "/og-default.jpg",
   phoneDisplay: contactInfo.phone,
   phoneE164: `+84${contactInfo.phone.replace(/\s/g, "").replace(/^0/, "")}`,
   email: contactInfo.email,

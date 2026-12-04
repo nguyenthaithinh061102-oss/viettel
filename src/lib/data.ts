@@ -15,7 +15,7 @@ export const products: Product[] = [
     price: "220.000đ/tháng",
     category: "Internet",
     status: "dang-ban",
-    imageUrl: "/hero-mascot.png",
+    imageUrl: "/seed/wifi6-modem.jpg",
     createdAt: "2026-01-05",
     updatedAt: "2026-03-01",
   },
@@ -26,7 +26,7 @@ export const products: Product[] = [
     price: "150.000đ/tháng",
     category: "Di động",
     status: "dang-ban",
-    imageUrl: "/hero-mascot.png",
+    imageUrl: "/seed/wifi7-modem.jpg",
     createdAt: "2026-01-12",
     updatedAt: "2026-02-20",
   },
@@ -37,7 +37,7 @@ export const products: Product[] = [
     price: "890.000đ/tháng",
     category: "Đám mây",
     status: "dang-ban",
-    imageUrl: "/hero-mascot.png",
+    imageUrl: "/seed/business-router.jpg",
     createdAt: "2026-01-18",
     updatedAt: "2026-03-05",
   },
@@ -48,7 +48,7 @@ export const products: Product[] = [
     price: "1.290.000đ",
     category: "IoT",
     status: "nhap",
-    imageUrl: "/hero-mascot.png",
+    imageUrl: "/seed/camera-indoor.jpg",
     createdAt: "2026-02-02",
     updatedAt: "2026-02-28",
   },
@@ -158,7 +158,7 @@ export const leads: Lead[] = [
   {
     id: "5",
     name: "Đỗ Quốc Huy",
-    phone: "0978 040 606",
+    phone: "0979 243 365",
     email: "huy.do@congty.vn",
     packageName: "PRO1 — Doanh nghiệp",
     areaName: "Quận 7",
@@ -240,15 +240,24 @@ export function getAdminTypeOptions(
   return items;
 }
 
-export const userNav = [
+/** Main product lines — highest nav weight */
+export const primaryNav = [
   { title: "Trang chủ", href: "/" },
   { title: "Internet", href: "/internet" },
   { title: "Truyền hình", href: "/truyen-hinh" },
   { title: "Camera", href: "/camera" },
+];
+
+/** Support / conversion — quieter than services */
+export const supportNav = [
   { title: "Khu vực", href: "/khu-vuc" },
   { title: "Tin tức", href: "/tin-tuc" },
   { title: "Liên hệ", href: "/lien-he" },
 ];
+
+export const serviceNav = primaryNav.filter((item) => item.href !== "/");
+
+export const userNav = [...primaryNav, ...supportNav];
 
 export const adminNav = [
   { title: "Tổng quan", href: "/admin" },

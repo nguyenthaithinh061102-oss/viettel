@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
 import { PageHero } from "@/components/site/page-hero";
+import { ServiceSiblingNav } from "@/components/site/service-sibling-nav";
 import {
   StoredPackageList,
   StoredPromoBlocks,
@@ -14,12 +15,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getFaqsByCategory } from "@/lib/content";
+import { seedImages } from "@/lib/content/promo-images";
 import { buildMetadata, keywordMap, serviceJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "Gói truyền hình Viettel",
-  description: `${keywordMap.tv.primary}: kênh giải trí, thể thao, thiếu nhi và combo Internet. Tư vấn 0978.04.0606.`,
+  description: `${keywordMap.tv.primary}: kênh giải trí, thể thao, thiếu nhi và combo Internet. Tư vấn 0978.040.606.`,
   path: "/truyen-hinh",
+  imagePath: "/seed/tv360.jpg",
 });
 
 export default function TvPage() {
@@ -38,11 +41,14 @@ export default function TvPage() {
       <PageHero
         title="Truyền hình số Viettel"
         description="Gói cơ bản App 30.000đ, Box 60.000đ. Gói nâng cao App 50.000đ, Box 80.000đ. Giá theo ảnh quảng cáo, cần xác minh còn hiệu lực."
+        imageSrc={seedImages.tv360}
+        imageAlt="Truyền hình số Viettel TV360"
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Truyền hình" },
         ]}
       />
+      <ServiceSiblingNav currentHref="/truyen-hinh" />
       <StoredPromoBlocks lines={["tv"]} />
       <StoredPackageList category="truyen-hinh" title="Gói truyền hình" />
       <section className="py-14">

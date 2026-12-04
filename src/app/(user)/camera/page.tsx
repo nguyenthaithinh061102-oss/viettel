@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
 import { PageHero } from "@/components/site/page-hero";
+import { ServiceSiblingNav } from "@/components/site/service-sibling-nav";
 import {
   StoredPackageList,
   StoredPromoBlocks,
@@ -14,12 +15,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getFaqsByCategory } from "@/lib/content";
+import { seedImages } from "@/lib/content/promo-images";
 import { buildMetadata, keywordMap, serviceJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "Lắp camera Viettel",
-  description: `${keywordMap.camera.primary}: Cloud, xem từ điện thoại, khảo sát và lắp tận nơi. Hotline 0978.04.0606.`,
+  description: `${keywordMap.camera.primary}: Cloud, xem từ điện thoại, khảo sát và lắp tận nơi. Hotline 0978.040.606.`,
   path: "/camera",
+  imagePath: "/seed/camera-indoor.jpg",
 });
 
 export default function CameraPage() {
@@ -38,11 +41,14 @@ export default function CameraPage() {
       <PageHero
         title="Camera giám sát Viettel"
         description="Có camera trong nhà và ngoài trời. Camera bán lẻ chưa có giá niêm yết. Combo Internet kèm camera có giá theo tháng ở bên dưới."
+        imageSrc={seedImages.cameraIndoor}
+        imageAlt="Camera giám sát Viettel trong nhà"
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Camera" },
         ]}
       />
+      <ServiceSiblingNav currentHref="/camera" />
       <StoredPromoBlocks lines={["camera"]} />
       <StoredPackageList category="camera" title="Combo Internet + camera" />
       <section className="border-b py-8">
