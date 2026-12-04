@@ -59,7 +59,21 @@ export type Area = {
   seoDescription: string;
 };
 
-export type PostCategory = "tu-van" | "huong-dan" | "uu-dai";
+export const postCategoryLabel = {
+  "huong-dan": "Hướng dẫn",
+  "uu-dai": "Ưu đãi",
+} as const;
+
+export type PostCategory = keyof typeof postCategoryLabel;
+
+export function asPostCategory(value: string | null | undefined): PostCategory {
+  if (value === "guides" || value === "guide" || value === "news" || value === "tu-van") {
+    return "huong-dan";
+  }
+  if (value === "update") return "uu-dai";
+  if (value && value in postCategoryLabel) return value as PostCategory;
+  return "huong-dan";
+}
 
 export type Post = {
   slug: string;
@@ -96,7 +110,14 @@ export type InstallPromo = {
   id: string;
   title: string;
   description: string;
+  imageUrl?: string;
 };
 
 /** Dòng ưu đãi / ghi chú lắp đặt theo bảng flyer */
-export type InstallPromoLine = "wifi6" | "wifi7" | "business";
+export type InstallPromoLine =
+  | "wifi6"
+  | "wifi7"
+  | "business"
+  | "tv"
+  | "camera"
+  | "smoke";

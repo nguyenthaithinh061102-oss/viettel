@@ -2,15 +2,18 @@ import { BlurFade } from "@/components/landing/blur-fade";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
-import { PackageGrid } from "@/components/site/package-grid";
 import { PageHero } from "@/components/site/page-hero";
+import {
+  StoredPackageList,
+  StoredPromoBlocks,
+} from "@/components/site/stored-catalog";
 import {
   Card,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getFaqsByCategory, getPackagesByCategory } from "@/lib/content";
+import { getFaqsByCategory } from "@/lib/content";
 import { buildMetadata, keywordMap, serviceJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
@@ -20,7 +23,6 @@ export const metadata = buildMetadata({
 });
 
 export default function TvPage() {
-  const items = getPackagesByCategory("truyen-hinh");
   const faqs = getFaqsByCategory("tv");
 
   return (
@@ -35,12 +37,14 @@ export default function TvPage() {
       />
       <PageHero
         title="Truyền hình số Viettel"
-        description="Hàng trăm kênh giải trí, thể thao và thiếu nhi. Xem trên TV Box, hỗ trợ xem lại."
+        description="Gói cơ bản App 30.000đ, Box 60.000đ. Gói nâng cao App 50.000đ, Box 80.000đ. Giá theo ảnh quảng cáo, cần xác minh còn hiệu lực."
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Truyền hình" },
         ]}
       />
+      <StoredPromoBlocks lines={["tv"]} />
+      <StoredPackageList category="truyen-hinh" title="Gói truyền hình" />
       <section className="py-14">
         <div className="mx-auto grid w-full max-w-6xl gap-4 px-4 sm:px-6 md:grid-cols-3">
           {[
@@ -50,11 +54,13 @@ export default function TvPage() {
             },
             {
               title: "Thể thao",
-              description: "Trận đấu nóng, kênh thể thao quốc tế chọn lọc.",
+              description:
+                "Mục thể thao có trên quảng cáo. Quyền xem từng giải đấu cần xác minh.",
             },
             {
-              title: "Combo tiết kiệm",
-              description: "Đăng ký kèm Fiber giảm thêm trên tổng gói.",
+              title: "App hoặc Box",
+              description:
+                "App xem trên TV360. Box gồm đầu thu. Giá combo Internet nằm ở trang Internet.",
             },
           ].map((item, index) => (
             <BlurFade key={item.title} delay={0.08 * (index + 1)}>
@@ -66,14 +72,6 @@ export default function TvPage() {
               </Card>
             </BlurFade>
           ))}
-        </div>
-      </section>
-      <section className="border-t py-14">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <h2 className="mb-6 text-2xl font-semibold tracking-tight">
-            Danh sách gói truyền hình
-          </h2>
-          <PackageGrid items={items} />
         </div>
       </section>
       <section className="border-t bg-muted/30 py-14">

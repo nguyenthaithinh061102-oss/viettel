@@ -12,8 +12,8 @@ import {
   Tag,
   FileText,
   Boxes,
-  ListTree,
 } from "lucide-react";
+import { NewLeadCount } from "@/components/admin/new-lead-count";
 import { adminNav } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +25,6 @@ const icons = {
   "/admin/packages": Wifi,
   "/admin/promos": Tag,
   "/admin/posts": FileText,
-  "/admin/types": ListTree,
   "/admin/settings": Settings,
 } as const;
 
@@ -68,7 +67,8 @@ export function AdminSidebar() {
                   )}
                 />
               ) : null}
-              {item.title}
+              <span className="truncate">{item.title}</span>
+              {item.href === "/admin/leads" ? <NewLeadCount /> : null}
             </Link>
           );
         })}

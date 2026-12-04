@@ -2,7 +2,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { NewsTabs } from "@/components/site/news-tabs";
 import { PageHero } from "@/components/site/page-hero";
-import { faqs, posts } from "@/lib/content";
+import { faqs } from "@/lib/content";
 import { buildMetadata, faqPageJsonLd, keywordMap } from "@/lib/seo";
 
 export const metadata = buildMetadata({
@@ -25,7 +25,7 @@ export default function NewsPage() {
       />
       <section className="py-14">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <NewsTabs posts={posts} faqs={faqs} />
+          <NewsTabs faqs={faqs} />
         </div>
       </section>
       <ContactCta />

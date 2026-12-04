@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -18,30 +20,48 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  contactInfo,
-  getInstallPromosForPackage,
+  useInstallPromos,
+  usePackageEdit,
+  useSiteSettings,
+} from "@/components/site/package-edits-provider";
+import { formatPublicPrice } from "@/lib/money";
+import {
+  getPackageDisplayName,
   getPackagePromoLine,
   type ServicePackage,
 } from "@/lib/content";
+import { applyPackageEdit } from "@/lib/package-edits";
 
 type PackageDetailProps = {
   item: ServicePackage;
 };
 
-export function PackageDetail({ item }: PackageDetailProps) {
-  const tel = contactInfo.phone.replace(/\s/g, "");
+export function PackageDetail({ item: source }: PackageDetailProps) {
+  const edit = usePackageEdit(source.slug);
+  const item = applyPackageEdit(source, edit);
+  const promoLine = getPackagePromoLine(item);
+  const savedPromos = useInstallPromos(promoLine ?? "wifi6");
+  const displayName = getPackageDisplayName(item);
+  const settings = useSiteSettings();
+  const tel = settings.phone.replace(/\s/g, "");
   const pricing = item.internetPricing;
   const hasCombo = Boolean(
-    pricing?.comboEntertainment && pricing?.comboPremium
+    pricing?.comboEntertainment?.app ||
+      pricing?.comboEntertainment?.box ||
+      pricing?.comboPremium?.app ||
+      pricing?.comboPremium?.box
   );
-  const promos = getInstallPromosForPackage(item);
-  const promoLine = getPackagePromoLine(item);
+  const promos = promoLine ? (savedPromos ?? []) : [];
   const promoTitle =
     promoLine === "business"
       ? "Ghi chú bảng báo giá doanh nghiệp"
       : promoLine === "wifi7"
-        ? "Ưu đãi khi lắp đặt (Modem Wi-Fi 7)"
-        : "Ưu đãi khi lắp đặt (Wi-Fi 6 · xã/ngoại thành)";
+        ? "Ưu đãi khi lắp Wi-Fi 7"
+        : promoLine === "tv"
+          ? "Ưu đãi truyền hình"
+          : promoLine === "camera"
+            ? "Ưu đãi combo camera"
+            : "Ưu đãi khi lắp Wi-Fi 6";
   const specTitle =
     promoLine === "business"
       ? "Thông tin gói doanh nghiệp"
@@ -54,7 +74,10 @@ export function PackageDetail({ item }: PackageDetailProps) {
           {item.promo ? (
             <Badge className="mb-3 bg-[#ee0033] text-white">{item.promo}</Badge>
           ) : null}
-          <h2 className="text-2xl font-semibold tracking-tight">{item.name}</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">{displayName}</h2>
+          {displayName !== item.name ? (
+            <p className="mt-1 text-xs text-muted-foreground">Mã gói: {item.name}</p>
+          ) : null}
           <p className="mt-2 text-muted-foreground">{item.description}</p>
         </div>
 
@@ -87,15 +110,15 @@ export function PackageDetail({ item }: PackageDetailProps) {
                     <TableCell className="font-medium">
                       Internet + TV Giải trí
                     </TableCell>
-                    <TableCell>{pricing.comboEntertainment!.app}</TableCell>
-                    <TableCell>{pricing.comboEntertainment!.box}</TableCell>
+                    <TableCell>{pricing.comboEntertainment?.app}</TableCell>
+                    <TableCell>{pricing.comboEntertainment?.box}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium">
                       Internet + TV Đẳng cấp
                     </TableCell>
-                    <TableCell>{pricing.comboPremium!.app}</TableCell>
-                    <TableCell>{pricing.comboPremium!.box}</TableCell>
+                    <TableCell>{pricing.comboPremium?.app}</TableCell>
+                    <TableCell>{pricing.comboPremium?.box}</TableCell>
                   </TableRow>
                 </TableBody>
               </Table>
@@ -103,7 +126,7 @@ export function PackageDetail({ item }: PackageDetailProps) {
           </Card>
         ) : null}
 
-        {pricing && !hasCombo ? (
+        {pricing && !hasCombo && item.category !== "truyen-hinh" ? (
           <Card>
             <CardHeader>
               <CardTitle>{specTitle}</CardTitle>
@@ -142,16 +165,18 @@ export function PackageDetail({ item }: PackageDetailProps) {
                       <TableCell>{pricing.internationalBandwidth}</TableCell>
                     </TableRow>
                   ) : null}
-                  <TableRow>
-                    <TableCell className="font-medium">
-                      {promoLine === "business" && pricing.deviceCount
-                        ? "Số thiết bị"
-                        : promoLine === "business"
-                          ? "IP / cấu hình"
-                          : "Thiết bị"}
-                    </TableCell>
-                    <TableCell>{pricing.equipment}</TableCell>
-                  </TableRow>
+                  {pricing.equipment ? (
+                    <TableRow>
+                      <TableCell className="font-medium">
+                        {promoLine === "business" && pricing.deviceCount
+                          ? "Số thiết bị"
+                          : promoLine === "business"
+                            ? "IP / cấu hình"
+                            : "Thiết bị"}
+                      </TableCell>
+                      <TableCell>{pricing.equipment}</TableCell>
+                    </TableRow>
+                  ) : null}
                   {pricing.ipType && promoLine !== "business" ? (
                     <TableRow>
                       <TableCell className="font-medium">Loại IP</TableCell>
@@ -172,22 +197,24 @@ export function PackageDetail({ item }: PackageDetailProps) {
           </Card>
         ) : null}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Thông số & quyền lợi</CardTitle>
-            <CardDescription>Chi tiết gói cho khách hàng lắp mới.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-2">
-              {item.features.map((feature) => (
-                <li key={feature} className="flex items-start gap-2 text-sm">
-                  <Check className="mt-0.5 size-4 shrink-0 text-[#ee0033]" />
-                  <span>{feature}</span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+        {item.features.length > 0 ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>Thông số & quyền lợi</CardTitle>
+              <CardDescription>Chi tiết gói cho khách hàng lắp mới.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-2">
+                {item.features.map((feature) => (
+                  <li key={feature} className="flex items-start gap-2 text-sm">
+                    <Check className="mt-0.5 size-4 shrink-0 text-[#ee0033]" />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        ) : null}
 
         {promos.length > 0 ? (
           <Card>
@@ -212,18 +239,20 @@ export function PackageDetail({ item }: PackageDetailProps) {
           </Card>
         ) : null}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Điều kiện áp dụng</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
-              {item.conditions.map((condition) => (
-                <li key={condition}>{condition}</li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+        {item.conditions.length > 0 ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>Điều kiện áp dụng</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+                {item.conditions.map((condition) => (
+                  <li key={condition}>{condition}</li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        ) : null}
       </div>
 
       <Card className="h-fit lg:sticky lg:top-24">
@@ -231,7 +260,7 @@ export function PackageDetail({ item }: PackageDetailProps) {
           <CardDescription>
             {hasCombo ? "Giá FTTH đơn lẻ" : "Giá gói / tháng"}
           </CardDescription>
-          <CardTitle className="text-3xl text-[#ee0033]">{item.price}</CardTitle>
+          <CardTitle className="text-3xl text-[#ee0033]">{formatPublicPrice(item.price)}</CardTitle>
           {item.priceNote ? (
             <CardDescription>{item.priceNote}</CardDescription>
           ) : null}
@@ -265,7 +294,7 @@ export function PackageDetail({ item }: PackageDetailProps) {
             variant="outline"
             className="w-full"
           >
-            Gọi {contactInfo.phone}
+            Gọi {settings.phone}
           </Button>
         </CardContent>
       </Card>

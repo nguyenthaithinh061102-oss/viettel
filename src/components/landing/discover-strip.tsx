@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
-import { contactInfo } from "@/lib/content";
+import { useSiteSettings } from "@/components/site/package-edits-provider";
 
 export function DiscoverStrip() {
-  const tel = contactInfo.phone.replace(/\s/g, "");
+  const settings = useSiteSettings();
+  const tel = settings.phone.replace(/\s/g, "");
+  const zalo = settings.zalo.replace(/\s/g, "");
 
   return (
     <section className="bg-[#f5f6f8] py-3">
@@ -17,11 +21,11 @@ export function DiscoverStrip() {
               href={`tel:${tel}`}
               className="font-medium text-[#0b1220] hover:text-[#ee0033]"
             >
-              Gọi {contactInfo.phone}
+              Gọi {settings.phone}
             </Link>
             <span className="text-border">|</span>
             <Link
-              href={`https://zalo.me/${contactInfo.zalo}`}
+              href={`https://zalo.me/${zalo}`}
               target="_blank"
               rel="noreferrer"
               className="font-medium text-[#0b1220] hover:text-[#ee0033]"

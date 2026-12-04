@@ -2,15 +2,18 @@ import { BlurFade } from "@/components/landing/blur-fade";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
-import { PackageGrid } from "@/components/site/package-grid";
 import { PageHero } from "@/components/site/page-hero";
+import {
+  StoredPackageList,
+  StoredPromoBlocks,
+} from "@/components/site/stored-catalog";
 import {
   Card,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getFaqsByCategory, getPackagesByCategory } from "@/lib/content";
+import { getFaqsByCategory } from "@/lib/content";
 import { buildMetadata, keywordMap, serviceJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
@@ -20,7 +23,6 @@ export const metadata = buildMetadata({
 });
 
 export default function CameraPage() {
-  const items = getPackagesByCategory("camera");
   const faqs = getFaqsByCategory("camera");
 
   return (
@@ -35,26 +37,38 @@ export default function CameraPage() {
       />
       <PageHero
         title="Camera giám sát Viettel"
-        description="Lắp camera Full HD, xem từ điện thoại, lưu Cloud. Khảo sát vị trí và báo giá lắp đặt trước khi thi công."
+        description="Có camera trong nhà và ngoài trời. Camera bán lẻ chưa có giá niêm yết. Combo Internet kèm camera có giá theo tháng ở bên dưới."
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Camera" },
         ]}
       />
+      <StoredPromoBlocks lines={["camera"]} />
+      <StoredPackageList category="camera" title="Combo Internet + camera" />
+      <section className="border-b py-8">
+        <div className="mx-auto w-full max-w-6xl px-4 text-sm text-muted-foreground sm:px-6">
+          Quảng cáo nêu Full HD, xoay 360° và nhận diện AI, chưa đủ căn cứ để
+          gán cho mọi mẫu. Cloud &quot;chỉ từ 12.000đ&quot; chưa rõ chu kỳ tính
+          phí. Camera chưa có giá thì không nằm trong danh mục sản phẩm.
+        </div>
+      </section>
       <section className="py-14">
         <div className="mx-auto grid w-full max-w-6xl gap-4 px-4 sm:px-6 md:grid-cols-3">
           {[
             {
-              title: "Thiết bị",
-              description: "Camera Full HD, hỗ trợ cảnh báo chuyển động.",
+              title: "Trong nhà và ngoài trời",
+              description:
+                "Có loại gắn trong nhà và loại gắn ngoài trời. Camera bán lẻ chưa có mã và giá.",
             },
             {
               title: "Cloud",
-              description: "Lưu 7 / 15 / 30 ngày tùy gói, xem lại từ app.",
+              description:
+                "Combo tặng lưu 01 ngày khi dùng FTTH. Mức 12.000đ chưa rõ chu kỳ.",
             },
             {
               title: "Lắp đặt",
-              description: "Phí lắp theo khảo sát thực tế, báo trước khi làm.",
+              description:
+                "Combo ghi phí hòa mạng 300.000đ/thuê bao. Camera lẻ liên hệ tư vấn.",
             },
           ].map((item, index) => (
             <BlurFade key={item.title} delay={0.08 * (index + 1)}>
@@ -66,14 +80,6 @@ export default function CameraPage() {
               </Card>
             </BlurFade>
           ))}
-        </div>
-      </section>
-      <section className="border-t py-14">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <h2 className="mb-6 text-2xl font-semibold tracking-tight">
-            Gói dịch vụ Camera
-          </h2>
-          <PackageGrid items={items} />
         </div>
       </section>
       <section className="border-t bg-muted/30 py-14">

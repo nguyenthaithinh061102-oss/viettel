@@ -9,7 +9,7 @@ export default function AdminProductsPage() {
   return (
     <ProductsTable
       title="Danh mục SP"
-      description="Sản phẩm / thiết bị nội bộ — khác với bảng Gói cước hiển thị trên website."
+      description="Chỉ thêm thiết bị đã có mã và giá. Camera bán lẻ chưa có giá thì không tạo sản phẩm. Combo có giá tháng nằm ở Gói cước."
     />
   );
 }

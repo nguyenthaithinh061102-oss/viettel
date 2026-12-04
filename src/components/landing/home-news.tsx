@@ -1,14 +1,29 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BlurFade } from "@/components/landing/blur-fade";
 import { PostCard } from "@/components/site/post-card";
 import { Button } from "@/components/ui/button";
 import type { Post } from "@/lib/content";
+import { fetchPublishedPosts, sitePostAsCard, type SitePost } from "@/lib/site-posts";
 
-type HomeNewsProps = {
-  posts: Post[];
-};
+export function HomeNews() {
+  const [livePosts, setLivePosts] = useState<Post[]>([]);
 
-export function HomeNews({ posts }: HomeNewsProps) {
+  useEffect(() => {
+    let mounted = true;
+    fetchPublishedPosts().then(({ data, error }) => {
+      if (!mounted || error || !data) return;
+      setLivePosts((data as SitePost[]).map(sitePostAsCard).slice(0, 4));
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  if (livePosts.length === 0) return null;
+
   return (
     <section className="border-t py-14 sm:py-16">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
@@ -32,7 +47,7 @@ export function HomeNews({ posts }: HomeNewsProps) {
           </div>
         </BlurFade>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {posts.map((post) => (
+          {livePosts.map((post) => (
             <PostCard key={post.slug} post={post} />
           ))}
         </div>

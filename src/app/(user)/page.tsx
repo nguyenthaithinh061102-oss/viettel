@@ -3,23 +3,17 @@ import { Suspense } from "react";
 import { DiscoverStrip } from "@/components/landing/discover-strip";
 import { Hero } from "@/components/landing/hero";
 import { HomeNews } from "@/components/landing/home-news";
-import { HomePackageTabs } from "@/components/landing/home-package-tabs";
 import { QuickActions } from "@/components/landing/quick-actions";
 import { RegisterSuccessBanner } from "@/components/landing/register-success-banner";
 import { JsonLd } from "@/components/seo/json-ld";
 import { AreaList } from "@/components/site/area-list";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
+import { StoredHomePackages } from "@/components/site/stored-catalog";
 import { PromoBanner } from "@/components/site/promo-banner";
 import { BlurFade } from "@/components/landing/blur-fade";
 import { Button } from "@/components/ui/button";
-import {
-  areas,
-  getFaqsByCategory,
-  getInternetPackageGroups,
-  getPackagesByCategory,
-  posts,
-} from "@/lib/content";
+import { areas, getFaqsByCategory } from "@/lib/content";
 import {
   buildMetadata,
   keywordMap,
@@ -35,56 +29,7 @@ export const metadata = buildMetadata({
 });
 
 export default function HomePage() {
-  const internetGroups = getInternetPackageGroups();
-  const wifi6 =
-    internetGroups.find((g) => g.key === "wifi6-xa")?.items.slice(0, 3) ?? [];
-  const wifi7 = [
-    ...(internetGroups.find((g) => g.key === "wifi7-1g")?.items.slice(0, 2) ??
-      []),
-    ...(internetGroups.find((g) => g.key === "wifi7-2g")?.items.slice(0, 1) ??
-      []),
-  ];
-  const business = [
-    ...(internetGroups.find((g) => g.key === "dn-nho")?.items.slice(0, 2) ?? []),
-    ...(internetGroups.find((g) => g.key === "dn-lon")?.items.slice(0, 1) ?? []),
-  ];
-  const tvPackages = getPackagesByCategory("truyen-hinh").slice(0, 3);
-  const cameraPackages = getPackagesByCategory("camera").slice(0, 3);
   const homeFaqs = getFaqsByCategory("chung").slice(0, 3);
-  const latestPosts = posts.slice(0, 4);
-
-  const packageTabs = [
-    {
-      value: "wifi6",
-      label: "Nhà ở · Xã/ngoại thành",
-      href: "/internet#wifi6-xa",
-      items: wifi6,
-    },
-    {
-      value: "wifi7",
-      label: "Nhà ở · Wi-Fi 7",
-      href: "/internet#wifi7-1g",
-      items: wifi7,
-    },
-    {
-      value: "dn",
-      label: "Công ty",
-      href: "/internet#dn-nho",
-      items: business,
-    },
-    {
-      value: "tv",
-      label: "Truyền hình",
-      href: "/truyen-hinh",
-      items: tvPackages,
-    },
-    {
-      value: "camera",
-      label: "Camera",
-      href: "/camera",
-      items: cameraPackages,
-    },
-  ].filter((tab) => tab.items.length > 0);
 
   return (
     <>
@@ -96,9 +41,9 @@ export default function HomePage() {
       <Hero />
       <DiscoverStrip />
       <QuickActions />
-      <HomePackageTabs tabs={packageTabs} />
+      <StoredHomePackages />
       <PromoBanner />
-      <HomeNews posts={latestPosts} />
+      <HomeNews />
 
       <section className="border-t bg-muted/30 py-14 sm:py-16">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
