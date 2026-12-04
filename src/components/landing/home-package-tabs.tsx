@@ -143,7 +143,7 @@ export function HomePackageTabs({ tabs }: HomePackageTabsProps) {
             Chọn dịch vụ, rồi chọn gói
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground sm:mt-2 sm:text-base">
-            Mỗi dịch vụ có chữ ký riêng. Xem nhanh 3 gói tiêu biểu — mở trang
+            Danh sách lấy từ dữ liệu đang lưu. Xem nhanh gói tiêu biểu — mở trang
             dịch vụ để xem đầy đủ.
           </p>
         </div>

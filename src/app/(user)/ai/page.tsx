@@ -120,8 +120,12 @@ export default function AiKnowledgePage() {
               Điện thoại: {contactInfo.phone}
               <br />
               Zalo: {contactInfo.zalo}
-              <br />
-              Email: {contactInfo.email}
+              {contactInfo.email ? (
+                <>
+                  <br />
+                  Email: {contactInfo.email}
+                </>
+              ) : null}
               <br />
               Form đăng ký:{" "}
               <Link href="/lien-he" className="text-[#ee0033] hover:underline">

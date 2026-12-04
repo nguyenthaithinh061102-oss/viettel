@@ -2,23 +2,19 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { DiscoverStrip } from "@/components/landing/discover-strip";
 import { Hero } from "@/components/landing/hero";
-import { HomeAreas } from "@/components/landing/home-areas";
 import { HomeNews } from "@/components/landing/home-news";
-import { HomePackageTabs } from "@/components/landing/home-package-tabs";
+import { QuickActions } from "@/components/landing/quick-actions";
 import { ServiceChooser } from "@/components/landing/service-chooser";
 import { RegisterSuccessBanner } from "@/components/landing/register-success-banner";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
+import { StoredHomePackages } from "@/components/site/stored-catalog";
 import { PromoBanner } from "@/components/site/promo-banner";
 import { BlurFade } from "@/components/landing/blur-fade";
 import { SectionShell } from "@/components/landing/section-shell";
 import { Button } from "@/components/ui/button";
-import {
-  getFaqsByCategory,
-  getLandingPackages,
-  posts,
-} from "@/lib/content";
+import { getFaqsByCategory } from "@/lib/content";
 import {
   buildMetadata,
   keywordMap,
@@ -28,38 +24,13 @@ import {
 
 export const metadata = buildMetadata({
   title: "Lắp mạng Viettel — Internet, Truyền hình, Camera",
-  description: `Tư vấn ${keywordMap.home.primary}, Fiber Wi-Fi 6/7, truyền hình và camera theo địa bàn. Hotline 0979.243.365.`,
+  description: `Tư vấn ${keywordMap.home.primary}, Fiber Wi-Fi 6/7, truyền hình và camera theo địa bàn. Hotline 0978.040.606.`,
   path: "/",
   absoluteTitle: true,
 });
 
 export default function HomePage() {
-  const internetPackages = getLandingPackages("internet", 3);
-  const tvPackages = getLandingPackages("truyen-hinh", 3);
-  const cameraPackages = getLandingPackages("camera", 3);
   const homeFaqs = getFaqsByCategory("chung").slice(0, 3);
-  const latestPosts = posts.slice(0, 4);
-
-  const packageTabs = [
-    {
-      value: "internet",
-      label: "Internet",
-      href: "/internet",
-      items: internetPackages,
-    },
-    {
-      value: "tv",
-      label: "Truyền hình",
-      href: "/truyen-hinh",
-      items: tvPackages,
-    },
-    {
-      value: "camera",
-      label: "Camera",
-      href: "/camera",
-      items: cameraPackages,
-    },
-  ].filter((tab) => tab.items.length > 0);
 
   return (
     <>
@@ -71,10 +42,10 @@ export default function HomePage() {
       <Hero />
       <DiscoverStrip />
       <ServiceChooser />
-      <HomePackageTabs tabs={packageTabs} />
+      <QuickActions />
+      <StoredHomePackages />
       <PromoBanner />
-      <HomeAreas />
-      <HomeNews posts={latestPosts} />
+      <HomeNews />
 
       <SectionShell tone="muted" band="support">
         <BlurFade>

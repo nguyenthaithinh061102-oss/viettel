@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
+import { LiveContactActions, LiveContactLines } from "@/components/site/live-contact-lines";
 import { PackageGrid } from "@/components/site/package-grid";
 import { PageHero } from "@/components/site/page-hero";
 import { Button } from "@/components/ui/button";
@@ -52,7 +53,6 @@ export default async function AreaDetailPage({ params }: PageProps) {
   if (!area) notFound();
 
   const featured = getLandingPackages("internet", 3);
-  const tel = contactInfo.phone.replace(/\s/g, "");
 
   return (
     <>
@@ -112,29 +112,9 @@ export default async function AreaDetailPage({ params }: PageProps) {
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               <p className="text-lg font-semibold">{contactInfo.name}</p>
-              <p>Hotline: {contactInfo.phone}</p>
-              <p>Email: {contactInfo.email}</p>
+              <LiveContactLines />
+              <LiveContactActions />
               <div className="flex flex-col gap-2">
-                <Button
-                  nativeButton={false}
-                  render={<Link href={`tel:${tel}`} />}
-                  className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
-                >
-                  Gọi tư vấn
-                </Button>
-                <Button
-                  nativeButton={false}
-                  render={
-                    <Link
-                      href={`https://zalo.me/${contactInfo.zalo}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    />
-                  }
-                  variant="outline"
-                >
-                  Chat Zalo
-                </Button>
                 <Button
                   nativeButton={false}
                   render={<Link href={`/lien-he?khu-vuc=${area.slug}`} />}

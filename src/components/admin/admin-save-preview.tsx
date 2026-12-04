@@ -188,12 +188,12 @@ function PackagePreview({ item }: { item: PackagePreviewContent }) {
       </p>
       <div className="overflow-hidden rounded-xl border bg-white shadow-sm">
         {item.imageUrl ? (
-          <div className="aspect-[16/10] bg-[#fff7f8]">
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#fff7f8]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={item.imageUrl}
               alt={item.displayName}
-              className="size-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover"
             />
           </div>
         ) : null}
@@ -358,7 +358,7 @@ function SettingsPreview({ item }: { item: SettingsPreviewContent }) {
           </div>
           <div className="space-y-1 border-t px-3 py-2.5">
             <p className="truncate text-[11px] text-muted-foreground uppercase">
-              viettel.example
+              Website
             </p>
             <p className="truncate text-sm font-semibold">
               {item.siteName || "Viettel"}
@@ -377,7 +377,7 @@ function CoverImage({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="overflow-hidden rounded-lg bg-[#fff7f8] ring-1 ring-[#ee0033]/10">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} className="aspect-[16/9] w-full object-cover" />
+      <img src={src} alt={alt} className="aspect-[1200/675] w-full object-cover" />
     </div>
   );
 }
@@ -410,7 +410,7 @@ function PreviewStage({
         </div>
         <div className="space-y-1 border-t px-3 py-2.5">
           <p className="truncate text-[11px] text-muted-foreground uppercase">
-            viettel.example
+            Website
           </p>
           <p className="truncate text-sm font-semibold">
             {caption || "Xem trước chia sẻ mạng xã hội"}

@@ -1,9 +1,7 @@
-import { Check } from "lucide-react";
-import {
-  getInstallPromosByLine,
-  type InstallPromo,
-  type InstallPromoLine,
-} from "@/lib/content";
+"use client";
+
+import { useInstallPromos } from "@/components/site/package-edits-provider";
+import type { InstallPromo, InstallPromoLine } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 type InstallPromoGridProps = {
@@ -17,36 +15,35 @@ export function InstallPromoGrid({
   items,
   className,
 }: InstallPromoGridProps) {
-  const promos = items ?? getInstallPromosByLine(line);
+  const saved = useInstallPromos(line);
+  const promos = items ?? saved ?? [];
+  if (promos.length === 0) return null;
 
   return (
     <div
       className={cn(
-        "rounded-2xl border border-[#0b1220]/8 bg-[#f8f9fb] p-3 sm:p-4",
+        "grid gap-3 sm:grid-cols-2 lg:grid-cols-5",
         className
       )}
     >
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {promos.map((promo) => (
-          <div
-            key={promo.id}
-            className="flex gap-2.5 rounded-xl bg-white px-3 py-2.5 ring-1 ring-[#0b1220]/6"
-          >
-            <Check
-              className="mt-0.5 size-3.5 shrink-0 text-[#ee0033]"
-              strokeWidth={3}
+      {promos.map((promo) => (
+        <div
+          key={promo.id}
+          id={`uu-dai-item-${promo.id}`}
+          className="scroll-mt-24 rounded-xl border bg-background px-4 py-4 text-sm shadow-sm target:ring-2 target:ring-[#ee0033]"
+        >
+          {promo.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={promo.imageUrl}
+              alt=""
+              className="mb-3 aspect-[16/10] w-full rounded-lg object-cover"
             />
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#0b1220]">
-                {promo.title}
-              </p>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                {promo.description}
-              </p>
-            </div>
-          </div>
-        ))}
-      </div>
+          ) : null}
+          <p className="font-semibold text-[#ee0033]">{promo.title}</p>
+          <p className="mt-1 text-muted-foreground">{promo.description}</p>
+        </div>
+      ))}
     </div>
   );
 }
