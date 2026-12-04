@@ -50,12 +50,12 @@ export function ServiceChooser() {
           <BlurFade key={service.href} delay={0.07 * (index + 1)}>
             <Link
               href={service.href}
-              className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#0b1220]/8 transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(238,0,51,0.45)] hover:ring-[#ee0033]/35"
+              className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#ee0033]/15 transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(238,0,51,0.45)] hover:ring-[#ee0033]/35"
             >
-              <div className="relative aspect-[5/4] overflow-hidden bg-[#0b1220]">
+              <div className="relative aspect-[5/4] overflow-hidden bg-gradient-to-br from-[#fff0f3] to-[#ffe9ef]">
                 <div
                   aria-hidden
-                  className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_55%,rgba(238,0,51,0.22),transparent_70%)]"
+                  className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_55%,rgba(238,0,51,0.12),transparent_70%)]"
                 />
                 <Image
                   src={service.image}
@@ -64,16 +64,16 @@ export function ServiceChooser() {
                   sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-contain p-6 transition duration-500 group-hover:scale-[1.04] sm:p-8"
                 />
-                <span className="absolute top-3 left-3 flex size-9 items-center justify-center rounded-xl bg-white/95 text-[#ee0033] shadow-sm">
+                <span className="absolute top-3 left-3 flex size-9 items-center justify-center rounded-xl bg-white text-[#ee0033] shadow-sm">
                   <service.icon className="size-4" />
                 </span>
               </div>
 
-              <div className="flex flex-1 flex-col border-t border-[#0b1220]/6 px-4 py-4 sm:px-5 sm:py-5">
-                <h3 className="text-base font-semibold text-[#0b1220] sm:text-xl">
+              <div className="flex flex-1 flex-col border-t border-[#ee0033]/10 px-4 py-4 sm:px-5 sm:py-5">
+                <h3 className="text-base font-semibold text-[#111] sm:text-xl">
                   {service.label}
                 </h3>
-                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[#666]">
                   {service.blurb}
                 </p>
                 <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#ee0033]">

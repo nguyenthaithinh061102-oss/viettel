@@ -8,7 +8,6 @@ import { HomePackageTabs } from "@/components/landing/home-package-tabs";
 import { ServiceChooser } from "@/components/landing/service-chooser";
 import { RegisterSuccessBanner } from "@/components/landing/register-success-banner";
 import { JsonLd } from "@/components/seo/json-ld";
-import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
 import { PromoBanner } from "@/components/site/promo-banner";
 import { BlurFade } from "@/components/landing/blur-fade";
@@ -96,8 +95,6 @@ export default function HomePage() {
           </Button>
         </div>
       </SectionShell>
-
-      <ContactCta />
     </>
   );
 }

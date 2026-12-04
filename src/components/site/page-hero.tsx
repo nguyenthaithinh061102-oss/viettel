@@ -55,18 +55,18 @@ export function PageHero({
               split ? "object-[center_30%] sm:object-[75%_center]" : "object-[70%_center]"
             )}
           />
-          {/* Soft left wash for copy; photo stays clear on the right */}
+          {/* Soft left wash + light dark tint for copy contrast */}
           <div
             aria-hidden
-            className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/55 to-transparent sm:from-white/90 sm:via-white/40 sm:to-transparent"
+            className="absolute inset-0 bg-gradient-to-r from-[#0b1220]/45 via-[#0b1220]/18 to-transparent sm:from-[#0b1220]/38 sm:via-[#0b1220]/12 sm:to-transparent"
           />
           <div
             aria-hidden
-            className="absolute inset-y-0 left-0 w-[70%] bg-gradient-to-r from-[#fff7f8]/80 via-[#fff7f8]/35 to-transparent sm:w-[55%]"
+            className="absolute inset-y-0 left-0 w-[72%] bg-gradient-to-r from-[#fff7f8]/88 via-[#fff7f8]/45 to-transparent sm:w-[56%]"
           />
           <div
             aria-hidden
-            className="absolute inset-0 bg-gradient-to-t from-white/25 via-transparent to-white/15"
+            className="absolute inset-0 bg-gradient-to-t from-[#0b1220]/20 via-transparent to-[#0b1220]/10"
           />
         </>
       ) : (

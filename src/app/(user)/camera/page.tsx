@@ -4,7 +4,6 @@ import { FaqAccordion } from "@/components/site/faq-accordion";
 import { PackageGrid } from "@/components/site/package-grid";
 import { PageHero } from "@/components/site/page-hero";
 import { PromoPostsSection } from "@/components/site/promo-posts-section";
-import { ServiceSiblingNav } from "@/components/site/service-sibling-nav";
 import {
   getFaqsByCategory,
   getPackagesByCategory,
@@ -52,8 +51,6 @@ export default function CameraPage() {
           { label: "Camera" },
         ]}
       />
-      <ServiceSiblingNav currentHref="/camera" />
-
       <section className="bg-[#fff7f8]/60 py-10 sm:py-12">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <div className="mb-6">

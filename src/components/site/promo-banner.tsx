@@ -34,8 +34,8 @@ const promoItems = [
 ];
 
 const toneHeader = {
-  warm: "bg-[#2a1510] text-white",
-  dark: "bg-[#141414] text-white",
+  warm: "bg-gradient-to-r from-[#fff0f3] to-[#ffe9ef] text-[#111]",
+  dark: "bg-gradient-to-r from-[#fff7f8] to-white text-[#111]",
   red: "bg-[#ee0033] text-white",
 } as const;
 
@@ -55,19 +55,31 @@ export function PromoBanner() {
       <div className="mt-5 grid gap-3 sm:mt-8 sm:gap-4 md:grid-cols-3">
         {promoItems.map((item, index) => (
           <BlurFade key={item.href} delay={0.06 * (index + 1)}>
-            <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#0b1220]/10 bg-[#f8f9fb] shadow-sm transition hover:border-[#ee0033]/35 hover:bg-white hover:shadow-[0_14px_36px_-24px_rgba(238,0,51,0.45)]">
+            <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#ee0033]/15 bg-white shadow-sm transition hover:border-[#ee0033]/35 hover:shadow-[0_14px_36px_-24px_rgba(238,0,51,0.45)]">
               <div
-                className={`flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 ${toneHeader[item.tone]}`}
+                className={`flex items-center justify-between gap-3 border-b border-[#ee0033]/10 px-4 py-3.5 sm:px-5 ${toneHeader[item.tone]}`}
               >
                 <div className="min-w-0">
-                  <p className="text-[11px] font-medium tracking-wide text-white/65 uppercase">
+                  <p
+                    className={
+                      item.tone === "red"
+                        ? "text-[11px] font-medium tracking-wide text-white/75 uppercase"
+                        : "text-[11px] font-medium tracking-wide text-[#ee0033] uppercase"
+                    }
+                  >
                     {item.audience}
                   </p>
                   <h3 className="mt-0.5 text-base font-semibold tracking-tight sm:text-lg">
                     {item.title}
                   </h3>
                 </div>
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15">
+                <span
+                  className={
+                    item.tone === "red"
+                      ? "flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15"
+                      : "flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-[#ee0033] shadow-sm"
+                  }
+                >
                   <item.icon className="size-4" />
                 </span>
               </div>

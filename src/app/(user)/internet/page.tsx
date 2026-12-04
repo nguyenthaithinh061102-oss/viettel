@@ -8,7 +8,6 @@ import { PackageGrid } from "@/components/site/package-grid";
 import { PackageSeriesBanner } from "@/components/site/package-series-banner";
 import { PageHero } from "@/components/site/page-hero";
 import { PromoPostsSection } from "@/components/site/promo-posts-section";
-import { ServiceSiblingNav } from "@/components/site/service-sibling-nav";
 import {
   getFaqsByCategory,
   getInternetPackageGroups,
@@ -73,8 +72,6 @@ export default function InternetPage() {
           { label: "Internet" },
         ]}
       />
-      <ServiceSiblingNav currentHref="/internet" />
-
       <div className="sticky top-16 z-40 border-b border-[#0b1220]/8 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-6xl gap-1.5 overflow-x-auto px-4 py-2.5 sm:px-6">
           {groups.map((group) => (
