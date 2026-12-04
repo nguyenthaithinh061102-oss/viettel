@@ -21,7 +21,7 @@ export function PostCard({ post }: PostCardProps) {
     >
       <Card className="h-full overflow-hidden transition-transform duration-300 hover:-translate-y-1">
         {post.imageUrl ? (
-          <div className="aspect-[16/10] bg-[#fff7f8]">
+          <div className="aspect-[1200/675] bg-[#fff7f8]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={post.imageUrl}

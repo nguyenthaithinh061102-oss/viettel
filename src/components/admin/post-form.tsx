@@ -399,7 +399,7 @@ export function PostForm({ slug }: PostFormProps) {
             <AdminImageField
               id="post-cover"
               label="Ảnh bìa"
-              hint="Ảnh hiện trên thẻ bài và đầu bài viết."
+              hint="Ảnh bìa tỷ lệ 1200 × 675. Hiện trên thẻ bài và đầu bài viết."
               slot="card"
               variant="cover"
               value={draft.imageUrl}
@@ -504,7 +504,7 @@ export function PostForm({ slug }: PostFormProps) {
               <article className="rounded-lg border bg-white p-5">
                 {draft.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={draft.imageUrl} alt="" className="mb-4 aspect-[16/9] w-full rounded-lg object-cover" />
+                  <img src={draft.imageUrl} alt="" className="mb-4 aspect-[1200/675] w-full rounded-lg object-cover" />
                 ) : null}
                 <h1 className="text-2xl font-semibold">{draft.title || "Chưa có tiêu đề"}</h1>
                 {draft.excerpt ? <p className="mt-2 text-sm text-muted-foreground">{draft.excerpt}</p> : null}

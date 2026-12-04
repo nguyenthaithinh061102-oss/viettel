@@ -377,7 +377,7 @@ function CoverImage({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="overflow-hidden rounded-lg bg-[#fff7f8] ring-1 ring-[#ee0033]/10">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} className="aspect-[16/9] w-full object-cover" />
+      <img src={src} alt={alt} className="aspect-[1200/675] w-full object-cover" />
     </div>
   );
 }
