@@ -140,11 +140,11 @@ export function HomePackageTabs({ tabs }: HomePackageTabsProps) {
     >
         <div className="mb-4 sm:mb-6">
           <h2 className="text-xl font-semibold tracking-tight text-[#0b1220] sm:text-3xl">
-            Chọn dịch vụ, rồi chọn gói
+            Gói nổi bật — giá rõ, đăng ký nhanh
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground sm:mt-2 sm:text-base">
-            Mỗi dịch vụ có chữ ký riêng. Xem nhanh 3 gói tiêu biểu — mở trang
-            dịch vụ để xem đầy đủ.
+            Xem nhanh 3 gói tiêu biểu theo dịch vụ. Mở bảng giá đầy đủ để so
+            sánh thêm.
           </p>
         </div>
 
@@ -233,23 +233,34 @@ export function HomePackageTabs({ tabs }: HomePackageTabsProps) {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-black/25 px-5 py-4 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-black/25 px-5 py-4 sm:px-6">
             <div>
               <p className="text-[11px] font-medium uppercase tracking-wide text-white/40">
-                Giá gói
+                Đơn giá
               </p>
               <p className="mt-0.5 text-2xl font-semibold tracking-tight">
                 {activeItem.price}
               </p>
             </div>
-            <Button
-              nativeButton={false}
-              render={<Link href={`/goi-cuoc/${activeItem.slug}`} />}
-              size="sm"
-              className="rounded-full bg-[#ee0033] px-5 text-white hover:bg-[#d4002d]"
-            >
-              Xem gói này
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                nativeButton={false}
+                render={<Link href={`/lien-he?goi=${activeItem.slug}`} />}
+                size="sm"
+                className="rounded-full bg-[#ee0033] px-5 text-white hover:bg-[#d4002d]"
+              >
+                Đăng ký tư vấn
+              </Button>
+              <Button
+                nativeButton={false}
+                render={<Link href={`/goi-cuoc/${activeItem.slug}`} />}
+                size="sm"
+                variant="outline"
+                className="rounded-full border-white/25 bg-transparent px-4 text-white hover:bg-white/10 hover:text-white"
+              >
+                Chi tiết
+              </Button>
+            </div>
           </div>
 
           <div className="grid grid-cols-3 border-t border-white/10">

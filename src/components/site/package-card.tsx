@@ -1,14 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Cctv, MonitorPlay, Wifi } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { CircleCheck, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   getPackageDisplayName,
   getPackagePromoLine,
@@ -20,217 +13,188 @@ type PackageCardProps = {
   item: ServicePackage;
 };
 
-function internetLineLabel(item: ServicePackage): string {
+/** Signature per subscription line (Wi‑Fi 6 / 7·1G / 7·2G / DN nhỏ / DN lớn). */
+function internetPackageIcon(item: ServicePackage): string {
+  const series = item.internetPricing?.series ?? "";
+  if (series.includes("2 Gbps")) return "/images/signatures/wifi7-2g.png";
+  if (series.includes("1 Gbps") || series.includes("Wi-Fi 7")) {
+    return "/images/signatures/wifi7-1g.png";
+  }
+  if (series.includes("vừa & lớn") || series.includes("IP tĩnh")) {
+    return "/images/signatures/dn-lon.png";
+  }
+  if (series.includes("Doanh nghiệp") || series.includes("IP động")) {
+    return "/images/signatures/dn-nho.png";
+  }
   const line = getPackagePromoLine(item);
-  if (line === "wifi6") return "Wi‑Fi 6 · Xã/ngoại thành";
-  if (line === "wifi7") return "Wi‑Fi 7 · Nhà ở";
-  if (line === "business") return "Doanh nghiệp";
-  return "Internet";
+  if (line === "wifi7") {
+    return /2\s*Gbps/i.test(item.headline)
+      ? "/images/signatures/wifi7-2g.png"
+      : "/images/signatures/wifi7-1g.png";
+  }
+  if (line === "business") {
+    return /tĩnh|VIP|F\d|Block/i.test(
+      `${item.name} ${item.headline} ${item.features.join(" ")}`
+    )
+      ? "/images/signatures/dn-lon.png"
+      : "/images/signatures/dn-nho.png";
+  }
+  return "/images/signatures/wifi6.png";
 }
 
-function cloudDays(item: ServicePackage): string | null {
-  const cloud = item.features.find((f) => /cloud|lưu/i.test(f));
-  return cloud ?? item.priceNote ?? null;
+/** "500Mbps – 1Gbps" → "500 Mbps – 1 Gbps" */
+function spaceSpeed(text: string): string {
+  return text
+    .replace(/(\d)\s*(Mbps|Gbps)/gi, "$1 $2")
+    .replace(/\s*[–-]\s*/g, " – ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
 }
 
-function PackageActions({
-  item,
-  tone = "light",
-}: {
+/** "240.000đ/tháng" → { amount: "240.000đ", unit: "/tháng" } */
+function splitPrice(price: string): { amount: string; unit: string } {
+  const match = price.match(/^(.*?)\s*(\/\s*\S.*)$/);
+  if (match) {
+    return { amount: match[1].trim(), unit: match[2].replace(/\s+/g, "") };
+  }
+  return { amount: price, unit: "/tháng" };
+}
+
+type CardShellProps = {
   item: ServicePackage;
-  tone?: "light" | "dark";
-}) {
-  return (
-    <CardFooter className="mt-auto flex flex-col gap-2">
-      <Button
-        nativeButton={false}
-        render={<Link href={`/lien-he?goi=${item.slug}`} />}
-        className="w-full bg-[#ee0033] text-white hover:bg-[#d4002d]"
-      >
-        Tư vấn gói này
-      </Button>
-      <Button
-        nativeButton={false}
-        render={<Link href={`/goi-cuoc/${item.slug}`} />}
-        variant="ghost"
-        className={
-          tone === "dark"
-            ? "w-full text-white/55 hover:bg-white/10 hover:text-white"
-            : "w-full text-muted-foreground"
-        }
-      >
-        Chi tiết
-      </Button>
-    </CardFooter>
-  );
-}
+  iconSrc: string;
+  code: string;
+  title: string;
+  rows: { kind: "check" | "pin"; text: string }[];
+};
 
-function InternetSignature({ item }: { item: ServicePackage }) {
-  const displayName = getPackageDisplayName(item);
-  const showCode = displayName !== item.name;
-  const pricing = item.internetPricing;
-  const line = getPackagePromoLine(item);
+function CardShell({ item, iconSrc, code, title, rows }: CardShellProps) {
+  const { amount, unit } = splitPrice(item.price);
 
   return (
-    <Card
+    <article
       className={cn(
-        "h-full overflow-hidden border-t-4 transition-transform duration-300 hover:-translate-y-1",
-        line === "business"
-          ? "border-t-[#0b1220]"
-          : line === "wifi7"
-            ? "border-t-[#ee0033]"
-            : "border-t-[#c45c26]"
+        "flex h-full min-w-0 flex-col rounded-[28px] border-2 border-solid border-[#ee0033] bg-white p-3 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-18px_rgba(238,0,51,0.55)]"
       )}
     >
-      <div className="relative bg-[#0b1220] px-5 py-5 text-white">
-        <div className="flex items-start justify-between gap-3">
-          <Badge className="border-transparent bg-[#ee0033] text-white hover:bg-[#ee0033]">
-            {internetLineLabel(item)}
-          </Badge>
-          <Wifi className="size-5 text-[#ee0033]" aria-hidden />
-        </div>
-        <p className="mt-4 text-xs tracking-[0.18em] text-white/45 uppercase">
-          Tốc độ cam kết
-        </p>
-        <p className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-          {item.headline}
-        </p>
-        {pricing?.equipment ? (
-          <p className="mt-2 text-sm text-white/60">{pricing.equipment}</p>
-        ) : null}
-      </div>
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-lg leading-snug">{displayName}</CardTitle>
-        {showCode ? (
-          <p className="text-xs text-muted-foreground">Mã gói: {item.name}</p>
-        ) : null}
-      </CardHeader>
-      <CardContent className="flex flex-1 flex-col space-y-3">
-        <p className="text-2xl font-semibold text-[#ee0033]">{item.price}</p>
-        <ul className="space-y-1.5 text-sm text-muted-foreground">
-          {pricing?.areaZone ? <li>• Địa bàn: {pricing.areaZone}</li> : null}
-          {pricing?.ipType ? <li>• {pricing.ipType}</li> : null}
-          <li>• {item.installFee}</li>
-        </ul>
-      </CardContent>
-      <PackageActions item={item} />
-    </Card>
-  );
-}
-
-function TvSignature({ item }: { item: ServicePackage }) {
-  const displayName = getPackageDisplayName(item).replace(
-    /^Truyền hình\s+/i,
-    "TV "
-  );
-  const match = item.headline.match(/^(\d+\+?)\s*(.*)$/);
-  const main = match?.[1] ?? item.headline;
-  const unit = match?.[2] || "kênh";
-  const tier =
-    item.slug === "tv-sport"
-      ? "Thể thao"
-      : item.slug === "tv-family"
-        ? "Gia đình"
-        : "Cơ bản";
-
-  return (
-    <Card className="h-full overflow-hidden transition-transform duration-300 hover:-translate-y-1">
-      <div className="relative overflow-hidden bg-[#0b1220] px-5 py-5 text-white">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-8 -right-6 size-28 rounded-full bg-[#ee0033]/30 blur-2xl"
+      <div className="flex h-[132px] shrink-0 items-center justify-center rounded-[22px] bg-[#fff0f3]">
+        <Image
+          src={iconSrc}
+          alt=""
+          width={96}
+          height={96}
+          className="size-[88px] object-contain"
         />
-        <div className="relative flex items-start justify-between gap-3">
-          <Badge className="border-transparent bg-[#ee0033] text-white hover:bg-[#ee0033]">
-            {tier}
-          </Badge>
-          <MonitorPlay className="size-5 text-[#ee0033]" aria-hidden />
-        </div>
-        <p className="relative mt-4 text-xs tracking-[0.16em] text-white/45 uppercase">
-          Số kênh
-        </p>
-        <p className="relative mt-1 flex items-baseline gap-2">
-          <span className="text-4xl font-semibold tracking-tight">{main}</span>
-          <span className="text-base font-medium text-[#ff8aa3]">{unit}</span>
-        </p>
-        {item.promo ? (
-          <p className="relative mt-2 text-sm text-white/65">{item.promo}</p>
-        ) : null}
       </div>
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-lg leading-snug">{displayName}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-1 flex-col space-y-3">
-        <p className="text-2xl font-semibold text-[#ee0033]">{item.price}</p>
-        <ul className="space-y-1.5 text-sm text-muted-foreground">
-          {item.features.slice(0, 3).map((feature) => (
-            <li key={feature}>• {feature}</li>
+
+      <div className="flex flex-1 flex-col px-1 pt-4">
+        <p className="truncate text-[13px] leading-none font-semibold tracking-wide text-[#767676]">
+          {code}
+        </p>
+        <h3 className="mt-1.5 text-[22px] leading-tight font-bold tracking-tight text-[#111]">
+          {title}
+        </h3>
+
+        <ul className="mt-3 space-y-2">
+          {rows.map((row) => (
+            <li
+              key={`${row.kind}-${row.text}`}
+              className="flex items-center gap-2.5 text-[14px] text-[#444]"
+            >
+              {row.kind === "check" ? (
+                <CircleCheck
+                  className="size-5 shrink-0 text-[#ee0033]"
+                  strokeWidth={2}
+                  aria-hidden
+                />
+              ) : (
+                <MapPin
+                  className="size-5 shrink-0 text-[#a0a0a0]"
+                  strokeWidth={2}
+                  aria-hidden
+                />
+              )}
+              <span className="min-w-0">{row.text}</span>
+            </li>
           ))}
         </ul>
-      </CardContent>
-      <PackageActions item={item} />
-    </Card>
+
+        <p className="mt-4 flex flex-wrap items-baseline gap-x-1.5">
+          <span className="text-[30px] leading-none font-extrabold tracking-tight text-[#ee0033]">
+            {amount}
+          </span>
+          <span className="text-[14px] font-medium text-[#8a8a8a]">{unit}</span>
+        </p>
+
+        <div className="mt-auto flex flex-col items-center pt-4">
+          <Button
+            nativeButton={false}
+            render={<Link href={`/lien-he?goi=${item.slug}`} />}
+            className="h-12 w-full rounded-2xl bg-[#ee0033] text-[16px] font-bold text-white hover:bg-[#d4002d]"
+          >
+            Đăng ký
+          </Button>
+          <Link
+            href={`/goi-cuoc/${item.slug}`}
+            className="mt-3 text-[14px] font-semibold text-[#555] transition hover:text-[#ee0033]"
+          >
+            Xem chi tiết
+          </Link>
+        </div>
+      </div>
+    </article>
   );
 }
 
-function CameraSignature({ item }: { item: ServicePackage }) {
+function InternetCatalogCard({ item }: { item: ServicePackage }) {
   const displayName = getPackageDisplayName(item);
-  const cloud = cloudDays(item);
-  const days = cloud?.match(/(\d+)\s*ngày/i)?.[1];
-  const eyes = Number.parseInt(item.headline, 10);
-  const eyeCount = Number.isFinite(eyes) ? eyes : 1;
+  const pricing = item.internetPricing;
+  const code = displayName !== item.name ? item.name : displayName;
+  const equipment = pricing?.equipment ?? item.features[0] ?? "Theo gói";
+  const area = pricing?.areaZone ?? "Xã / Ngoại thành";
 
   return (
-    <Card className="h-full overflow-hidden transition-transform duration-300 hover:-translate-y-1">
-      <div className="relative overflow-hidden bg-[#0b1220] px-5 py-5 text-white">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-4 bottom-0 size-24 rounded-full bg-[#ee0033]/25 blur-2xl"
-        />
-        <div className="relative flex items-start justify-between gap-3">
-          <Badge className="border-transparent bg-[#ee0033] text-white hover:bg-[#ee0033]">
-            {eyeCount} mắt
-          </Badge>
-          <Cctv className="size-5 text-[#ee0033]" aria-hidden />
-        </div>
-        <p className="relative mt-4 text-xs tracking-[0.16em] text-white/45 uppercase">
-          {days ? "Lưu Cloud" : "Số mắt"}
-        </p>
-        <p className="relative mt-1 flex items-baseline gap-2">
-          <span className="text-4xl font-semibold tracking-tight">
-            {days ?? eyeCount}
-          </span>
-          <span className="text-base font-medium text-[#ff8aa3]">
-            {days ? "ngày lưu" : "mắt camera"}
-          </span>
-        </p>
-        <p className="relative mt-2 text-sm text-white/65">
-          {eyeCount} vị trí giám sát
-        </p>
-      </div>
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-lg leading-snug">{displayName}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-1 flex-col space-y-3">
-        <p className="text-2xl font-semibold text-[#ee0033]">{item.price}</p>
-        <ul className="space-y-1.5 text-sm text-muted-foreground">
-          {item.features.slice(0, 2).map((feature) => (
-            <li key={feature}>• {feature}</li>
-          ))}
-          <li>• Lắp đặt: {item.installFee}</li>
-        </ul>
-      </CardContent>
-      <PackageActions item={item} />
-    </Card>
+    <CardShell
+      item={item}
+      iconSrc={internetPackageIcon(item)}
+      code={code}
+      title={spaceSpeed(item.headline)}
+      rows={[
+        { kind: "check", text: equipment },
+        { kind: "pin", text: area },
+      ]}
+    />
+  );
+}
+
+function CatalogCard({ item }: { item: ServicePackage }) {
+  const isTv = item.category === "truyen-hinh";
+  const displayName = isTv
+    ? getPackageDisplayName(item).replace(/^Truyền hình\s+/i, "TV ")
+    : getPackageDisplayName(item);
+
+  const iconSrc = isTv
+    ? "/images/internet-giai-tri.png"
+    : "/images/internet-gia-dinh.png";
+
+  const rows: CardShellProps["rows"] = item.features
+    .slice(0, 2)
+    .map((text) => ({ kind: "check" as const, text }));
+
+  return (
+    <CardShell
+      item={item}
+      iconSrc={iconSrc}
+      code={displayName}
+      title={spaceSpeed(item.headline)}
+      rows={rows}
+    />
   );
 }
 
 export function PackageCard({ item }: PackageCardProps) {
   if (item.category === "internet") {
-    return <InternetSignature item={item} />;
+    return <InternetCatalogCard item={item} />;
   }
-  if (item.category === "truyen-hinh") {
-    return <TvSignature item={item} />;
-  }
-  return <CameraSignature item={item} />;
+  return <CatalogCard item={item} />;
 }

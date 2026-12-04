@@ -24,7 +24,7 @@ export function SiteHeader() {
   const { user, loading } = useAuth();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0b1220]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-[#ee0033]/10 bg-white/95 shadow-[0_4px_18px_-12px_rgba(238,0,51,0.28)] backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/" className="mr-2 flex shrink-0 items-center lg:mr-4">
           <Image
@@ -44,10 +44,10 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                  "rounded-full px-3 py-2 text-sm font-medium transition-colors",
                   pathname === item.href
-                    ? "bg-white/10 text-white"
-                    : "text-white/85 hover:bg-white/5 hover:text-white"
+                    ? "bg-[#fff0f3] text-[#ee0033]"
+                    : "text-[#333] hover:bg-[#fff7f8] hover:text-[#ee0033]"
                 )}
               >
                 {item.title}
@@ -55,7 +55,7 @@ export function SiteHeader() {
             ))}
           </div>
 
-          <span aria-hidden className="mx-2 h-4 w-px bg-white/15" />
+          <span aria-hidden className="mx-2 h-4 w-px bg-[#ee0033]/15" />
 
           <div className="flex items-center gap-0.5">
             {supportNav.map((item) => (
@@ -63,10 +63,10 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "rounded-md px-2.5 py-2 text-sm transition-colors",
+                  "rounded-full px-2.5 py-2 text-sm transition-colors",
                   pathname === item.href
-                    ? "text-white"
-                    : "text-white/45 hover:bg-white/5 hover:text-white/80"
+                    ? "font-medium text-[#ee0033]"
+                    : "text-[#666] hover:bg-[#fff7f8] hover:text-[#ee0033]"
                 )}
               >
                 {item.title}
@@ -78,10 +78,10 @@ export function SiteHeader() {
             <Link
               href="/dashboard"
               className={cn(
-                "ml-1 rounded-md px-3 py-2 text-sm transition-colors",
+                "ml-1 rounded-full px-3 py-2 text-sm transition-colors",
                 pathname === "/dashboard"
-                  ? "bg-white/10 text-white"
-                  : "text-white/70 hover:bg-white/5 hover:text-white"
+                  ? "bg-[#fff0f3] font-medium text-[#ee0033]"
+                  : "text-[#666] hover:bg-[#fff7f8] hover:text-[#ee0033]"
               )}
             >
               Dashboard
@@ -96,12 +96,12 @@ export function SiteHeader() {
                 nativeButton={false}
                 render={<Link href="/dashboard" />}
                 variant="outline"
-                className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                className="border-[#ee0033]/25 bg-white text-[#333] hover:border-[#ee0033]/40 hover:bg-[#fff7f8] hover:text-[#ee0033]"
               >
                 Tài khoản
               </Button>
               <LogoutButton
-                className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                className="border-[#ee0033]/25 bg-white text-[#333] hover:border-[#ee0033]/40 hover:bg-[#fff7f8] hover:text-[#ee0033]"
                 redirectTo="/login"
               />
             </>
@@ -111,7 +111,7 @@ export function SiteHeader() {
                 nativeButton={false}
                 render={<Link href="/login" />}
                 variant="outline"
-                className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                className="border-[#ee0033]/25 bg-white text-[#333] hover:border-[#ee0033]/40 hover:bg-[#fff7f8] hover:text-[#ee0033]"
               >
                 Đăng nhập
               </Button>
@@ -132,7 +132,7 @@ export function SiteHeader() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="text-white md:hidden"
+                className="text-[#333] hover:bg-[#fff7f8] hover:text-[#ee0033] md:hidden"
               />
             }
           >
@@ -156,8 +156,8 @@ export function SiteHeader() {
                     className={cn(
                       "block rounded-md px-3 py-2 text-sm",
                       pathname === item.href
-                        ? "bg-muted font-medium"
-                        : "hover:bg-muted"
+                        ? "bg-[#fff0f3] font-medium text-[#ee0033]"
+                        : "hover:bg-[#fff7f8]"
                     )}
                   >
                     {item.title}
@@ -176,8 +176,8 @@ export function SiteHeader() {
                     className={cn(
                       "block rounded-md px-3 py-2 text-sm",
                       pathname === item.href
-                        ? "bg-muted font-medium"
-                        : "hover:bg-muted"
+                        ? "bg-[#fff0f3] font-medium text-[#ee0033]"
+                        : "hover:bg-[#fff7f8]"
                     )}
                   >
                     {item.title}
@@ -189,7 +189,7 @@ export function SiteHeader() {
                   <Link
                     href="/dashboard"
                     onClick={() => setOpen(false)}
-                    className="rounded-md px-3 py-2 text-sm hover:bg-muted"
+                    className="rounded-md px-3 py-2 text-sm hover:bg-[#fff7f8]"
                   >
                     Dashboard
                   </Link>
@@ -202,14 +202,14 @@ export function SiteHeader() {
                   <Link
                     href="/login"
                     onClick={() => setOpen(false)}
-                    className="rounded-md px-3 py-2 text-sm hover:bg-muted"
+                    className="rounded-md px-3 py-2 text-sm hover:bg-[#fff7f8]"
                   >
                     Đăng nhập
                   </Link>
                   <Link
                     href="/register"
                     onClick={() => setOpen(false)}
-                    className="rounded-md px-3 py-2 text-sm hover:bg-muted"
+                    className="rounded-md px-3 py-2 text-sm font-medium text-[#ee0033] hover:bg-[#fff0f3]"
                   >
                     Đăng ký
                   </Link>

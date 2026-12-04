@@ -65,22 +65,22 @@ export function Hero() {
       <div className="relative mx-auto flex w-full max-w-6xl items-end px-4 py-10 sm:items-center sm:px-6 sm:py-16 lg:min-h-[38rem] lg:py-20">
         <div className="max-w-xl">
           <BlurFade delay={0.05}>
-            <p className="mb-2 text-xs font-medium tracking-[0.2em] text-[#ff6b85] uppercase sm:mb-4 sm:text-sm">
-              Viettel địa bàn
+            <p className="mb-2 text-sm font-semibold tracking-wide text-[#ff8aa3] sm:mb-4 sm:text-base">
+              Internet từ 195.000đ/tháng
             </p>
           </BlurFade>
 
           <BlurFade delay={0.12}>
             <h1 className="text-3xl font-semibold tracking-tight text-white [text-shadow:0_2px_28px_rgba(0,0,0,0.7)] sm:text-5xl md:text-[3.35rem] md:leading-[1.08]">
-              3 dịch vụ lắp đặt{" "}
+              Lắp mạng Viettel{" "}
               <span className="text-[#ff8aa3]">tận nơi</span>
             </h1>
           </BlurFade>
 
           <BlurFade delay={0.2}>
             <p className="mt-3 max-w-lg text-sm leading-relaxed text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.65)] sm:mt-5 sm:text-lg">
-              Internet · Truyền hình · Camera — tư vấn gói rõ ràng, khảo sát
-              miễn phí trong khu vực phụ trách.
+              Internet · Truyền hình · Camera — bảng giá rõ, khảo sát miễn phí
+              trong khu vực phụ trách. Hotline 0979.243.365.
             </p>
           </BlurFade>
 
@@ -102,11 +102,11 @@ export function Hero() {
             <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
               <Button
                 nativeButton={false}
-                render={<Link href="#dich-vu" />}
+                render={<Link href="/internet" />}
                 size="lg"
                 className="bg-[#ee0033] px-5 text-white hover:bg-[#d4002d]"
               >
-                Chọn dịch vụ
+                Xem bảng giá
               </Button>
               <Button
                 nativeButton={false}

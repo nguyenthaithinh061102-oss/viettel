@@ -45,6 +45,34 @@ export const posts: Post[] = [
     ],
   },
   {
+    slug: "uu-dai-wifi6-dong-truoc",
+    title: "Wi‑Fi 6 xã/ngoại thành: đóng trước 6–12 tháng được gì?",
+    excerpt:
+      "Miễn phí lắp đặt, giảm phí thu còn 100.000–200.000đ và tặng tháng cước khi đóng trước.",
+    category: "uu-dai",
+    date: "2026-02-28",
+    imageUrl: getPostImageUrl("uu-dai-wifi6-dong-truoc"),
+    body: [
+      "Gói NETVT / MESHVT khu vực xã / ngoại thành áp dụng ưu đãi khi đóng trước 6 hoặc 12 tháng.",
+      "Đóng trước 6 tháng: miễn phí lắp đặt, phí thu còn 200.000đ. Đóng trước 12 tháng: miễn phí lắp + tặng 1 tháng, phí thu còn 100.000đ.",
+      "Liên hệ hotline để kiểm tra địa bàn còn chương trình và đặt lịch khảo sát.",
+    ],
+  },
+  {
+    slug: "uu-dai-combo-internet-tv",
+    title: "Combo Internet + Truyền hình: tiết kiệm hơn đăng ký rời",
+    excerpt:
+      "Gói combo Fiber kèm TV360 giúp giảm tổng chi phí hàng tháng cho gia đình.",
+    category: "uu-dai",
+    date: "2026-02-12",
+    imageUrl: getPostImageUrl("uu-dai-combo-internet-tv"),
+    body: [
+      "Combo Internet + Truyền hình thường rẻ hơn khi đăng ký hai dịch vụ riêng lẻ trong cùng hợp đồng.",
+      "Phù hợp hộ gia đình xem phim, thể thao và cần Wi‑Fi ổn định cho nhiều thiết bị.",
+      "Nhân viên sẽ tư vấn gói App hoặc Box TV360 tùy TV và nhu cầu xem lại.",
+    ],
+  },
+  {
     slug: "camera-cloud-la-gi",
     title: "Camera Cloud là gì và khi nào nên dùng?",
     excerpt:

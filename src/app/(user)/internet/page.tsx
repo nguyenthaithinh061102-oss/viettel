@@ -7,10 +7,12 @@ import { InstallPromoGrid } from "@/components/site/install-promo-grid";
 import { PackageGrid } from "@/components/site/package-grid";
 import { PackageSeriesBanner } from "@/components/site/package-series-banner";
 import { PageHero } from "@/components/site/page-hero";
+import { PromoPostsSection } from "@/components/site/promo-posts-section";
 import { ServiceSiblingNav } from "@/components/site/service-sibling-nav";
 import {
   getFaqsByCategory,
   getInternetPackageGroups,
+  getPostsByCategory,
 } from "@/lib/content";
 import { seedImages } from "@/lib/content/promo-images";
 import {
@@ -39,6 +41,7 @@ const jumpLabels: Record<string, string> = {
 export default function InternetPage() {
   const groups = getInternetPackageGroups();
   const faqs = getFaqsByCategory("internet");
+  const promoPosts = getPostsByCategory("uu-dai");
 
   return (
     <>
@@ -54,10 +57,17 @@ export default function InternetPage() {
         ]}
       />
       <PageHero
-        title="Bảng giá Internet Viettel"
-        description="Hộ gia đình: Wi-Fi 6 xã / Modem Wi-Fi 7. Doanh nghiệp: PRO·MESHPRO (IP động) và VIP·F-series (IP tĩnh). Tư vấn 0979.243.365."
+        title="Internet cáp quang Viettel"
+        priceFrom="Từ 195.000đ/tháng"
+        description="Băng thông tới 1–2 Gbps. Lắp tận nơi tại địa bàn phụ trách — khảo sát miễn phí."
+        benefits={[
+          "Modem Wi‑Fi 6 / Wi‑Fi 7 theo gói",
+          "Có Mesh phủ sóng nhà nhiều tầng",
+          "Gói hộ gia đình & doanh nghiệp rõ ràng",
+        ]}
         imageSrc={seedImages.homeInternet}
         imageAlt="Lắp mạng Internet Fiber Viettel tại nhà"
+        imageLayout="split"
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Internet" },
@@ -84,8 +94,8 @@ export default function InternetPage() {
           key={group.key}
           id={group.key}
           className={cn(
-            "scroll-mt-32 border-b border-[#0b1220]/8 py-8 sm:scroll-mt-28 sm:py-10",
-            index % 2 === 0 ? "bg-white" : "bg-[#eef0f3]"
+            "scroll-mt-32 py-10 sm:scroll-mt-28 sm:py-12",
+            index % 2 === 0 ? "bg-[#f7f8fa]" : "bg-white"
           )}
         >
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
@@ -98,8 +108,8 @@ export default function InternetPage() {
             </BlurFade>
 
             {group.showPromos ? (
-              <div className="mb-5 sm:mb-6">
-                <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              <div className="mb-6 sm:mb-8">
+                <p className="mb-2 text-xs font-semibold tracking-wide text-[#0b1220]/45 uppercase">
                   {group.promoLine === "wifi7"
                     ? "Điều kiện lắp Wi‑Fi 7"
                     : group.promoLine === "business"
@@ -115,9 +125,15 @@ export default function InternetPage() {
         </section>
       ))}
 
-      <section className="border-t border-[#0b1220]/8 bg-[#eef0f3] py-10 sm:py-12">
+      <PromoPostsSection posts={promoPosts} />
+
+      <section className="border-t border-[#ee0033]/10 bg-[#fff7f8] py-10 sm:py-12">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <h2 className="mb-5 text-xl font-semibold tracking-tight sm:mb-6 sm:text-2xl">
+          <h2 className="mb-5 flex items-center gap-3 text-xl font-bold tracking-tight text-[#111] sm:mb-6 sm:text-2xl">
+            <span
+              aria-hidden
+              className="h-6 w-1 shrink-0 rounded-full bg-[#ee0033]"
+            />
             Câu hỏi về Internet
           </h2>
           <FaqAccordion items={faqs} />

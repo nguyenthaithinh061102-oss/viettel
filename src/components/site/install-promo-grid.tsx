@@ -22,7 +22,7 @@ export function InstallPromoGrid({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-[#0b1220]/8 bg-[#f8f9fb] p-3 sm:p-4",
+        "rounded-[24px] border border-[#ee0033]/15 bg-gradient-to-br from-[#fff7f8] via-white to-[#ffe9ef] p-3 sm:p-4",
         className
       )}
     >
@@ -30,17 +30,17 @@ export function InstallPromoGrid({
         {promos.map((promo) => (
           <div
             key={promo.id}
-            className="flex gap-2.5 rounded-xl bg-white px-3 py-2.5 ring-1 ring-[#0b1220]/6"
+            className="flex gap-2.5 rounded-2xl border border-[#ee0033]/10 bg-white px-3.5 py-3 shadow-[0_8px_20px_-16px_rgba(238,0,51,0.35)]"
           >
-            <Check
-              className="mt-0.5 size-3.5 shrink-0 text-[#ee0033]"
-              strokeWidth={3}
-            />
+            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#fff0f3]">
+              <Check
+                className="size-3.5 text-[#ee0033]"
+                strokeWidth={3}
+              />
+            </span>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#0b1220]">
-                {promo.title}
-              </p>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              <p className="text-sm font-semibold text-[#111]">{promo.title}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-[#666]">
                 {promo.description}
               </p>
             </div>
