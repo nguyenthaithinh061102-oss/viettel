@@ -41,7 +41,7 @@ export function PostForm({ item }: PostFormProps) {
       date: item?.date ?? "",
       excerpt: item?.excerpt ?? "",
       body: item?.body.join("\n\n") ?? "",
-      imageUrl: item?.imageUrl ?? "/hero-mascot.png",
+      imageUrl: item?.imageUrl ?? "/seed/wifi6-modem.jpg",
     }),
     [item]
   );

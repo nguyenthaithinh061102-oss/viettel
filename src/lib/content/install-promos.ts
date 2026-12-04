@@ -83,7 +83,7 @@ export const businessInstallPromos: InstallPromo[] = [
   {
     id: "care-dn",
     title: "Tư vấn doanh nghiệp",
-    description: "Hotline 0978.04.0606 — khảo sát và báo giá theo nhu cầu",
+    description: "Hotline 0979.243.365 — khảo sát và báo giá theo nhu cầu",
   },
 ];
 

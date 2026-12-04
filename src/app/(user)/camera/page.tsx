@@ -4,6 +4,7 @@ import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
 import { PackageGrid } from "@/components/site/package-grid";
 import { PageHero } from "@/components/site/page-hero";
+import { ServiceSiblingNav } from "@/components/site/service-sibling-nav";
 import {
   Card,
   CardDescription,
@@ -11,12 +12,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getFaqsByCategory, getPackagesByCategory } from "@/lib/content";
+import { seedImages } from "@/lib/content/promo-images";
 import { buildMetadata, keywordMap, serviceJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "Lắp camera Viettel",
-  description: `${keywordMap.camera.primary}: Cloud, xem từ điện thoại, khảo sát và lắp tận nơi. Hotline 0978.04.0606.`,
+  description: `${keywordMap.camera.primary}: Cloud, xem từ điện thoại, khảo sát và lắp tận nơi. Hotline 0979.243.365.`,
   path: "/camera",
+  imagePath: "/seed/camera-indoor.jpg",
 });
 
 export default function CameraPage() {
@@ -36,11 +39,14 @@ export default function CameraPage() {
       <PageHero
         title="Camera giám sát Viettel"
         description="Lắp camera Full HD, xem từ điện thoại, lưu Cloud. Khảo sát vị trí và báo giá lắp đặt trước khi thi công."
+        imageSrc={seedImages.cameraIndoor}
+        imageAlt="Camera giám sát Viettel trong nhà"
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Camera" },
         ]}
       />
+      <ServiceSiblingNav currentHref="/camera" />
       <section className="py-14">
         <div className="mx-auto grid w-full max-w-6xl gap-4 px-4 sm:px-6 md:grid-cols-3">
           {[

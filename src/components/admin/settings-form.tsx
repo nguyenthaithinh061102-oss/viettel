@@ -23,7 +23,7 @@ import { contactInfo } from "@/lib/content";
 const initialSettings = {
   siteName: "Viettel",
   tagline: "Kết nối thông minh cho mọi khoảnh khắc",
-  logoUrl: "/brand/viettel-logo.svg",
+  logoUrl: "/brand/viettel-wordmark.png",
   faviconUrl: "/favicon.ico",
   phone: contactInfo.phone,
   zalo: contactInfo.zalo,

@@ -4,6 +4,7 @@ import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
 import { PackageGrid } from "@/components/site/package-grid";
 import { PageHero } from "@/components/site/page-hero";
+import { ServiceSiblingNav } from "@/components/site/service-sibling-nav";
 import {
   Card,
   CardDescription,
@@ -11,12 +12,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getFaqsByCategory, getPackagesByCategory } from "@/lib/content";
+import { seedImages } from "@/lib/content/promo-images";
 import { buildMetadata, keywordMap, serviceJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "Gói truyền hình Viettel",
-  description: `${keywordMap.tv.primary}: kênh giải trí, thể thao, thiếu nhi và combo Internet. Tư vấn 0978.04.0606.`,
+  description: `${keywordMap.tv.primary}: kênh giải trí, thể thao, thiếu nhi và combo Internet. Tư vấn 0979.243.365.`,
   path: "/truyen-hinh",
+  imagePath: "/seed/tv360.jpg",
 });
 
 export default function TvPage() {
@@ -36,11 +39,14 @@ export default function TvPage() {
       <PageHero
         title="Truyền hình số Viettel"
         description="Hàng trăm kênh giải trí, thể thao và thiếu nhi. Xem trên TV Box, hỗ trợ xem lại."
+        imageSrc={seedImages.tv360}
+        imageAlt="Truyền hình số Viettel TV360"
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Truyền hình" },
         ]}
       />
+      <ServiceSiblingNav currentHref="/truyen-hinh" />
       <section className="py-14">
         <div className="mx-auto grid w-full max-w-6xl gap-4 px-4 sm:px-6 md:grid-cols-3">
           {[

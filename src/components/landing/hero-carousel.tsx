@@ -101,7 +101,7 @@ export function HeroCarousel() {
 
             <div className="relative mx-auto hidden max-w-[300px] lg:block">
               <Image
-                src="/hero-mascot.png"
+                src="/seed/wifi7-modem.jpg"
                 alt=""
                 width={480}
                 height={480}

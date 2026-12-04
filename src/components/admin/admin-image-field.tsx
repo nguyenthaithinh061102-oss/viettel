@@ -172,7 +172,7 @@ export function AdminImageField({
               setMessage(null);
               onChange(event.target.value);
             }}
-            placeholder="/hero-mascot.png hoặc URL ảnh"
+            placeholder="/seed/wifi6-modem.jpg hoặc URL ảnh"
           />
           <div className="flex flex-wrap gap-2">
             <input

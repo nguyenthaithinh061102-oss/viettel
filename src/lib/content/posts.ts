@@ -1,3 +1,4 @@
+import { getPostImageUrl } from "@/lib/content/promo-images";
 import type { Post } from "@/lib/content/types";
 
 export const posts: Post[] = [
@@ -8,7 +9,7 @@ export const posts: Post[] = [
       "Nên chọn 100, 200 hay 500Mbps? Gợi ý theo số người và thiết bị trong nhà.",
     category: "tu-van",
     date: "2026-03-01",
-    imageUrl: "/hero-mascot.png",
+    imageUrl: getPostImageUrl("chon-goi-fiber-phu-hop"),
     body: [
       "Số thiết bị kết nối đồng thời là yếu tố quyết định băng thông cần thiết. Mỗi điện thoại hoặc TV thông minh thường cần 10–25Mbps khi xem Full HD.",
       "Gia đình 2–3 người thường đủ với Fiber 100–200Mbps. Từ 4 người trở lên hoặc có họp online thường xuyên, nên cân nhắc 200–500Mbps.",
@@ -22,7 +23,7 @@ export const posts: Post[] = [
       "Các bước đổi mật khẩu Wi‑Fi an toàn trên ứng dụng hoặc giao diện modem.",
     category: "huong-dan",
     date: "2026-02-18",
-    imageUrl: "/hero-mascot.png",
+    imageUrl: getPostImageUrl("huong-dan-doi-mat-khau-wifi"),
     body: [
       "Kết nối thiết bị vào mạng Wi‑Fi hiện tại hoặc dùng cáp LAN vào modem.",
       "Đăng nhập giao diện quản trị modem (thường là 192.168.1.1) bằng tài khoản kỹ thuật viên cung cấp khi lắp đặt.",
@@ -36,7 +37,7 @@ export const posts: Post[] = [
       "Tổng hợp chương trình khuyến mãi Internet và Camera dành cho khách hàng mới.",
     category: "uu-dai",
     date: "2026-03-05",
-    imageUrl: "/hero-mascot.png",
+    imageUrl: getPostImageUrl("uu-dai-thang-3"),
     body: [
       "Khách hàng đăng ký Fiber mới trong tháng được miễn phí lắp đặt tiêu chuẩn và tặng 1 tháng cước khi đóng trước 6 tháng.",
       "Combo Internet + Truyền hình Gia đình giảm thêm 15% trên tổng gói trong 3 tháng đầu.",
@@ -50,7 +51,7 @@ export const posts: Post[] = [
       "So sánh lưu cục bộ và Cloud: chi phí, an toàn dữ liệu và trải nghiệm xem lại.",
     category: "tu-van",
     date: "2026-01-22",
-    imageUrl: "/hero-mascot.png",
+    imageUrl: getPostImageUrl("camera-cloud-la-gi"),
     body: [
       "Camera Cloud lưu hình ảnh lên máy chủ, giúp xem lại khi máy tính hoặc thẻ nhớ tại nhà bị hỏng hoặc bị lấy mất.",
       "Phù hợp hộ gia đình muốn theo dõi từ xa bằng điện thoại, nhận cảnh báo chuyển động.",

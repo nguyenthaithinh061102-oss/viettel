@@ -1,30 +1,52 @@
+import Image from "next/image";
 import Link from "next/link";
 import { contactInfo } from "@/lib/content";
-import { userNav } from "@/lib/data";
+import { serviceNav, supportNav } from "@/lib/data";
 
 export function SiteFooter() {
   return (
     <footer className="border-t border-white/10 bg-[#070b14] text-white">
-      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3">
-        <div>
-          <div className="mb-3 flex items-center gap-2">
-            <span className="flex size-8 items-center justify-center rounded-md bg-[#ee0033] text-sm font-bold">
-              V
-            </span>
-            <span className="text-lg font-semibold">Viettel</span>
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-4">
+        <div className="md:col-span-1">
+          <div className="mb-3">
+            <Image
+              src="/brand/viettel-wordmark.png"
+              alt="Viettel"
+              width={150}
+              height={32}
+              className="h-8 w-auto"
+            />
           </div>
           <p className="text-sm leading-relaxed text-white/60">
-            Tư vấn và lắp đặt Internet, Truyền hình, Camera Viettel tại khu vực
-            phụ trách. Báo giá rõ ràng, hỗ trợ sau bán hàng.
+            3 dịch vụ chính: Internet, Truyền hình, Camera — lắp đặt tận nơi tại
+            khu vực phụ trách.
           </p>
         </div>
 
         <div>
           <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-white/40">
-            Điều hướng
+            Dịch vụ
           </h3>
           <ul className="space-y-2">
-            {userNav.map((item) => (
+            {serviceNav.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="text-sm text-white/70 transition-colors hover:text-white"
+                >
+                  {item.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-white/40">
+            Hỗ trợ
+          </h3>
+          <ul className="space-y-2">
+            {supportNav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
