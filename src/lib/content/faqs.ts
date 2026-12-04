@@ -19,7 +19,7 @@ export const faqs: Faq[] = [
     id: "9",
     question: "Khu vực xã / ngoại thành áp dụng bảng giá nào?",
     answer:
-      "Bảng giá NETVT01_T, NETVT2_T, MESHVT1_T, MESHVT2_T, MESHVT3_T áp dụng địa bàn xã (ngoại thành). Liên hệ 0979.243.365 để xác nhận đúng địa chỉ nhà bạn.",
+      "Bảng giá NETVT01_T, NETVT2_T, MESHVT1_T, MESHVT2_T, MESHVT3_T áp dụng địa bàn xã (ngoại thành). Liên hệ 0978.040.606 để xác nhận đúng địa chỉ nhà bạn.",
     category: "internet",
   },
   {

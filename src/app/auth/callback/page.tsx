@@ -5,7 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
+import { canViewAdmin } from "@/lib/admin-role";
 import { getAuthErrorMessage } from "@/lib/auth/errors";
+import { isAdminPath, safeNextPath } from "@/lib/auth/redirect";
+import { fetchOwnRole } from "@/lib/profiles";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const OTP_TYPES = new Set<EmailOtpType>([
@@ -26,8 +29,7 @@ function AuthCallbackContent() {
     let active = true;
 
     async function handleCallback() {
-      const nextParam = searchParams.get("next") || "/dashboard";
-      const next = nextParam.startsWith("/") ? nextParam : "/dashboard";
+      const next = safeNextPath(searchParams.get("next"));
 
       try {
         const supabase = createSupabaseBrowserClient();
@@ -71,7 +73,13 @@ function AuthCallbackContent() {
         }
 
         if (!active) return;
-        router.replace(next);
+        let destination = next;
+        if (isAdminPath(destination)) {
+          const { data: userData } = await supabase.auth.getUser();
+          const role = userData.user ? await fetchOwnRole(userData.user.id) : null;
+          if (!canViewAdmin(role?.data?.role)) destination = "/khong-co-quyen";
+        }
+        router.replace(destination);
       } catch (err) {
         if (!active) return;
         setError(

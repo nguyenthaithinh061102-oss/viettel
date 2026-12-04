@@ -6,10 +6,12 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
+import { ensureOwnProfile, touchLastSignIn } from "@/lib/profiles";
 import {
   createSupabaseBrowserClient,
   getSupabaseEnv,
@@ -32,7 +34,7 @@ function readConfigError() {
   } catch (error) {
     return error instanceof Error
       ? error.message
-      : "Supabase configuration is missing.";
+      : "Website chưa kết nối được dữ liệu. Hãy báo người phụ trách website.";
   }
 }
 
@@ -41,6 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(() => configError === null);
+  const stampedUserId = useRef<string | null>(null);
 
   useEffect(() => {
     if (configError) {
@@ -79,7 +82,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [configError]);
 
+  useEffect(() => {
+    if (!user || stampedUserId.current === user.id) return;
+    stampedUserId.current = user.id;
+    void ensureOwnProfile(user).then(() => touchLastSignIn(user.id));
+  }, [user]);
+
   const signOut = useCallback(async () => {
+    stampedUserId.current = null;
     const supabase = createSupabaseBrowserClient();
     await supabase.auth.signOut();
     setSession(null);

@@ -1,9 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import { MessageCircle, Phone } from "lucide-react";
-import { contactInfo } from "@/lib/content";
+import { useSiteSettings } from "@/components/site/package-edits-provider";
 
 export function StickyContactBar() {
-  const tel = contactInfo.phone.replace(/\s/g, "");
+  const settings = useSiteSettings();
+  const tel = settings.phone.replace(/\s/g, "");
+  const zalo = settings.zalo.replace(/\s/g, "");
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 backdrop-blur md:hidden">
@@ -16,7 +20,7 @@ export function StickyContactBar() {
           <span className="text-[11px] font-medium">Gọi</span>
         </Link>
         <Link
-          href={`https://zalo.me/${contactInfo.zalo}`}
+          href={`https://zalo.me/${zalo}`}
           target="_blank"
           rel="noreferrer"
           className="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-[#0b1220] hover:bg-muted"

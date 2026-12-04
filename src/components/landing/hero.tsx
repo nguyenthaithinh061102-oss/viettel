@@ -59,7 +59,7 @@ export function Hero() {
           <BlurFade delay={0.2}>
             <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#444] sm:mt-5 sm:text-lg">
               Internet · Truyền hình · Camera — bảng giá rõ, khảo sát miễn phí
-              trong khu vực phụ trách. Hotline 0979.243.365.
+              trong khu vực phụ trách. Hotline 0978.040.606.
             </p>
           </BlurFade>
 

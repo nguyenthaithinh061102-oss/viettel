@@ -1,12 +1,16 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { CircleCheck, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { usePackageEdit } from "@/components/site/package-edits-provider";
 import {
   getPackageDisplayName,
   getPackagePromoLine,
   type ServicePackage,
 } from "@/lib/content";
+import { applyPackageEdit } from "@/lib/package-edits";
 import { cn } from "@/lib/utils";
 
 type PackageCardProps = {
@@ -78,13 +82,22 @@ function CardShell({ item, iconSrc, code, title, rows }: CardShellProps) {
       )}
     >
       <div className="flex h-[132px] shrink-0 items-center justify-center rounded-[22px] bg-[#fff0f3]">
-        <Image
-          src={iconSrc}
-          alt=""
-          width={96}
-          height={96}
-          className="size-[88px] object-contain"
-        />
+        {item.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={item.imageUrl}
+            alt={title}
+            className="h-full w-full rounded-[22px] object-cover"
+          />
+        ) : (
+          <Image
+            src={iconSrc}
+            alt=""
+            width={96}
+            height={96}
+            className="size-[88px] object-contain"
+          />
+        )}
       </div>
 
       <div className="flex flex-1 flex-col px-1 pt-4">
@@ -135,7 +148,7 @@ function CardShell({ item, iconSrc, code, title, rows }: CardShellProps) {
             Đăng ký
           </Button>
           <Link
-            href={`/goi-cuoc/${item.slug}`}
+            href={`/goi-cuoc/xem?slug=${encodeURIComponent(item.slug)}`}
             className="mt-3 text-[14px] font-semibold text-[#555] transition hover:text-[#ee0033]"
           >
             Xem chi tiết
@@ -192,7 +205,10 @@ function CatalogCard({ item }: { item: ServicePackage }) {
   );
 }
 
-export function PackageCard({ item }: PackageCardProps) {
+export function PackageCard({ item: source }: PackageCardProps) {
+  const edit = usePackageEdit(source.slug);
+  const item = applyPackageEdit(source, edit);
+
   if (item.category === "internet") {
     return <InternetCatalogCard item={item} />;
   }

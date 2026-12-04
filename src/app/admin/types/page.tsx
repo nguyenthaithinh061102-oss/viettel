@@ -9,7 +9,7 @@ export default function AdminTypesPage() {
   return (
     <TypesTable
       title="Danh mục / Loại"
-      description="Nhãn dùng cho bộ lọc và form (trạng thái, vai trò, nhóm ưu đãi…)."
+      description="Nhãn đang dùng, trích từ sản phẩm, gói cước, bài viết, ưu đãi, khách đăng ký và người dùng."
     />
   );
 }

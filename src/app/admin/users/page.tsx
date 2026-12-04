@@ -9,7 +9,7 @@ export default function AdminUsersPage() {
   return (
     <UsersTable
       title="Người dùng"
-      description="Tài khoản truy cập bảng quản trị. Đổi trạng thái trên cột Trạng thái."
+      description="Bấm biểu tượng bút để đổi quyền. Tài khoản đang đăng nhập không đổi quyền của chính mình."
     />
   );
 }

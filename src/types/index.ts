@@ -14,7 +14,7 @@ export type User = {
   id: string;
   name: string;
   email: string;
-  role: "quan-tri-vien" | "bien-tap-vien" | "nguoi-xem";
+  role: "quan-tri-vien" | "quan-tri-xem" | "bien-tap-vien" | "nguoi-xem";
   status: "hoat-dong" | "tam-khoa";
   createdAt: string;
   updatedAt: string;
@@ -36,7 +36,13 @@ export type Lead = {
   updatedAt: string;
 };
 
-export type AdminPromoGroup = "wifi-6" | "wifi-7" | "doanh-nghiep";
+export type AdminPromoGroup =
+  | "wifi-6"
+  | "wifi-7"
+  | "doanh-nghiep"
+  | "truyen-hinh"
+  | "camera"
+  | "cam-bien-khoi";
 
 export type AdminPromo = {
   id: string;

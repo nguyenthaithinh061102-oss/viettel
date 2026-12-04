@@ -9,7 +9,7 @@ export default function AdminPromosPage() {
   return (
     <PromosTable
       title="Ưu đãi"
-      description="Điều kiện và ưu đãi lắp đặt theo từng dòng sản phẩm."
+      description="Mỗi dòng là một ưu đãi ngắn: đóng trước, phí hòa mạng hoặc quà tặng. Không nhập thông số gói cước vào đây."
     />
   );
 }

@@ -4,13 +4,13 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { toast } from "@/components/admin/admin-toast";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   ADMIN_IMAGE_SLOTS,
   formatBytes,
   type AdminImageSlot,
 } from "@/lib/admin-image-slots";
+import { deleteMediaByUrl, uploadMedia } from "@/lib/media-storage";
 import { cn } from "@/lib/utils";
 
 type AdminImageFieldProps = {
@@ -20,19 +20,10 @@ type AdminImageFieldProps = {
   onChange: (value: string) => void;
   /** Display / validation rules for this image use-case */
   slot?: AdminImageSlot;
+  /** cover: chỉ hiện ảnh, không hiện ô URL */
+  variant?: "field" | "cover";
+  hint?: string;
 };
-
-function readImageDimensions(
-  url: string
-): Promise<{ width: number; height: number }> {
-  return new Promise((resolve, reject) => {
-    const img = new window.Image();
-    img.onload = () =>
-      resolve({ width: img.naturalWidth, height: img.naturalHeight });
-    img.onerror = () => reject(new Error("Không đọc được kích thước ảnh."));
-    img.src = url;
-  });
-}
 
 export function AdminImageField({
   id,
@@ -40,17 +31,20 @@ export function AdminImageField({
   value,
   onChange,
   slot = "card",
+  variant = "field",
+  hint,
 }: AdminImageFieldProps) {
   const config = ADMIN_IMAGE_SLOTS[slot];
   const autoId = useId();
-  const fieldId = id ?? autoId;
-  const fileId = `${fieldId}-file`;
+  const fileId = id ?? autoId;
   const fileRef = useRef<HTMLInputElement>(null);
   const blobUrlRef = useRef<string | null>(null);
   const [message, setMessage] = useState<{
     tone: "error" | "warn";
     text: string;
   } | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [localPreview, setLocalPreview] = useState("");
 
   useEffect(() => {
     return () => {
@@ -72,10 +66,7 @@ export function AdminImageField({
     if (fileRef.current) fileRef.current.value = "";
   }
 
-  async function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
+  async function processFile(file: File) {
     setMessage(null);
 
     const allowed = config.accept.split(",").map((t) => t.trim());
@@ -98,51 +89,126 @@ export function AdminImageField({
     }
 
     const url = URL.createObjectURL(file);
-
-    try {
-      const { width, height } = await readImageDimensions(url);
-      const tooSmall =
-        width < config.minWidth || height < config.minHeight;
-
-      if (tooSmall && config.strictMin) {
-        URL.revokeObjectURL(url);
-        const text = `Cần tối thiểu ${config.minWidth}×${config.minHeight}px (hiện ${width}×${height}).`;
-        setMessage({ tone: "error", text });
-        toast({
-          title: "Độ phân giải không đủ",
-          description: text,
-          tone: "destructive",
-        });
-        resetFileInput();
-        return;
-      }
-
+    clearBlob();
+    blobUrlRef.current = url;
+    setLocalPreview(url);
+    setUploading(true);
+    const uploaded = await uploadMedia(file, slot);
+    setUploading(false);
+    if (uploaded.error || !uploaded.url) {
       clearBlob();
-      blobUrlRef.current = url;
-      onChange(url);
-
-      if (tooSmall) {
-        const text = `Ảnh ${width}×${height} nhỏ hơn khuyến nghị ${config.minWidth}×${config.minHeight} — có thể bị mờ.`;
-        setMessage({ tone: "warn", text });
-        toast({
-          title: "Ảnh nhỏ hơn khuyến nghị",
-          description: text,
-        });
-      } else {
-        setMessage(null);
-      }
-    } catch {
-      URL.revokeObjectURL(url);
-      const text = "Không đọc được file ảnh. Thử file khác.";
+      setLocalPreview("");
+      const text = uploaded.error ?? "Không tải được ảnh. Hãy thử lại.";
       setMessage({ tone: "error", text });
-      toast({ title: "Ảnh không hợp lệ", description: text, tone: "destructive" });
+      toast({ title: "Chưa tải được ảnh", description: text, tone: "destructive" });
       resetFileInput();
+      return;
     }
+    if (value && value !== uploaded.url) void deleteMediaByUrl(value);
+    clearBlob();
+    setLocalPreview("");
+    onChange(uploaded.url);
+    setMessage(null);
+    resetFileInput();
+  }
+
+  function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    void processFile(file);
+  }
+
+  function clearImage() {
+    if (value) void deleteMediaByUrl(value);
+    clearBlob();
+    setLocalPreview("");
+    setMessage(null);
+    onChange("");
+    resetFileInput();
+  }
+
+  const preview = localPreview || value;
+
+  if (variant === "cover") {
+    return (
+      <div className="space-y-2">
+        <Label htmlFor={fileId}>{label}</Label>
+        {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+        <input
+          ref={fileRef}
+          id={fileId}
+          type="file"
+          accept={config.accept}
+          className="sr-only"
+          onChange={handleFile}
+        />
+        {preview ? (
+          <div className="max-w-xl overflow-hidden rounded-lg ring-1 ring-[#ee0033]/15">
+            {/* eslint-disable-next-line @next/next/no-img-element -- preview may be a storage URL */}
+            <img
+              src={preview}
+              alt=""
+              className="aspect-[1200/675] w-full object-cover"
+            />
+            <div className="flex gap-2 border-t bg-white px-3 py-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={uploading}
+                onClick={() => fileRef.current?.click()}
+              >
+                <ImagePlus className="size-4" />
+                {uploading ? "Đang tải…" : "Đổi ảnh"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={uploading}
+                onClick={clearImage}
+              >
+                <Trash2 className="size-4" />
+                Xóa ảnh
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => fileRef.current?.click()}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => {
+              event.preventDefault();
+              const file = event.dataTransfer.files?.[0];
+              if (file) void processFile(file);
+            }}
+            className="flex aspect-[1200/675] w-full max-w-xl flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#ee0033]/30 bg-[#fff7f8] px-4 text-center text-sm text-muted-foreground hover:bg-[#fff1f3]"
+          >
+            <ImagePlus className="size-6 text-[#ee0033]/70" />
+            {uploading
+              ? "Đang tải ảnh…"
+              : "Kéo thả hoặc bấm để chọn ảnh. JPEG, PNG, WebP. Tỷ lệ 1200 × 675."}
+          </button>
+        )}
+        {message ? (
+          <p
+            className={cn(
+              "text-xs",
+              message.tone === "error" ? "text-destructive" : "text-amber-700"
+            )}
+          >
+            {message.text}
+          </p>
+        ) : null}
+      </div>
+    );
   }
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={fieldId}>{label}</Label>
+      <Label htmlFor={fileId}>{label}</Label>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
         <div
           className={cn(
@@ -150,10 +216,10 @@ export function AdminImageField({
             config.previewClassName
           )}
         >
-          {value ? (
-            // eslint-disable-next-line @next/next/no-img-element -- preview supports blob: URLs
+          {localPreview || value ? (
+            // eslint-disable-next-line @next/next/no-img-element -- preview may be a storage URL
             <img
-              src={value}
+              src={localPreview || value}
               alt="Xem trước"
               className={cn(
                 "size-full",
@@ -165,15 +231,6 @@ export function AdminImageField({
           )}
         </div>
         <div className="min-w-0 flex-1 space-y-2">
-          <Input
-            id={fieldId}
-            value={value}
-            onChange={(event) => {
-              setMessage(null);
-              onChange(event.target.value);
-            }}
-            placeholder="/seed/wifi6-modem.jpg hoặc URL ảnh"
-          />
           <div className="flex flex-wrap gap-2">
             <input
               ref={fileRef}
@@ -187,29 +244,27 @@ export function AdminImageField({
               type="button"
               variant="outline"
               size="sm"
+              disabled={uploading}
               onClick={() => fileRef.current?.click()}
             >
               <ImagePlus className="size-4" />
-              Chọn ảnh
+              {uploading ? "Đang tải…" : "Chọn ảnh"}
             </Button>
             {value ? (
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => {
-                  clearBlob();
-                  setMessage(null);
-                  onChange("");
-                  resetFileInput();
-                }}
+                onClick={clearImage}
               >
                 <Trash2 className="size-4" />
                 Xóa ảnh
               </Button>
             ) : null}
           </div>
-          <p className="text-xs text-muted-foreground">{config.hint}</p>
+          <p className="text-xs text-muted-foreground">
+            {config.hint}
+          </p>
           {message ? (
             <p
               className={cn(
