@@ -2,7 +2,7 @@ type JsonLdProps = {
   data: Record<string, unknown> | Record<string, unknown>[];
 };
 
-/** Safe JSON-LD script — escapes `<` to prevent script breakout */
+/** Safe JSON-LD script - escapes `<` to prevent script breakout */
 export function JsonLd({ data }: JsonLdProps) {
   const payload = Array.isArray(data) ? data : [data];
 

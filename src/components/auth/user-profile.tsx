@@ -17,7 +17,7 @@ export function UserProfile() {
 
   const createdAt = user.created_at
     ? new Date(user.created_at).toLocaleString("vi-VN")
-    : "—";
+    : "-";
 
   return (
     <Card>
@@ -43,7 +43,7 @@ export function UserProfile() {
             {typeof user.user_metadata?.phone === "string" &&
             user.user_metadata.phone
               ? user.user_metadata.phone
-              : "—"}
+              : "-"}
           </span>
         </div>
         <div className="flex flex-wrap gap-2">

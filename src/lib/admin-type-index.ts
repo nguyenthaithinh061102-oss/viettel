@@ -78,7 +78,7 @@ function span(values: string[], pick: "min" | "max") {
   const times = values
     .map((value) => new Date(value).getTime())
     .filter((value) => !Number.isNaN(value));
-  if (times.length === 0) return "—";
+  if (times.length === 0) return "-";
   const chosen = pick === "min" ? Math.min(...times) : Math.max(...times);
   return day(new Date(chosen).toISOString());
 }

@@ -208,7 +208,7 @@ function PackagePreview({ item }: { item: PackagePreviewContent }) {
             <p className="text-xs text-muted-foreground">Mã gói: {item.code}</p>
           ) : null}
           <p className="text-2xl font-semibold text-[#ee0033]">
-            {item.price || "—"}
+            {item.price || "-"}
           </p>
           {item.description ? (
             <p className="text-sm text-muted-foreground">{item.description}</p>
@@ -261,7 +261,7 @@ function ProductPreview({ item }: { item: ProductPreviewContent }) {
             {item.description || "Chưa có mô tả"}
           </p>
           <p className="text-xl font-semibold text-[#ee0033]">
-            {item.price || "—"}
+            {item.price || "-"}
           </p>
         </div>
       </div>
@@ -536,9 +536,9 @@ export function AdminSavePreviewHost() {
           <DialogTitle>{item?.headline ?? "Xem trước"}</DialogTitle>
           <DialogDescription>
             {isRich
-              ? "Bố cục giống giao diện công khai — kiểm tra rồi lưu hoặc chỉnh sửa."
+              ? "Bố cục giống giao diện công khai - kiểm tra rồi lưu hoặc chỉnh sửa."
               : canConfirm
-                ? "Kiểm tra ảnh đã ổn chưa. Hài lòng thì lưu — chưa ổn thì chỉnh sửa tiếp."
+                ? "Kiểm tra ảnh đã ổn chưa. Hài lòng thì lưu - chưa ổn thì chỉnh sửa tiếp."
                 : "Xem ảnh sẽ hiển thị thế nào trên giao diện."}
           </DialogDescription>
         </DialogHeader>

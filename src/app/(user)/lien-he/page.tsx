@@ -17,7 +17,7 @@ import { areas, contactInfo } from "@/lib/content";
 import { buildMetadata, keywordMap, localBusinessJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Đăng ký lắp mạng Viettel — Liên hệ tư vấn",
+  title: "Đăng ký lắp mạng Viettel - Liên hệ tư vấn",
   description: `${keywordMap.contact.primary}. Hotline ${contactInfo.phone}. Khảo sát miễn phí theo địa bàn.`,
   path: "/lien-he",
 });
@@ -74,7 +74,7 @@ export default function ContactPage() {
                 </p>
 
                 <div>
-                  <p className="mb-2 font-medium">Khu vực phục vụ</p>
+                  <p className="mb-2 font-medium">Khu vực hỗ trợ chi tiết</p>
                   <ul className="grid gap-2 sm:grid-cols-2">
                     {areas.map((area) => (
                       <li key={area.slug}>
@@ -120,7 +120,7 @@ export default function ContactPage() {
               <CardHeader>
                 <CardTitle>Đăng ký tư vấn</CardTitle>
                 <CardDescription>
-                  Form demo UI — chưa gửi lên server. Điền thông tin để chuẩn bị
+                  Form demo UI - chưa gửi lên server. Điền thông tin để chuẩn bị
                   kết nối backend sau.
                 </CardDescription>
               </CardHeader>

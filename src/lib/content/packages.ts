@@ -117,7 +117,7 @@ export const packages: ServicePackage[] = [
     installFee: "Ưu đãi khi đóng trước 6–12 tháng",
     promo: "ONT WiFi 6 + 2 Mesh",
     description:
-      "Gói tốc độ cao kèm 2 Mesh — phù hợp nhà rộng, nhiều tầng, nhiều thiết bị.",
+      "Gói tốc độ cao kèm 2 Mesh - phù hợp nhà rộng, nhiều tầng, nhiều thiết bị.",
     features: [
       "Băng thông 500Mbps – 1Gbps",
       "ONT WiFi 6 + 2 Mesh",
@@ -161,7 +161,7 @@ export const packages: ServicePackage[] = [
       series: "Wi-Fi 6 · Xã / Ngoại thành",
     },
   },
-  // —— Gói Internet Wi-Fi 7 (Modem thế hệ mới) ——
+  // -- Gói Internet Wi-Fi 7 (Modem thế hệ mới) --
   {
     slug: "giga1",
     category: "internet",
@@ -173,7 +173,7 @@ export const packages: ServicePackage[] = [
     promo: "Modem Wi-Fi 7",
     highlight: true,
     description:
-      "Gói Internet 1 Gbps trang bị Modem Wi-Fi 7 — nhanh hơn, mạnh hơn, ổn định hơn.",
+      "Gói Internet 1 Gbps trang bị Modem Wi-Fi 7 - nhanh hơn, mạnh hơn, ổn định hơn.",
     features: [
       "Tốc độ 1 Gbps",
       "Modem Wi-Fi 7",
@@ -226,7 +226,7 @@ export const packages: ServicePackage[] = [
     installFee: "Không đặt cọc · Lắp đặt nhanh",
     promo: "Wi-Fi 7 + 2 Mesh",
     description:
-      "Gói 1 Gbps kèm 2 Mesh Wi-Fi 7 — phủ sóng đồng đều nhà rộng / nhiều tầng.",
+      "Gói 1 Gbps kèm 2 Mesh Wi-Fi 7 - phủ sóng đồng đều nhà rộng / nhiều tầng.",
     features: [
       "Tốc độ 1 Gbps",
       "Modem Wi-Fi 7 + 2 Mesh Wi-Fi 7",
@@ -252,7 +252,7 @@ export const packages: ServicePackage[] = [
     installFee: "Không đặt cọc · Lắp đặt nhanh",
     promo: "Wi-Fi 7 + 3 Mesh",
     description:
-      "Gói 1 Gbps kèm 3 Mesh Wi-Fi 7 — tối ưu phủ sóng nhà lớn.",
+      "Gói 1 Gbps kèm 3 Mesh Wi-Fi 7 - tối ưu phủ sóng nhà lớn.",
     features: [
       "Tốc độ 1 Gbps",
       "Modem Wi-Fi 7 + 3 Mesh Wi-Fi 7",
@@ -330,7 +330,7 @@ export const packages: ServicePackage[] = [
     installFee: "Không đặt cọc · Lắp đặt nhanh",
     promo: "Wi-Fi 7 siêu tốc",
     description:
-      "Gói Internet 2 Gbps kèm Modem Wi-Fi 7 + 1 Mesh — tốc độ vượt trội, ổn định.",
+      "Gói Internet 2 Gbps kèm Modem Wi-Fi 7 + 1 Mesh - tốc độ vượt trội, ổn định.",
     features: [
       "Tốc độ 2 Gbps",
       "Modem Wi-Fi 7 + 1 Mesh Wi-Fi 7",
@@ -357,7 +357,7 @@ export const packages: ServicePackage[] = [
     installFee: "Không đặt cọc · Lắp đặt nhanh",
     promo: "2 Mesh Wi-Fi 7",
     description:
-      "Gói 2 Gbps kèm 2 Mesh Wi-Fi 7 — phủ sóng mạnh cho nhà rộng.",
+      "Gói 2 Gbps kèm 2 Mesh Wi-Fi 7 - phủ sóng mạnh cho nhà rộng.",
     features: [
       "Tốc độ 2 Gbps",
       "Modem Wi-Fi 7 + 2 Mesh Wi-Fi 7",
@@ -383,7 +383,7 @@ export const packages: ServicePackage[] = [
     installFee: "Không đặt cọc · Lắp đặt nhanh",
     promo: "3 Mesh Wi-Fi 7",
     description:
-      "Gói 2 Gbps kèm 3 Mesh Wi-Fi 7 — phủ sóng tối đa nhà lớn.",
+      "Gói 2 Gbps kèm 3 Mesh Wi-Fi 7 - phủ sóng tối đa nhà lớn.",
     features: [
       "Tốc độ 2 Gbps",
       "Modem Wi-Fi 7 + 3 Mesh Wi-Fi 7",
@@ -451,7 +451,7 @@ export const packages: ServicePackage[] = [
       series: "Wi-Fi 7 · 2 Gbps",
     },
   },
-  // —— Internet doanh nghiệp (FTTH · bảng báo giá) ——
+  // -- Internet doanh nghiệp (FTTH · bảng báo giá) --
   {
     slug: "pro1",
     category: "internet",
@@ -892,62 +892,76 @@ export const packages: ServicePackage[] = [
     slug: "camera-1",
     category: "camera",
     name: "Camera 1 mắt",
+    displayName: "Gói 1 mắt · Cloud 7 ngày",
     price: "99.000đ/tháng",
-    priceNote: "Gói lưu trữ Cloud 7 ngày",
-    headline: "1 camera",
-    installFee: "Từ 200.000đ (tùy vị trí)",
+    priceNote: "Giá dịch vụ theo tháng; thiết bị theo khảo sát",
+    headline: "Cloud 7 ngày",
+    installFee: "Từ 200.000đ (tùy vị trí) - báo trước khi thi công",
     promo: "Miễn phí khảo sát tận nhà",
+    imageUrl: "/seed/camera-indoor.jpg",
     features: [
-      "Camera Full HD",
-      "Xem từ điện thoại",
+      "1 vị trí giám sát (cửa chính / khu vực trọng yếu)",
+      "Full HD, xem từ điện thoại",
       "Cảnh báo chuyển động",
       "Lưu Cloud 7 ngày",
+      "Hồng ngoại ban đêm (tùy model)",
     ],
     conditions: [
-      "Cần có Internet Viettel hoặc mạng ổn định",
-      "Phí lắp đặt theo khảo sát thực tế",
+      "Cần Internet Viettel hoặc mạng ổn định",
+      "Phí lắp / dây / phụ kiện theo khảo sát thực tế",
+      "Cam kết và bảo hành theo chính sách từng hợp đồng",
     ],
     description:
-      "Giải pháp giám sát đơn giản cho cửa chính hoặc khu vực quan trọng.",
+      "Giải pháp giám sát đơn giản cho cửa chính hoặc một khu vực quan trọng. Chi tiết model (trong nhà/ngoài trời, đàm thoại) xác nhận khi khảo sát.",
   },
   {
     slug: "camera-2",
     category: "camera",
     name: "Camera 2 mắt",
+    displayName: "Gói 2 mắt · Cloud 15 ngày",
     price: "179.000đ/tháng",
-    headline: "2 camera",
-    installFee: "Từ 350.000đ",
-    promo: "Tặng 1 tháng Cloud khi đăng ký mới",
+    priceNote: "Giá dịch vụ theo tháng; thiết bị theo khảo sát",
+    headline: "Cloud 15 ngày",
+    installFee: "Từ 350.000đ - báo trước khi thi công",
+    promo: "Tặng 1 tháng Cloud khi đăng ký mới (theo chương trình)",
+    imageUrl: "/seed/camera-outdoor.jpg",
     features: [
       "Bao phủ 2 vị trí",
       "Ứng dụng Viettel Camera",
       "Đàm thoại 2 chiều (tùy model)",
       "Lưu Cloud 15 ngày",
+      "Hồng ngoại ban đêm (tùy model)",
     ],
     conditions: [
       "Khảo sát vị trí trước khi lắp",
-      "Cam kết tối thiểu 6 tháng",
+      "Cam kết tối thiểu 6 tháng (nếu áp dụng)",
+      "VAT / thiết bị mua hoặc thuê: xác nhận trên hợp đồng",
     ],
     highlight: true,
     description:
-      "Phù hợp nhà phố: cửa trước và sân sau hoặc phòng khách.",
+      "Phù hợp nhà phố: cửa trước và sân sau hoặc phòng khách. Quyền riêng tư dữ liệu hình ảnh theo chính sách Cloud Viettel.",
   },
   {
     slug: "camera-4",
     category: "camera",
     name: "Camera 4 mắt",
+    displayName: "Gói 4 mắt · Cloud 30 ngày",
     price: "329.000đ/tháng",
-    headline: "4 camera",
-    installFee: "Từ 600.000đ",
+    priceNote: "Giá dịch vụ theo tháng; thiết bị theo khảo sát",
+    headline: "Cloud 30 ngày",
+    installFee: "Từ 600.000đ - báo trước khi thi công",
+    imageUrl: "/seed/camera-outdoor.jpg",
     features: [
       "Bao phủ toàn nhà / quán nhỏ",
       "Lưu Cloud 30 ngày",
       "Hỗ trợ lắp đặt chuyên nghiệp",
-      "Bảo hành thiết bị theo chính sách",
+      "Bảo hành thiết bị theo chính sách nhà cung cấp",
+      "Model trong nhà / ngoài trời theo khảo sát",
     ],
     conditions: [
       "Áp dụng theo khảo sát hạ tầng điện – mạng",
       "Chi phí dây / phụ kiện tính theo thực tế",
+      "Chính sách lưu trữ và quyền riêng tư hình ảnh theo gói Cloud",
     ],
     description:
       "Gói giám sát toàn diện cho nhà lớn, cửa hàng hoặc văn phòng nhỏ.",

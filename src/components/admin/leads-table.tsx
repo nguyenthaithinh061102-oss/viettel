@@ -209,7 +209,7 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
                       ) : null}
                     </TableCell>
                     <TableCell>{lead.phone}</TableCell>
-                    <TableCell>{lead.email || "—"}</TableCell>
+                    <TableCell>{lead.email || "-"}</TableCell>
                     <TableCell>{lead.packageName}</TableCell>
                     <TableCell>{lead.areaName}</TableCell>
                     <TableCell>{lead.submittedAt}</TableCell>

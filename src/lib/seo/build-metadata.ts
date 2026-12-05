@@ -41,7 +41,7 @@ export function buildMetadata({
       ? { index: false, follow: false }
       : { index: true, follow: true },
     openGraph: {
-      title: fullTitle ?? `${title} | Viettel`,
+      title: fullTitle ?? `${title} | ${siteConfig.name}`,
       description,
       url,
       siteName: siteConfig.name,

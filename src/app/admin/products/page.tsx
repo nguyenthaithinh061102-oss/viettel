@@ -9,7 +9,7 @@ export default function AdminProductsPage() {
   return (
     <ProductsTable
       title="Danh mục SP"
-      description="Sản phẩm / thiết bị nội bộ — khác với bảng Gói cước hiển thị trên website."
+      description="Sản phẩm / thiết bị nội bộ - khác với bảng Gói cước hiển thị trên website."
     />
   );
 }

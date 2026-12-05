@@ -35,9 +35,15 @@ export function PostCard({ post }: PostCardProps) {
         <CardHeader>
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <Badge variant="secondary">{categoryLabel[post.category]}</Badge>
-            <span className="text-xs text-muted-foreground">
-              {new Date(post.date).toLocaleDateString("vi-VN")}
+            <span aria-hidden className="text-xs text-muted-foreground">
+              ·
             </span>
+            <time
+              dateTime={post.date}
+              className="text-xs text-muted-foreground"
+            >
+              {new Date(post.date).toLocaleDateString("vi-VN")}
+            </time>
           </div>
           <CardTitle className="text-base leading-snug">{post.title}</CardTitle>
           <CardDescription>{post.excerpt}</CardDescription>

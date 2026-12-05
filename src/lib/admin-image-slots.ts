@@ -37,7 +37,7 @@ export const ADMIN_IMAGE_SLOTS: Record<AdminImageSlot, AdminImageSlotConfig> = {
     objectFit: "contain",
     previewClassName: "size-28",
     accept: "image/jpeg,image/png,image/webp",
-    hint: "Khuyến nghị ≥800×800, nền trong suốt (PNG/WebP), tối đa 3MB. Giữ tỷ lệ — không cắt.",
+    hint: "Khuyến nghị ≥800×800, nền trong suốt (PNG/WebP), tối đa 3MB. Giữ tỷ lệ - không cắt.",
   },
   logo: {
     maxBytes: 1 * 1024 * 1024,

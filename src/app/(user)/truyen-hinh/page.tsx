@@ -63,7 +63,7 @@ export default function TvPage() {
                 Danh sách gói truyền hình
               </h2>
               <p className="mt-2 text-sm text-[#666]">
-                Chọn gói phù hợp — đăng ký tư vấn để kích hoạt.
+                Chọn gói phù hợp - đăng ký tư vấn để kích hoạt.
               </p>
             </div>
           </div>
@@ -88,7 +88,7 @@ export default function TvPage() {
           <FaqAccordion items={faqs} />
         </div>
       </section>
-      <ContactCta title="Đăng ký truyền hình — 0979.243.365" />
+      <ContactCta title="Đăng ký truyền hình - 0979.243.365" />
     </>
   );
 }

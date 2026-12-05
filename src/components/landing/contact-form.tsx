@@ -72,7 +72,7 @@ export function ContactForm() {
           <option value="">Chưa chọn</option>
           {packages.map((item) => (
             <option key={item.slug} value={item.slug}>
-              {item.name} — {item.price}
+              {item.name} - {item.price}
             </option>
           ))}
         </select>
@@ -89,7 +89,7 @@ export function ContactForm() {
           <option value="">Chưa chọn</option>
           {areas.map((area) => (
             <option key={area.slug} value={area.slug}>
-              {area.name} — {area.district}
+              {area.name} - {area.district}
             </option>
           ))}
         </select>
