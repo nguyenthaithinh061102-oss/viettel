@@ -31,7 +31,9 @@ import { toDbRole, toUiRole } from "@/lib/admin-role";
 import { getAdminTypeOptions } from "@/lib/data";
 import {
   fetchProfiles,
+  isProfileSessionError,
   profileErrorMessage,
+  redirectToLoginForProfileSession,
   setProfileRole,
   type ProfileRow,
 } from "@/lib/profiles";
@@ -121,6 +123,10 @@ export function UsersTable({ title, description }: UsersTableProps) {
       if (!mounted) return;
 
       if (fetchError) {
+        if (isProfileSessionError(fetchError)) {
+          void redirectToLoginForProfileSession();
+          return;
+        }
         setError(profileErrorMessage(fetchError));
         setItems([]);
       } else {
@@ -204,6 +210,10 @@ export function UsersTable({ title, description }: UsersTableProps) {
     const { error: saveError } = await setProfileRole(user.id, toDbRole(next));
     setSavingId(null);
     if (!saveError) return true;
+    if (isProfileSessionError(saveError)) {
+      void redirectToLoginForProfileSession();
+      return false;
+    }
     setError(profileErrorMessage(saveError));
     setItems((current) =>
       current.map((item) =>

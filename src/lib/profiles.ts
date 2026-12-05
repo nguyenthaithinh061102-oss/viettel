@@ -14,9 +14,44 @@ export type ProfileRow = {
 const profileColumns =
   "id, name, email, role, created_at, last_sign_in_at";
 
+export const profileSessionMessage =
+  "Phiên đăng nhập đã hết. Hãy đăng nhập lại.";
+
+const profileSessionError = {
+  code: "SESSION",
+  message: profileSessionMessage,
+};
+
+export function isProfileSessionError(error: { code?: string; message?: string } | null) {
+  if (!error) return false;
+  return (
+    error.code === "SESSION" ||
+    error.code === "42501" ||
+    error.code === "PGRST301"
+  );
+}
+
+async function profileClient() {
+  const supabase = createSupabaseBrowserClient();
+  const { data, error } = await supabase.auth.getSession();
+  if (error || !data.session) {
+    return { supabase, error: profileSessionError };
+  }
+  return { supabase, error: null };
+}
+
+export async function redirectToLoginForProfileSession() {
+  if (typeof window === "undefined") return;
+  const next = encodeURIComponent(
+    window.location.pathname + window.location.search
+  );
+  await createSupabaseBrowserClient().auth.signOut();
+  window.location.replace(`/login?next=${next}`);
+}
+
 export function profileErrorMessage(error: { code?: string; message: string }) {
-  if (error.code === "42501" || error.code === "PGRST301") {
-    return "Bạn chưa được phép xem danh sách người dùng.";
+  if (isProfileSessionError(error)) {
+    return profileSessionMessage;
   }
 
   if (
@@ -47,42 +82,64 @@ export function profileErrorMessage(error: { code?: string; message: string }) {
 }
 
 export async function fetchOwnRole(userId: string) {
-  const supabase = createSupabaseBrowserClient();
-  return supabase
+  const ready = await profileClient();
+  if (ready.error) return { data: null, error: ready.error };
+  const result = await ready.supabase
     .from("profiles")
     .select("role")
     .eq("id", userId)
     .maybeSingle();
+  if (isProfileSessionError(result.error)) {
+    return { data: null, error: profileSessionError };
+  }
+  return result;
 }
 
 export async function setProfileRole(
   userId: string,
   role: "admin" | "admin_view" | "user"
 ) {
-  const supabase = createSupabaseBrowserClient();
-  return supabase.rpc("set_user_role", {
+  const ready = await profileClient();
+  if (ready.error) return { data: null, error: ready.error };
+  const result = await ready.supabase.rpc("set_user_role", {
     target: userId,
     next_role: role,
   });
+  if (isProfileSessionError(result.error)) {
+    return { data: null, error: profileSessionError };
+  }
+  return result;
 }
 
 export async function fetchProfiles() {
-  const supabase = createSupabaseBrowserClient();
-  return supabase
+  const ready = await profileClient();
+  if (ready.error) return { data: null, error: ready.error };
+  const result = await ready.supabase
     .from("profiles")
     .select(profileColumns)
     .order("created_at", { ascending: false });
+  if (isProfileSessionError(result.error)) {
+    return { data: null, error: profileSessionError };
+  }
+  return result;
 }
 
 export async function fetchProfileCount() {
-  const supabase = createSupabaseBrowserClient();
-  return supabase
+  const ready = await profileClient();
+  if (ready.error) return { data: null, count: null, error: ready.error };
+  const result = await ready.supabase
     .from("profiles")
     .select("id", { count: "exact", head: true });
+  if (isProfileSessionError(result.error)) {
+    return { data: null, count: null, error: profileSessionError };
+  }
+  return result;
 }
 
 export async function ensureOwnProfile(user: User) {
-  const supabase = createSupabaseBrowserClient();
+  const ready = await profileClient();
+  if (ready.error) return;
+  const supabase = ready.supabase;
   const { data, error } = await supabase
     .from("profiles")
     .select("id")
@@ -106,7 +163,9 @@ export async function ensureOwnProfile(user: User) {
 }
 
 export async function touchLastSignIn(userId: string) {
-  const supabase = createSupabaseBrowserClient();
+  const ready = await profileClient();
+  if (ready.error) return;
+  const supabase = ready.supabase;
   await supabase
     .from("profiles")
     .update({ last_sign_in_at: new Date().toISOString() })
