@@ -85,7 +85,8 @@ export function InternetCatalog() {
   return (
     <>
       <PageHero
-        title="Trải nghiệm Internet không giới hạn"
+        titlePrefix="Trải nghiệm"
+        title="Internet không giới hạn"
         priceFrom="Từ 195.000đ/tháng"
         benefits={[
           "Băng thông lên tới 1 Gbps, tối thiểu 300 Mbps",

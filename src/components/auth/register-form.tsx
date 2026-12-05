@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import { useAuth } from "@/components/auth/auth-provider";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,13 @@ import {
 
 export function RegisterForm() {
   const router = useRouter();
+  const { user, loading } = useAuth();
+
+  useEffect(() => {
+    if (!loading && user) {
+      router.replace("/");
+    }
+  }, [loading, router, user]);
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -61,7 +69,7 @@ export function RegisterForm() {
         email: email.trim(),
         password,
         options: {
-          emailRedirectTo: `${getSiteUrl()}/auth/callback?next=/dashboard`,
+          emailRedirectTo: `${getSiteUrl()}/auth/callback?next=/`,
           data: {
             phone: phoneValue,
           },
@@ -78,7 +86,7 @@ export function RegisterForm() {
       setPhone("");
 
       if (data.session) {
-        router.replace("/dashboard");
+        router.replace("/");
         return;
       }
 

@@ -98,8 +98,13 @@ export function ProductsTable({ title, description }: ProductsTableProps) {
   const categoryOptions = useMemo(() => {
     const base = getAdminTypeOptions("product-category", { allLabel: "Tất cả" });
     const known = new Set(base.map((option) => option.value));
+    const retired = new Set(["Internet", "Đám mây", "IoT"]);
     const extra = Array.from(
-      new Set(items.map((item) => item.category).filter((value) => value && !known.has(value)))
+      new Set(
+        items
+          .map((item) => item.category)
+          .filter((value) => value && !known.has(value) && !retired.has(value))
+      )
     );
     return [...base, ...extra.map((value) => ({ value, label: value }))];
   }, [items]);

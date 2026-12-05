@@ -31,6 +31,7 @@ export default function TvPage() {
       />
       <PageHero
         title="Truyền hình số Viettel"
+        titleTone="black"
         priceFrom="Từ 80.000đ/tháng"
         benefits={[
           "Kênh giải trí, thể thao và thiếu nhi",

@@ -33,6 +33,7 @@ export default function CameraPage() {
       />
       <PageHero
         title="Lắp camera Viettel"
+        titleTone="black"
         priceFrom="Từ 99.000đ/tháng"
         benefits={[
           "Full HD, cảnh báo chuyển động",

@@ -17,7 +17,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
   useEffect(() => {
     if (loading || configError) return;
     if (!user) {
-      const next = encodeURIComponent(pathname || "/dashboard");
+      const next = encodeURIComponent(pathname || "/");
       router.replace(`/login?next=${next}`);
     }
   }, [configError, loading, pathname, router, user]);

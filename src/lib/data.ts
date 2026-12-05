@@ -13,7 +13,7 @@ export const products: Product[] = [
     name: "Viettel Fiber 100Mbps",
     description: "Internet cáp quang tốc độ cao cho hộ gia đình.",
     price: "220.000đ/tháng",
-    category: "Internet",
+    category: "Camera",
     status: "dang-ban",
     imageUrl: "/seed/wifi6-modem.jpg",
     createdAt: "2026-01-05",
@@ -35,7 +35,7 @@ export const products: Product[] = [
     name: "Cloud Server Pro",
     description: "Máy chủ đám mây cho doanh nghiệp vừa và nhỏ.",
     price: "890.000đ/tháng",
-    category: "Đám mây",
+    category: "Camera",
     status: "dang-ban",
     imageUrl: "/seed/business-router.jpg",
     createdAt: "2026-01-18",
@@ -46,7 +46,7 @@ export const products: Product[] = [
     name: "Camera AI Home",
     description: "Giám sát thông minh với nhận diện AI.",
     price: "1.290.000đ",
-    category: "IoT",
+    category: "Camera",
     status: "nhap",
     imageUrl: "/seed/camera-indoor.jpg",
     createdAt: "2026-02-02",
@@ -182,10 +182,8 @@ export const adminTypeDomainLabel: Record<AdminTypeDomain, string> = {
 };
 
 const adminTypeSeed: Omit<AdminType, "createdAt" | "updatedAt">[] = [
-  { id: "pc-1", domain: "product-category", value: "Internet", label: "Internet", active: true },
   { id: "pc-2", domain: "product-category", value: "Di động", label: "Di động", active: true },
-  { id: "pc-3", domain: "product-category", value: "Đám mây", label: "Đám mây", active: true },
-  { id: "pc-4", domain: "product-category", value: "IoT", label: "IoT", active: true },
+  { id: "pc-5", domain: "product-category", value: "Camera", label: "Camera", active: true },
   { id: "ps-1", domain: "product-status", value: "dang-ban", label: "Đang bán", active: true },
   { id: "ps-2", domain: "product-status", value: "nhap", label: "Nháp", active: true },
   { id: "ps-3", domain: "product-status", value: "luu-tru", label: "Lưu trữ", active: true },
