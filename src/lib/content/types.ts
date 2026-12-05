@@ -111,6 +111,7 @@ export type InstallPromo = {
   title: string;
   description: string;
   imageUrl?: string;
+  content?: string;
 };
 
 /** Dòng ưu đãi / ghi chú lắp đặt theo bảng flyer */

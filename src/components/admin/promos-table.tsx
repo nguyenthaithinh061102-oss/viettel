@@ -13,7 +13,6 @@ import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminSortHead } from "@/components/admin/admin-sort-head";
 import { AdminThumb } from "@/components/admin/admin-thumb";
 import { toast } from "@/components/admin/admin-toast";
-import { PromoForm } from "@/components/admin/promo-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,11 +27,7 @@ import {
 } from "@/components/ui/table";
 import { sortRows, useAdminSort } from "@/lib/admin-sort";
 import { getAdminTypeOptions } from "@/lib/data";
-import {
-  deleteAdminPromos,
-  loadAdminPromos,
-  saveAdminPromo,
-} from "@/lib/promo-edits";
+import { deleteAdminPromos, loadAdminPromos } from "@/lib/promo-edits";
 import type { AdminPromo, AdminPromoGroup } from "@/types";
 
 const groupLabel = Object.fromEntries(
@@ -58,8 +53,6 @@ export function PromosTable({ title, description }: PromosTableProps) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("all");
-  const [editing, setEditing] = useState<AdminPromo | null>(null);
-  const [creating, setCreating] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -74,11 +67,6 @@ export function PromosTable({ title, description }: PromosTableProps) {
       mounted = false;
     };
   }, []);
-
-  function openEdit(item: AdminPromo) {
-    setCreating(false);
-    setEditing(item);
-  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -160,12 +148,9 @@ export function PromosTable({ title, description }: PromosTableProps) {
             </Button>
             {canEdit ? (
               <Button
-                type="button"
                 className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
-                onClick={() => {
-                  setEditing(null);
-                  setCreating(true);
-                }}
+                nativeButton={false}
+                render={<Link href="/admin/promos/new" />}
               >
                 Thêm ưu đãi
               </Button>
@@ -296,7 +281,7 @@ export function PromosTable({ title, description }: PromosTableProps) {
                         <ExternalLink className="size-4" />
                         Xem trên web
                       </Button>
-                      <AdminRowActions onEdit={() => openEdit(item)} />
+                      <AdminRowActions editHref={`/admin/promos/edit?id=${encodeURIComponent(item.id)}`} />
                       {canEdit ? (
                         <Button
                           type="button"
@@ -320,27 +305,6 @@ export function PromosTable({ title, description }: PromosTableProps) {
           </Table>
         </div>
       </div>
-
-      <PromoForm
-        open={creating || Boolean(editing)}
-        onOpenChange={(open) => {
-          if (!open) {
-            setCreating(false);
-            setEditing(null);
-          }
-        }}
-        item={editing}
-        onSave={async (next) => {
-          const saved = await saveAdminPromo(next, editing?.group);
-          if (saved.error) {
-            return saved.error.message;
-          }
-          const loaded = await loadAdminPromos();
-          if (loaded.error) return loaded.error;
-          setItems(loaded.items);
-          return null;
-        }}
-      />
 
       <AdminDeleteDialog
         open={confirmDelete}
@@ -369,7 +333,6 @@ export function PromosTable({ title, description }: PromosTableProps) {
             return false;
           }
           setItems(loaded.items);
-          if (editing && selected.has(editing.id)) setEditing(null);
           setSelected(new Set());
           return true;
         }}

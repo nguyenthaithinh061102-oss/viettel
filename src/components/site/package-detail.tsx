@@ -256,6 +256,14 @@ export function PackageDetail({ item: source }: PackageDetailProps) {
       </div>
 
       <Card className="h-fit lg:sticky lg:top-24">
+        {item.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={item.imageUrl}
+            alt={displayName}
+            className="aspect-[16/10] w-full object-cover"
+          />
+        ) : null}
         <CardHeader>
           <CardDescription>
             {hasCombo ? "Giá FTTH đơn lẻ" : "Giá gói / tháng"}

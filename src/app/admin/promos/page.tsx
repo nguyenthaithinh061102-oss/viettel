@@ -9,7 +9,7 @@ export default function AdminPromosPage() {
   return (
     <PromosTable
       title="Ưu đãi"
-      description="Mỗi dòng là một ưu đãi ngắn: đóng trước, phí hòa mạng hoặc quà tặng. Không nhập thông số gói cước vào đây."
+      description="Mỗi ưu đãi là một bài: tiêu đề, ảnh bìa, tóm tắt và nội dung. Không có phần SEO."
     />
   );
 }

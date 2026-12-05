@@ -50,6 +50,7 @@ export type AdminPromo = {
   description: string;
   group: AdminPromoGroup;
   imageUrl: string;
+  content?: string;
   createdAt: string;
   updatedAt: string;
 };
