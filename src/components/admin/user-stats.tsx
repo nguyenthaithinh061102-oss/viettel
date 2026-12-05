@@ -3,7 +3,12 @@
 import { useEffect, useState } from "react";
 import { Users } from "lucide-react";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { fetchProfileCount, profileErrorMessage } from "@/lib/profiles";
+import {
+  fetchProfileCount,
+  isProfileSessionError,
+  profileErrorMessage,
+  redirectToLoginForProfileSession,
+} from "@/lib/profiles";
 
 export function UserStats() {
   const [count, setCount] = useState<number | null>(null);
@@ -16,6 +21,10 @@ export function UserStats() {
       if (!mounted) return;
 
       if (fetchError) {
+        if (isProfileSessionError(fetchError)) {
+          void redirectToLoginForProfileSession();
+          return;
+        }
         setError(profileErrorMessage(fetchError));
         setCount(null);
       } else {

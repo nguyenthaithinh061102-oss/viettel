@@ -7,7 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AdminAccessProvider } from "@/components/admin/admin-access";
 import { canEditAdmin, canViewAdmin } from "@/lib/admin-role";
-import { fetchOwnRole, profileErrorMessage } from "@/lib/profiles";
+import {
+  fetchOwnRole,
+  isProfileSessionError,
+  profileErrorMessage,
+  profileSessionMessage,
+  redirectToLoginForProfileSession,
+} from "@/lib/profiles";
 
 type AdminGuardProps = {
   children: ReactNode;
@@ -55,6 +61,9 @@ export function AdminGuard({ children }: AdminGuardProps) {
       if (!mounted) return;
 
       if (roleError) {
+        if (isProfileSessionError(roleError)) {
+          void redirectToLoginForProfileSession();
+        }
         setRole(null);
         setError(profileErrorMessage(roleError));
       } else {
@@ -96,8 +105,11 @@ export function AdminGuard({ children }: AdminGuardProps) {
     return (
       <div className="mx-auto max-w-lg space-y-4 p-6">
         <p className="text-sm text-destructive">{error}</p>
-        <Button nativeButton={false} render={<Link href="/" />}>
-          Về trang chủ
+        <Button
+          nativeButton={false}
+          render={<Link href={error === profileSessionMessage ? "/login" : "/"} />}
+        >
+          {error === profileSessionMessage ? "Đăng nhập lại" : "Về trang chủ"}
         </Button>
       </div>
     );
