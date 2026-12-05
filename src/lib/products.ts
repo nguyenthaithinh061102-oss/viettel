@@ -1,4 +1,5 @@
-import { isAcceptablePrice, priceErrorText } from "@/lib/money";
+import type { ServicePackage } from "@/lib/content/types";
+import { formatPublicPrice, isAcceptablePrice, priceErrorText } from "@/lib/money";
 import { plainDataError } from "@/lib/plain-error";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -99,6 +100,28 @@ const categoryLabels: Record<string, string> = {
 export function productCategoryLabel(value: string) {
   const text = value.trim();
   return categoryLabels[text] || text || "Chưa có danh mục";
+}
+
+export function productAsPackage(row: ProductRow): ServicePackage {
+  const description = row.description.trim();
+  const lines = description
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  return {
+    slug: row.id,
+    category: "camera",
+    name: row.name,
+    displayName: row.name,
+    price: formatPublicPrice(row.price),
+    headline: productCategoryLabel(row.category),
+    installFee: "",
+    description,
+    features: lines.slice(0, 4),
+    conditions: [],
+    imageUrl: row.image_url || undefined,
+  };
 }
 
 function rejectBadPrice(price: string) {

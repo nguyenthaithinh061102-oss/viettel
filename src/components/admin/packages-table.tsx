@@ -27,6 +27,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getPackageDisplayName } from "@/lib/content";
+import {
+  isUploadedPackageImage,
+  packageSignatureUrl,
+} from "@/lib/content/promo-images";
 import type { PackageCategory, ServicePackage } from "@/lib/content/types";
 import { todayDate } from "@/lib/admin-timestamps";
 import { getAdminTypeOptions } from "@/lib/data";
@@ -296,6 +300,10 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
               ) : (
                 sorted.map((item) => {
                   const editHref = `/admin/packages/edit?slug=${encodeURIComponent(item.slug)}`;
+                  const uploaded = isUploadedPackageImage(item.imageUrl);
+                  const thumb = uploaded
+                    ? item.imageUrl
+                    : packageSignatureUrl(item);
                   return (
                     <TableRow key={item.slug}>
                       <AdminRowCheckbox
@@ -307,8 +315,13 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
                       />
                       <TableCell>
                         <AdminThumb
-                          src={item.imageUrl}
+                          src={thumb}
                           alt={getPackageDisplayName(item)}
+                          fit={
+                            thumb?.startsWith("/images/signatures/")
+                              ? "contain"
+                              : "cover"
+                          }
                         />
                       </TableCell>
                       <TableCell>

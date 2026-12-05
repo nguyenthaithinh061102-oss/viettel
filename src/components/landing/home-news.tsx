@@ -1,9 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BlurFade } from "@/components/landing/blur-fade";
 import { SectionShell } from "@/components/landing/section-shell";
+import { usePublicPosts } from "@/components/site/package-edits-provider";
 import { Button } from "@/components/ui/button";
 import type { Post } from "@/lib/content";
+import { articleHref } from "@/lib/post-href";
 
 const categoryLabel = {
   "tu-van": "Tư vấn",
@@ -24,7 +28,8 @@ function formatDate(date: string) {
 }
 
 export function HomeNews({ posts }: HomeNewsProps) {
-  const [featured, ...rest] = posts;
+  const live = usePublicPosts();
+  const [featured, ...rest] = (live && live.length > 0 ? live : posts).slice(0, 3);
   if (!featured) return null;
 
   return (
@@ -48,7 +53,7 @@ export function HomeNews({ posts }: HomeNewsProps) {
       <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr] lg:gap-5">
         <BlurFade delay={0.05}>
           <Link
-            href={`/tin-tuc/${featured.slug}`}
+            href={articleHref(featured.slug)}
             className="group relative flex h-full min-h-[240px] flex-col overflow-hidden rounded-2xl border border-line bg-white sm:min-h-[280px]"
           >
             {featured.imageUrl ? (
@@ -95,7 +100,7 @@ export function HomeNews({ posts }: HomeNewsProps) {
           {rest.map((post, index) => (
             <BlurFade key={post.slug} delay={0.06 * (index + 1)}>
               <Link
-                href={`/tin-tuc/${post.slug}`}
+                href={articleHref(post.slug)}
                 className="group flex gap-3 border-b border-line px-4 py-4 transition last:border-b-0 hover:bg-white sm:gap-4 sm:px-5"
               >
                 <div className="min-w-0 flex-1">

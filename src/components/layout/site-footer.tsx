@@ -1,13 +1,16 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { contactInfo } from "@/lib/content";
+import { usePublicContact } from "@/components/site/package-edits-provider";
 import { serviceNav, supportNav } from "@/lib/data";
 import { siteConfig } from "@/lib/seo/config";
 
 export function SiteFooter() {
+  const contactInfo = usePublicContact();
   return (
     <footer className="border-t border-white/10 bg-[#14181f] text-white">
-      <div className="mx-auto grid w-full max-w-[1264px] gap-8 px-5 py-12 md:grid-cols-4 md:px-12">
+      <div className="mx-auto grid w-full max-w-[1264px] gap-x-10 gap-y-8 px-5 py-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.15fr)_auto_auto_minmax(22rem,1.7fr)] lg:px-12">
         <div className="md:col-span-1">
           <div className="mb-3">
             <Image
@@ -15,7 +18,7 @@ export function SiteFooter() {
               alt="Lắp đặt Viettel địa bàn"
               width={150}
               height={32}
-              className="h-8 w-auto brightness-0 invert"
+              className="h-8 w-auto"
             />
           </div>
           <p className="text-sm leading-relaxed text-white/70">
@@ -71,7 +74,7 @@ export function SiteFooter() {
             <li>{contactInfo.name}</li>
             <li>Số tư vấn viên: {contactInfo.phone}</li>
             <li>Zalo: {contactInfo.zalo}</li>
-            <li>Email: {contactInfo.email}</li>
+            <li className="whitespace-nowrap">Email: {contactInfo.email}</li>
             <li>Khu vực: {contactInfo.areas.join("; ")}</li>
           </ul>
         </div>

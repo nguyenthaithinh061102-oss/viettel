@@ -1,6 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { Phone } from "lucide-react";
-import { contactInfo } from "@/lib/content";
+import { usePublicContact } from "@/components/site/package-edits-provider";
 import { cn } from "@/lib/utils";
 
 type ContactCtaProps = {
@@ -15,6 +17,7 @@ export function ContactCta({
   description = "Gọi hoặc nhắn Zalo để kiểm tra phủ sóng và nhận báo giá trong ngày.",
   variant = "soft",
 }: ContactCtaProps) {
+  const contactInfo = usePublicContact();
   const tel = contactInfo.phone.replace(/\s/g, "");
   const isBrand = variant === "brand";
 
@@ -44,7 +47,7 @@ export function ContactCta({
         <div>
           <p
             className={cn(
-              "mb-2 text-[11px] font-semibold tracking-wide uppercase",
+              "mb-2 text-base font-semibold tracking-wide uppercase",
               isBrand ? "text-white/80" : "text-[#ee0033]"
             )}
           >

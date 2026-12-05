@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useAdminAccess } from "@/components/admin/admin-access";
 import { AdminImageField } from "@/components/admin/admin-image-field";
 import { AdminListHeader } from "@/components/admin/admin-list-header";
@@ -31,6 +32,7 @@ export function SettingsForm() {
   const [baseline, setBaseline] = useState(JSON.stringify(defaultSiteSettings));
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const dirty = JSON.stringify(values) !== baseline;
 
   useEffect(() => {
@@ -52,12 +54,15 @@ export function SettingsForm() {
   }
 
   async function persist() {
+    if (saving) return;
     const invalid = settingsError(values);
     if (invalid) {
       toast({ title: "Chưa lưu được", description: invalid, tone: "destructive" });
       return;
     }
+    setSaving(true);
     const result = await saveSiteSettings(values);
+    setSaving(false);
     if (result.error) {
       toast({
         title: "Chưa lưu được",
@@ -98,7 +103,7 @@ export function SettingsForm() {
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        openPreview();
+        if (dirty) void persist();
       }}
       className="space-y-6"
     >
@@ -107,12 +112,23 @@ export function SettingsForm() {
         description="Số điện thoại, email và tên website hiện trên trang liên hệ và chân trang."
         action={
           canEdit ? (
-            <AdminPreviewButton
-              dirty={dirty}
-              saved={saved}
-              allowWhenClean={!loading}
-              onClick={openPreview}
-            />
+            <>
+              {dirty ? (
+                <Button
+                  type="submit"
+                  disabled={saving || loading}
+                  className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
+                >
+                  {saving ? "Đang lưu..." : "Lưu"}
+                </Button>
+              ) : null}
+              <AdminPreviewButton
+                dirty={dirty}
+                saved={saved}
+                allowWhenClean={!loading}
+                onClick={openPreview}
+              />
+            </>
           ) : undefined
         }
       />
@@ -165,7 +181,7 @@ export function SettingsForm() {
                   id="contact-phone"
                   value={values.phone}
                   onChange={(event) => setField("phone", event.target.value)}
-                  placeholder="0978 040 606"
+                  placeholder="0979 243 365"
                 />
               </div>
               <div className="space-y-2">
@@ -174,7 +190,7 @@ export function SettingsForm() {
                   id="contact-zalo"
                   value={values.zalo}
                   onChange={(event) => setField("zalo", event.target.value)}
-                  placeholder="0978 040 606"
+                  placeholder="0979 243 365"
                 />
               </div>
             </div>

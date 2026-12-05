@@ -198,6 +198,8 @@ const adminTypeSeed: Omit<AdminType, "createdAt" | "updatedAt">[] = [
   { id: "pr-1", domain: "promo-group", value: "wifi-6", label: "Wi-Fi 6", active: true },
   { id: "pr-2", domain: "promo-group", value: "wifi-7", label: "Wi-Fi 7", active: true },
   { id: "pr-3", domain: "promo-group", value: "doanh-nghiep", label: "Doanh nghiệp", active: true },
+  { id: "pr-4", domain: "promo-group", value: "truyen-hinh", label: "Truyền hình", active: true },
+  { id: "pr-5", domain: "promo-group", value: "camera", label: "Camera", active: true },
   { id: "ls-1", domain: "lead-status", value: "moi", label: "Mới", active: true },
   { id: "ls-2", domain: "lead-status", value: "da-lien-he", label: "Đã liên hệ", active: true },
   { id: "ur-1", domain: "user-role", value: "quan-tri-vien", label: "Quản trị viên", active: true },
@@ -264,6 +266,5 @@ export const adminNav = [
   { title: "Gói cước", href: "/admin/packages" },
   { title: "Ưu đãi", href: "/admin/promos" },
   { title: "Bài viết", href: "/admin/posts" },
-  { title: "Danh mục", href: "/admin/types" },
   { title: "Cài đặt", href: "/admin/settings" },
 ];

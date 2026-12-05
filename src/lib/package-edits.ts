@@ -31,6 +31,8 @@ export type PackageEditDetails = {
   category?: "internet" | "tv" | "camera";
   code?: string;
   image_url?: string;
+  series?: string;
+  device_count?: string;
 };
 
 export type PackageSource = "goi-cuoc" | "uu-dai";
@@ -139,6 +141,8 @@ export function applyPackageEdit(
             pricing.internationalBandwidth ?? ""
           ),
           ipType: text(details.ip_type, pricing.ipType ?? ""),
+          series: text(details.series, pricing.series ?? ""),
+          deviceCount: text(details.device_count, pricing.deviceCount ?? ""),
           comboEntertainment: pricing.comboEntertainment
             ? {
                 app: text(
@@ -212,6 +216,8 @@ export function customPackageFromEdit(edit: PackageEdit): ServicePackage | null 
             ipType: details.ip_type || undefined,
             domesticBandwidth: details.domestic_bandwidth || undefined,
             internationalBandwidth: details.international_bandwidth || undefined,
+            series: details.series?.trim() || undefined,
+            deviceCount: details.device_count?.trim() || undefined,
           }
         : undefined,
   };
@@ -268,6 +274,8 @@ export function packageFromStoredEdit(edit: PackageEdit): ServicePackage | null 
       ipType: details.ip_type || undefined,
       domesticBandwidth: details.domestic_bandwidth || undefined,
       internationalBandwidth: details.international_bandwidth || undefined,
+      series: details.series?.trim() || undefined,
+      deviceCount: details.device_count?.trim() || undefined,
     },
   };
 }
@@ -301,6 +309,8 @@ export function toPackageEdit(item: ServicePackage): PackageEdit {
       domestic_bandwidth: pricing?.domesticBandwidth ?? "",
       international_bandwidth: pricing?.internationalBandwidth ?? "",
       ip_type: pricing?.ipType ?? "",
+      series: pricing?.series ?? "",
+      device_count: pricing?.deviceCount ?? "",
     },
   };
 }

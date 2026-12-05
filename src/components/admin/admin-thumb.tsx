@@ -7,9 +7,15 @@ type AdminThumbProps = {
   src?: string | null;
   alt: string;
   className?: string;
+  fit?: "cover" | "contain";
 };
 
-export function AdminThumb({ src, alt, className }: AdminThumbProps) {
+export function AdminThumb({
+  src,
+  alt,
+  className,
+  fit = "cover",
+}: AdminThumbProps) {
   if (!src) {
     return (
       <span
@@ -30,7 +36,10 @@ export function AdminThumb({ src, alt, className }: AdminThumbProps) {
       src={src}
       alt={alt}
       className={cn(
-        "size-10 shrink-0 rounded-md object-cover ring-1 ring-[#ee0033]/15",
+        "shrink-0 rounded-md ring-1 ring-[#ee0033]/15",
+        fit === "contain"
+          ? "size-12 bg-[#fff5f5] object-contain p-0.5"
+          : "size-10 object-cover",
         className
       )}
     />

@@ -185,7 +185,7 @@ export function PageHero({
               <Crumbs crumbs={crumbs} tone="dark" />
             ) : null}
 
-            <h1 className="text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.12] tracking-tight text-[#1c1c1e]">
+            <h1 className="text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.12] tracking-tight text-[#ee0033]">
               {title}
             </h1>
 

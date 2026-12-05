@@ -23,6 +23,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getPackageDisplayName } from "@/lib/content";
+import {
+  isUploadedPackageImage,
+  packageSignatureUrl,
+} from "@/lib/content/promo-images";
 import type { PackageCategory, ServicePackage } from "@/lib/content/types";
 import { getAdminTypeOptions } from "@/lib/data";
 import {
@@ -59,13 +63,27 @@ export function PackageForm({ item }: PackageFormProps) {
       headline: source?.headline ?? "",
       equipment: source?.internetPricing?.equipment ?? "",
       description: source?.description ?? "",
-      imageUrl: source?.imageUrl ?? "",
+      imageUrl: isUploadedPackageImage(source?.imageUrl)
+        ? source!.imageUrl!.trim()
+        : "",
     }),
     [source]
   );
   const { values, setField, dirty, saved, setSaved } = useAdminFormState(
     initial,
     `${source?.slug ?? "new-package"}-${ready}`
+  );
+  const defaultImage = useMemo(
+    () =>
+      packageSignatureUrl({
+        slug: source?.slug ?? "",
+        category: (values.category as PackageCategory) || "internet",
+        name: values.name || source?.name || "",
+        headline: values.headline || source?.headline || "",
+        features: source?.features,
+        internetPricing: source?.internetPricing,
+      }),
+    [source, values.category, values.name, values.headline]
   );
 
   useEffect(() => {
@@ -92,15 +110,9 @@ export function PackageForm({ item }: PackageFormProps) {
     };
   }, [item]);
 
-  async function persist() {
-    if (!dirty || pending) return;
-
-    setPending(true);
-    setError(null);
-
+  function draftPackage(slug: string): ServicePackage {
     const category = values.category as PackageCategory;
-    const slug = source?.slug ?? `moi-${Date.now().toString(36)}`;
-    const next: ServicePackage = {
+    return {
       ...(source ?? {
         slug,
         features: [],
@@ -121,14 +133,15 @@ export function PackageForm({ item }: PackageFormProps) {
         ? source.features
         : [values.headline.trim(), values.equipment.trim()].filter(Boolean),
       conditions: source?.conditions ?? [],
-      imageUrl: values.imageUrl.trim() || undefined,
+      imageUrl: isUploadedPackageImage(values.imageUrl)
+        ? values.imageUrl.trim()
+        : undefined,
       internetPricing: {
         equipment: values.equipment.trim(),
         standalone:
           source?.internetPricing?.standalone ||
           (category === "truyen-hinh" ? "" : values.price.trim()),
-        areaZone:
-          source?.internetPricing?.areaZone || values.priceNote.trim(),
+        areaZone: source?.internetPricing?.areaZone?.trim() || undefined,
         comboEntertainment: source?.internetPricing?.comboEntertainment,
         comboPremium: source?.internetPricing?.comboPremium,
         ipType: source?.internetPricing?.ipType,
@@ -138,13 +151,22 @@ export function PackageForm({ item }: PackageFormProps) {
         series: source?.internetPricing?.series,
       },
     };
+  }
+
+  async function persist() {
+    if (!dirty || pending) return;
+
+    setPending(true);
+    setError(null);
+
+    const next = draftPackage(source?.slug ?? `moi-${Date.now().toString(36)}`);
 
     const edit = toPackageEdit(next);
     if (!source || isCustom) {
       edit.details = {
         ...edit.details,
         custom: true,
-        category: category === "truyen-hinh" ? "tv" : category,
+        category: next.category === "truyen-hinh" ? "tv" : next.category,
       };
     }
 
@@ -168,10 +190,12 @@ export function PackageForm({ item }: PackageFormProps) {
       categoryOptions.find((option) => option.value === values.category)
         ?.label ?? values.category;
 
+    const model = draftPackage(source?.slug ?? "xem-truoc");
+
     showSavePreview({
       headline: isEdit ? "Xem trước gói cước" : "Xem trước gói cước mới",
       caption: displayName,
-      imageUrl: values.imageUrl.trim(),
+      imageUrl: model.imageUrl,
       slot: "card",
       href:
         values.category === "truyen-hinh"
@@ -191,7 +215,8 @@ export function PackageForm({ item }: PackageFormProps) {
           : "",
         promo: values.priceNote.trim(),
         description: values.description.trim(),
-        imageUrl: values.imageUrl.trim() || undefined,
+        imageUrl: model.imageUrl,
+        model,
       },
       confirmLabel: dirty ? (pending ? "Đang lưu..." : isEdit ? "Lưu thay đổi" : "Thêm gói") : undefined,
       onConfirm: dirty ? () => void persist() : undefined,
@@ -340,6 +365,7 @@ export function PackageForm({ item }: PackageFormProps) {
               label="Ảnh (không bắt buộc)"
               slot="card"
               value={values.imageUrl}
+              fallbackSrc={defaultImage}
               onChange={(value) => setField("imageUrl", value)}
             />
 

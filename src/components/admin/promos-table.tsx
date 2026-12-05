@@ -39,7 +39,13 @@ const groupOptions = getAdminTypeOptions("promo-group", {
 });
 
 function publicPromoHref(item: AdminPromo) {
-  return `/internet#uu-dai-item-${encodeURIComponent(item.id)}`;
+  const page =
+    item.group === "truyen-hinh"
+      ? "/truyen-hinh"
+      : item.group === "camera"
+        ? "/camera"
+        : "/internet";
+  return `${page}#uu-dai-item-${encodeURIComponent(item.id)}`;
 }
 
 type PromosTableProps = {

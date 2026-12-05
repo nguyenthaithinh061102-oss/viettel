@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Be_Vietnam_Pro, Geist_Mono } from "next/font/google";
+import { GoogleTagManager } from "@/components/analytics/google-tag-manager";
+import { GtmRouteListener } from "@/components/analytics/gtm-route-listener";
 import { Providers } from "@/components/providers";
 import { getSiteUrl, siteConfig } from "@/lib/seo";
 import "./globals.css";
@@ -60,6 +63,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col font-sans">
+        <GoogleTagManager />
+        <Suspense fallback={null}>
+          <GtmRouteListener />
+        </Suspense>
         <Providers>{children}</Providers>
       </body>
     </html>

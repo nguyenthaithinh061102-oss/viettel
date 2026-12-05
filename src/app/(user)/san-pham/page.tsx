@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ProductCatalog } from "@/components/site/product-catalog";
 import { PageHero } from "@/components/site/page-hero";
 import { buildMetadata } from "@/lib/seo";
@@ -21,7 +22,9 @@ export default function ProductsPage() {
       />
       <section className="py-14">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <ProductCatalog />
+          <Suspense fallback={null}>
+            <ProductCatalog />
+          </Suspense>
         </div>
       </section>
     </>

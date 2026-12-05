@@ -1,14 +1,10 @@
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
-import { PackageGrid } from "@/components/site/package-grid";
+import { LivePackageGrid, LivePromoSection } from "@/components/site/live-catalog";
 import { PageHero } from "@/components/site/page-hero";
 import { PromoPostsSection } from "@/components/site/promo-posts-section";
-import {
-  getFaqsByCategory,
-  getPackagesByCategory,
-  getPostsByCategory,
-} from "@/lib/content";
+import { getFaqsByCategory, getPackagesByCategory } from "@/lib/content";
 import { seedImages } from "@/lib/content/promo-images";
 import { buildMetadata, keywordMap, serviceJsonLd } from "@/lib/seo";
 
@@ -22,7 +18,6 @@ export const metadata = buildMetadata({
 export default function TvPage() {
   const items = getPackagesByCategory("truyen-hinh");
   const faqs = getFaqsByCategory("tv");
-  const promoPosts = getPostsByCategory("uu-dai");
 
   return (
     <>
@@ -70,12 +65,14 @@ export default function TvPage() {
               </p>
             </div>
           </div>
-          <PackageGrid items={items} />
+          <LivePackageGrid category="truyen-hinh" fallback={items} />
         </div>
       </section>
 
+      <LivePromoSection line="tv" title="Ưu đãi truyền hình" />
+
       <PromoPostsSection
-        posts={promoPosts}
+        lines={["tv"]}
         description="Khuyến mãi combo Internet + Truyền hình và chương trình lắp mới đang áp dụng."
       />
 
@@ -91,7 +88,7 @@ export default function TvPage() {
           <FaqAccordion items={faqs} />
         </div>
       </section>
-      <ContactCta title="Đăng ký truyền hình - 0979.243.365" />
+      <ContactCta title="Đăng ký truyền hình" />
     </>
   );
 }

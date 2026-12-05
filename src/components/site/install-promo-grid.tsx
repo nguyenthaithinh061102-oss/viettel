@@ -1,7 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
 import { Check } from "lucide-react";
-import { useInstallPromos } from "@/components/site/package-edits-provider";
+import {
+  useInstallPromos,
+  usePackageEditsReady,
+} from "@/components/site/package-edits-provider";
 import {
   getInstallPromosByLine,
   type InstallPromo,
@@ -15,13 +19,30 @@ type InstallPromoGridProps = {
   className?: string;
 };
 
+export function isPromoArticle(promo: InstallPromo) {
+  return Boolean(promo.imageUrl?.trim() || promo.content?.trim());
+}
+
 export function InstallPromoGrid({
   line = "wifi6",
   items,
   className,
 }: InstallPromoGridProps) {
+  const ready = usePackageEditsReady();
   const saved = useInstallPromos(line);
-  const promos = items ?? (saved?.length ? saved : getInstallPromosByLine(line));
+  const source =
+    items ?? (saved?.length ? saved : ready ? getInstallPromosByLine(line) : []);
+  const promos = source.filter((promo) => !isPromoArticle(promo));
+
+  const promoKey = promos.map((promo) => promo.id).join("|");
+
+  useEffect(() => {
+    if (!promoKey) return;
+    const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+    if (!id.startsWith("uu-dai-item-")) return;
+    document.getElementById(id)?.scrollIntoView({ block: "start" });
+  }, [promoKey]);
+
   if (promos.length === 0) return null;
 
   return (

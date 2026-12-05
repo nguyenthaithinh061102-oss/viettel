@@ -212,6 +212,12 @@ export function ContactMessagesTable() {
                                 "—"
                               )}
                             </p>
+                            <p className="text-sm">
+                              <span className="text-muted-foreground">
+                                Địa chỉ chi tiết:{" "}
+                              </span>
+                              {row.address?.trim() || "—"}
+                            </p>
                             <p className="whitespace-pre-wrap text-sm">
                               {row.message || "Không có nội dung thêm."}
                             </p>

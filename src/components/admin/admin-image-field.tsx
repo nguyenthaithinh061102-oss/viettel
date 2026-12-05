@@ -23,6 +23,8 @@ type AdminImageFieldProps = {
   /** cover: chỉ hiện ảnh, không hiện ô URL */
   variant?: "field" | "cover";
   hint?: string;
+  /** Shown while value is empty. Not saved as the user's image. */
+  fallbackSrc?: string;
 };
 
 export function AdminImageField({
@@ -33,6 +35,7 @@ export function AdminImageField({
   slot = "card",
   variant = "field",
   hint,
+  fallbackSrc,
 }: AdminImageFieldProps) {
   const config = ADMIN_IMAGE_SLOTS[slot];
   const autoId = useId();
@@ -127,7 +130,8 @@ export function AdminImageField({
     resetFileInput();
   }
 
-  const preview = localPreview || value;
+  const preview = localPreview || value || fallbackSrc || "";
+  const showingFallback = !localPreview && !value && Boolean(fallbackSrc);
 
   if (variant === "cover") {
     return (
@@ -159,18 +163,20 @@ export function AdminImageField({
                 onClick={() => fileRef.current?.click()}
               >
                 <ImagePlus className="size-4" />
-                {uploading ? "Đang tải…" : "Đổi ảnh"}
+                {uploading ? "Đang tải…" : value ? "Đổi ảnh" : "Chọn ảnh"}
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={uploading}
-                onClick={clearImage}
-              >
-                <Trash2 className="size-4" />
-                Xóa ảnh
-              </Button>
+              {value ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={uploading}
+                  onClick={clearImage}
+                >
+                  <Trash2 className="size-4" />
+                  Xóa ảnh
+                </Button>
+              ) : null}
             </div>
           </div>
         ) : (
@@ -216,14 +222,16 @@ export function AdminImageField({
             config.previewClassName
           )}
         >
-          {localPreview || value ? (
+          {preview ? (
             // eslint-disable-next-line @next/next/no-img-element -- preview may be a storage URL
             <img
-              src={localPreview || value}
+              src={preview}
               alt="Xem trước"
               className={cn(
                 "size-full",
-                config.objectFit === "contain" ? "object-contain" : "object-cover"
+                showingFallback || config.objectFit === "contain"
+                  ? "object-contain p-1"
+                  : "object-cover"
               )}
             />
           ) : (
@@ -263,7 +271,9 @@ export function AdminImageField({
             ) : null}
           </div>
           <p className="text-xs text-muted-foreground">
-            {config.hint}
+            {showingFallback
+              ? "Chưa có ảnh riêng — đang hiện ảnh mặc định của nhóm gói. Ảnh tải lên sẽ thay ảnh này."
+              : config.hint}
           </p>
           {message ? (
             <p

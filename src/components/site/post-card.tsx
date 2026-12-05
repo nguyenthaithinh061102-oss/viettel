@@ -7,6 +7,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { Post } from "@/lib/content";
+import { articleHref } from "@/lib/post-href";
 
 const categoryLabel = {
   "tu-van": "Tư vấn",
@@ -20,15 +21,15 @@ type PostCardProps = {
 
 export function PostCard({ post }: PostCardProps) {
   return (
-    <Link href={`/tin-tuc/${post.slug}`} className="block h-full">
+    <Link href={articleHref(post.slug)} className="block h-full">
       <Card className="h-full overflow-hidden transition-transform duration-300 hover:-translate-y-1">
         {post.imageUrl ? (
-          <div className="aspect-[16/10] bg-[#fff7f8]">
+          <div className="relative aspect-[16/10] overflow-hidden bg-[#fff7f8]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={post.imageUrl}
               alt={post.title}
-              className="size-full object-cover"
+              className="absolute inset-0 size-full object-cover object-center"
             />
           </div>
         ) : null}

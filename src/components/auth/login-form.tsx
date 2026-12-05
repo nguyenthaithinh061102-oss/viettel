@@ -81,15 +81,7 @@ export function LoginForm() {
       </div>
 
       <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="login-password">Mật khẩu</Label>
-          <Link
-            href="/forgot-password"
-            className="text-xs text-muted-foreground hover:text-foreground"
-          >
-            Quên mật khẩu?
-          </Link>
-        </div>
+        <Label htmlFor="login-password">Mật khẩu</Label>
         <Input
           id="login-password"
           name="password"
@@ -101,6 +93,14 @@ export function LoginForm() {
           disabled={pending}
           placeholder="••••••••"
         />
+        <div className="flex justify-end">
+          <Link
+            href="/forgot-password"
+            className="text-xs text-muted-foreground hover:text-foreground"
+          >
+            Quên mật khẩu?
+          </Link>
+        </div>
       </div>
 
       <Button

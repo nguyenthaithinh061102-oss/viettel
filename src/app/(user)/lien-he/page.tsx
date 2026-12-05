@@ -4,7 +4,6 @@ import { BlurFade } from "@/components/landing/blur-fade";
 import { ContactForm } from "@/components/landing/contact-form";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageHero } from "@/components/site/page-hero";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -13,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ContactLinks } from "@/components/site/contact-links";
 import { areas, contactInfo } from "@/lib/content";
 import { buildMetadata, keywordMap, localBusinessJsonLd } from "@/lib/seo";
 
@@ -23,8 +23,6 @@ export const metadata = buildMetadata({
 });
 
 export default function ContactPage() {
-  const tel = contactInfo.phone.replace(/\s/g, "");
-
   return (
     <>
       <JsonLd data={localBusinessJsonLd()} />
@@ -46,32 +44,7 @@ export default function ContactPage() {
                 <CardDescription>{contactInfo.role}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 text-sm">
-                <p>
-                  <span className="text-muted-foreground">Hotline: </span>
-                  <a href={`tel:${tel}`} className="font-medium underline">
-                    {contactInfo.phone}
-                  </a>
-                </p>
-                <p>
-                  <span className="text-muted-foreground">Zalo: </span>
-                  <a
-                    href={`https://zalo.me/${contactInfo.zalo}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium underline"
-                  >
-                    {contactInfo.zalo}
-                  </a>
-                </p>
-                <p>
-                  <span className="text-muted-foreground">Email: </span>
-                  <a
-                    href={`mailto:${contactInfo.email}`}
-                    className="font-medium underline"
-                  >
-                    {contactInfo.email}
-                  </a>
-                </p>
+                <ContactLinks />
 
                 <div>
                   <p className="mb-2 font-medium">Khu vực hỗ trợ chi tiết</p>
@@ -89,28 +62,6 @@ export default function ContactPage() {
                   </ul>
                 </div>
 
-                <div className="flex flex-wrap gap-2 pt-2">
-                  <Button
-                    nativeButton={false}
-                    render={<Link href={`tel:${tel}`} />}
-                    className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
-                  >
-                    Gọi ngay
-                  </Button>
-                  <Button
-                    nativeButton={false}
-                    render={
-                      <Link
-                        href={`https://zalo.me/${contactInfo.zalo}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      />
-                    }
-                    variant="outline"
-                  >
-                    Chat Zalo
-                  </Button>
-                </div>
               </CardContent>
             </Card>
           </BlurFade>
@@ -120,8 +71,7 @@ export default function ContactPage() {
               <CardHeader>
                 <CardTitle>Đăng ký tư vấn</CardTitle>
                 <CardDescription>
-                  Form demo UI - chưa gửi lên server. Điền thông tin để chuẩn bị
-                  kết nối backend sau.
+                  Điền thông tin để tư vấn viên kiểm tra phủ sóng và gọi lại.
                 </CardDescription>
               </CardHeader>
               <CardContent>

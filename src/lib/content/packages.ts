@@ -924,7 +924,7 @@ export const packages: ServicePackage[] = [
     headline: "Cloud 15 ngày",
     installFee: "Từ 350.000đ - báo trước khi thi công",
     promo: "Tặng 1 tháng Cloud khi đăng ký mới (theo chương trình)",
-    imageUrl: "/seed/camera-outdoor.jpg",
+    imageUrl: "/seed/camera-landing.png",
     features: [
       "Bao phủ 2 vị trí",
       "Ứng dụng Viettel Camera",
@@ -950,7 +950,7 @@ export const packages: ServicePackage[] = [
     priceNote: "Giá dịch vụ theo tháng; thiết bị theo khảo sát",
     headline: "Cloud 30 ngày",
     installFee: "Từ 600.000đ - báo trước khi thi công",
-    imageUrl: "/seed/camera-outdoor.jpg",
+    imageUrl: "/seed/camera-landing.png",
     features: [
       "Bao phủ toàn nhà / quán nhỏ",
       "Lưu Cloud 30 ngày",

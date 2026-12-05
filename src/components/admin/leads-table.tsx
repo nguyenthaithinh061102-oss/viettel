@@ -49,6 +49,7 @@ type InboxLead = {
   email: string;
   packageName: string;
   areaName: string;
+  address: string;
   note: string;
   submittedAt: string;
   submittedTime: number;
@@ -86,6 +87,7 @@ function toLead(row: ContactMessage): InboxLead {
     email: row.email,
     packageName: row.package_name || "—",
     areaName: row.area_name || "—",
+    address: row.address?.trim() || "",
     note: row.message,
     submittedAt: created,
     submittedTime: new Date(row.created_at).getTime(),
@@ -143,6 +145,7 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
         lead.email.toLowerCase().includes(q) ||
         lead.packageName.toLowerCase().includes(q) ||
         lead.areaName.toLowerCase().includes(q) ||
+        lead.address.toLowerCase().includes(q) ||
         lead.note.toLowerCase().includes(q)
       );
     });
@@ -325,7 +328,14 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
                       <TableCell>{lead.phone}</TableCell>
                       <TableCell>{lead.email || "—"}</TableCell>
                       <TableCell>{lead.packageName}</TableCell>
-                      <TableCell>{lead.areaName}</TableCell>
+                      <TableCell>
+                        <div>{lead.areaName}</div>
+                        {lead.address ? (
+                          <div className="max-w-[220px] truncate text-xs text-muted-foreground">
+                            {lead.address}
+                          </div>
+                        ) : null}
+                      </TableCell>
                       <TableCell className="whitespace-nowrap">{lead.submittedAt}</TableCell>
                       <TableCell>
                         <Badge variant={lead.status === "moi" ? "default" : "secondary"}>
@@ -368,6 +378,7 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
                 </Detail>
                 <Detail label="Gói quan tâm">{viewing.packageName}</Detail>
                 <Detail label="Khu vực">{viewing.areaName}</Detail>
+                <Detail label="Địa chỉ chi tiết">{viewing.address || "—"}</Detail>
                 <Detail label="Trạng thái">{statusText[viewing.status]}</Detail>
                 <Detail label="Ngày gửi">{viewing.submittedAt}</Detail>
               </div>

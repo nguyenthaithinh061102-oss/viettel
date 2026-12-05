@@ -1,14 +1,10 @@
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
-import { PackageGrid } from "@/components/site/package-grid";
+import { LivePackageGrid, LivePromoSection } from "@/components/site/live-catalog";
 import { PageHero } from "@/components/site/page-hero";
 import { PromoPostsSection } from "@/components/site/promo-posts-section";
-import {
-  getFaqsByCategory,
-  getPackagesByCategory,
-  getPostsByCategory,
-} from "@/lib/content";
+import { getFaqsByCategory, getPackagesByCategory } from "@/lib/content";
 import { contactInfo } from "@/lib/content/contact";
 import { seedImages } from "@/lib/content/promo-images";
 import { buildMetadata, serviceJsonLd } from "@/lib/seo";
@@ -24,9 +20,6 @@ export const metadata = buildMetadata({
 export default function CameraPage() {
   const items = getPackagesByCategory("camera");
   const faqs = getFaqsByCategory("camera");
-  const promoPosts = getPostsByCategory("uu-dai").filter(
-    (post) => !post.title.startsWith("[Đã kết thúc]")
-  );
 
   return (
     <>
@@ -73,12 +66,14 @@ export default function CameraPage() {
               báo sau khảo sát. Khu vực: {contactInfo.areas.join("; ")}.
             </p>
           </div>
-          <PackageGrid items={items} />
+          <LivePackageGrid category="camera" fallback={items} />
         </div>
       </section>
 
+      <LivePromoSection line="camera" title="Ưu đãi combo Internet + camera" />
+
       <PromoPostsSection
-        posts={promoPosts}
+        lines={["camera"]}
         description="Bài viết ưu đãi còn hiệu lực hoặc điều kiện đóng trước - luôn xác nhận lại với tư vấn viên trước khi đăng ký."
       />
 
@@ -94,7 +89,7 @@ export default function CameraPage() {
           <FaqAccordion items={faqs} />
         </div>
       </section>
-      <ContactCta title={`Đăng ký lắp Camera - ${contactInfo.phone}`} />
+      <ContactCta title="Đăng ký lắp Camera" />
     </>
   );
 }
