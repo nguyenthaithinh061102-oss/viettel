@@ -22,9 +22,9 @@ type PostCardProps = {
 export function PostCard({ post }: PostCardProps) {
   return (
     <Link href={articleHref(post.slug)} className="block h-full">
-      <Card className="h-full overflow-hidden transition-transform duration-300 hover:-translate-y-1">
+      <Card className="post-card h-full overflow-hidden transition-transform duration-300 hover:-translate-y-1">
         {post.imageUrl ? (
-          <div className="relative aspect-[16/10] overflow-hidden bg-[#fff7f8]">
+          <div className="post-card-media relative aspect-[16/10] overflow-hidden bg-[#fff7f8]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={post.imageUrl}
@@ -33,8 +33,8 @@ export function PostCard({ post }: PostCardProps) {
             />
           </div>
         ) : null}
-        <CardHeader>
-          <div className="mb-2 flex flex-wrap items-center gap-2">
+        <CardHeader className="max-md:min-w-0 max-md:flex-1 max-md:px-3 max-md:py-3">
+          <div className="mb-2 flex flex-wrap items-center gap-2 max-md:mb-1">
             <Badge variant="secondary">{categoryLabel[post.category]}</Badge>
             <span aria-hidden className="text-xs text-muted-foreground">
               ·
@@ -47,7 +47,9 @@ export function PostCard({ post }: PostCardProps) {
             </time>
           </div>
           <CardTitle className="text-base leading-snug">{post.title}</CardTitle>
-          <CardDescription>{post.excerpt}</CardDescription>
+          <CardDescription className="max-md:line-clamp-3">
+            {post.excerpt}
+          </CardDescription>
         </CardHeader>
       </Card>
     </Link>

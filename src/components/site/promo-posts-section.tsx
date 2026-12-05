@@ -86,7 +86,7 @@ export function PromoOfferCards({
 }) {
   if (items.length === 0) return null;
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="phone-h-scroll grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => (
         <PromoOfferCard key={item.id} item={item} />
       ))}
@@ -131,7 +131,7 @@ export function PromoPostsSection({
             nativeButton={false}
             render={<Link href="/tin-tuc" />}
             variant="outline"
-            className="shrink-0 border-[#ee0033]/25 text-[#333] hover:border-[#ee0033]/45 hover:bg-[#fff7f8] hover:text-[#ee0033]"
+            className="shrink-0 border-[#ee0033]/25 text-[#333] hover:border-[#ee0033]/45 hover:bg-[#fff7f8] hover:text-[#ee0033] max-md:h-9 max-md:min-h-9 max-md:px-3 max-md:text-sm"
           >
             Xem tất cả
             <ArrowRight className="size-4" />

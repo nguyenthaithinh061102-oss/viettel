@@ -105,6 +105,7 @@ export function RegisterForm() {
           id="register-email"
           name="email"
           type="email"
+          inputMode="email"
           autoComplete="email"
           required
           value={email}

@@ -71,6 +71,7 @@ export function LoginForm() {
           id="login-email"
           name="email"
           type="email"
+          inputMode="email"
           autoComplete="email"
           required
           value={email}
@@ -81,7 +82,15 @@ export function LoginForm() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="login-password">Mật khẩu</Label>
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor="login-password">Mật khẩu</Label>
+          <Link
+            href="/forgot-password"
+            className="text-xs text-muted-foreground hover:text-foreground max-md:inline-flex max-md:min-h-11 max-md:items-center"
+          >
+            Quên mật khẩu?
+          </Link>
+        </div>
         <Input
           id="login-password"
           name="password"
@@ -93,14 +102,6 @@ export function LoginForm() {
           disabled={pending}
           placeholder="••••••••"
         />
-        <div className="flex justify-end">
-          <Link
-            href="/forgot-password"
-            className="text-xs text-muted-foreground hover:text-foreground"
-          >
-            Quên mật khẩu?
-          </Link>
-        </div>
       </div>
 
       <Button

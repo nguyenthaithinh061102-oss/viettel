@@ -81,7 +81,7 @@ function WaveIconMedia({
           alt={imageAlt}
           width={74}
           height={74}
-          className="size-[74px] object-contain"
+          className="size-[74px] object-contain max-md:size-12"
         />
       </div>
     </div>
@@ -173,38 +173,50 @@ function CardShell({
   return (
     <article
       className={cn(
-        "flex h-full min-w-0 flex-col rounded-[28px] border-2 border-solid border-[#ee0033] bg-white p-3 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-18px_rgba(238,0,51,0.55)]"
+        "relative flex h-full min-w-0 flex-col rounded-[28px] border-2 border-solid border-[#ee0033] bg-white p-3 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-18px_rgba(238,0,51,0.55)] max-md:rounded-2xl max-md:p-2"
       )}
     >
+      {!preview ? (
+        <Link
+          href={packageDetailHref(item, detailHref)}
+          aria-label={`Xem chi tiết ${title}`}
+          className="absolute inset-0 z-10 rounded-[inherit]"
+        />
+      ) : null}
       <PackageCardMedia
         iconSrc={iconSrc}
         imageAlt={imageAlt}
         mediaVariant={mediaVariant}
       />
 
-      <div className="flex flex-1 flex-col px-1 pt-4">
-        <p className="truncate text-lg leading-none font-bold tracking-wide text-[#ee0033]">
+      <div
+        className={cn(
+          "flex flex-1 flex-col px-1 pt-4",
+          !preview && "pointer-events-none relative z-20 max-md:px-0.5 max-md:pt-2.5"
+        )}
+      >
+        <p className="truncate text-lg leading-none font-bold tracking-wide text-[#ee0033] max-md:text-[11px]">
           {code}
         </p>
-        <h3 className="mt-1.5 text-[22px] leading-tight font-bold tracking-tight text-[#111]">
+        <h3 className="mt-1.5 text-[22px] leading-tight font-bold tracking-tight text-[#111] max-md:mt-1 max-md:text-base">
           {title}
         </h3>
 
-        <ul className="mt-3 space-y-2">
+        <ul className="mt-3 space-y-2 max-md:mt-2 max-md:space-y-1">
           {rows.map((row) => (
             <li
               key={`${row.kind}-${row.text}`}
-              className="flex items-center gap-2.5 text-[14px] text-[#444]"
+              className="flex items-center gap-2.5 text-[14px] text-[#444] max-md:gap-1.5 max-md:text-[11px] max-md:leading-snug"
             >
               {row.kind === "check" ? (
                 <CircleCheck
-                  className="size-5 shrink-0 text-[#ee0033]"
+                  className="size-5 shrink-0 text-[#ee0033] max-md:size-3.5"
                   strokeWidth={2}
                   aria-hidden
                 />
               ) : (
                 <MapPin
-                  className="size-5 shrink-0 text-[#a0a0a0]"
+                  className="size-5 shrink-0 text-[#a0a0a0] max-md:size-3.5"
                   strokeWidth={2}
                   aria-hidden
                 />
@@ -214,14 +226,20 @@ function CardShell({
           ))}
         </ul>
 
-        <p className="mt-4 flex flex-wrap items-baseline gap-x-1.5">
-          <span className="text-[30px] leading-none font-extrabold tracking-tight text-[#ee0033]">
+        <p className="mt-4 flex flex-wrap items-baseline gap-x-1.5 max-md:mt-2.5">
+          <span className="text-[30px] leading-none font-extrabold tracking-tight text-[#ee0033] max-md:text-lg">
             {amount}
           </span>
-          <span className="text-[14px] font-medium text-[#8a8a8a]">{unit}</span>
+          <span className="text-[14px] font-medium text-[#8a8a8a] max-md:text-[11px]">{unit}</span>
         </p>
 
-        <div className="mt-auto flex flex-col items-center pt-4">
+        <div
+          className={cn(
+            "mt-auto flex flex-col items-center pt-4",
+            !preview &&
+              "pointer-events-auto max-md:flex-row max-md:items-stretch max-md:gap-1.5 max-md:pt-2.5"
+          )}
+        >
           {preview ? (
             <div className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-[linear-gradient(180deg,#ee2a3a_0%,#ee0033_48%,#c8101e_100%)] text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(238,0,51,0.65)]">
               Đăng ký
@@ -229,7 +247,7 @@ function CardShell({
           ) : (
             <Link
               href={`/lien-he?goi=${item.slug}`}
-              className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-[linear-gradient(180deg,#ee2a3a_0%,#ee0033_48%,#c8101e_100%)] text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(238,0,51,0.65)] transition hover:brightness-[1.03] active:translate-y-px"
+              className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-[linear-gradient(180deg,#ee2a3a_0%,#ee0033_48%,#c8101e_100%)] text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(238,0,51,0.65)] transition hover:brightness-[1.03] active:translate-y-px max-md:h-9 max-md:min-w-0 max-md:flex-1 max-md:rounded-lg max-md:px-1 max-md:text-xs"
             >
               Đăng ký
             </Link>
@@ -241,7 +259,7 @@ function CardShell({
           ) : (
             <Link
               href={packageDetailHref(item, detailHref)}
-              className="mt-3 text-[14px] font-semibold text-[#555] transition hover:text-[#ee0033]"
+              className="mt-3 text-[14px] font-semibold text-[#555] transition hover:text-[#ee0033] max-md:mt-0 max-md:inline-flex max-md:h-9 max-md:min-w-0 max-md:flex-1 max-md:items-center max-md:justify-center max-md:rounded-lg max-md:border max-md:border-[#e3dede] max-md:px-1 max-md:text-[11px]"
             >
               Xem chi tiết
             </Link>

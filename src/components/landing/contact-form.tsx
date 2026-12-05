@@ -219,7 +219,7 @@ export function ContactForm() {
 
       <div className="space-y-2">
         <Label htmlFor="name">Họ và tên</Label>
-        <Input id="name" name="name" placeholder="Nguyễn Văn A" required />
+        <Input id="name" name="name" autoComplete="name" placeholder="Nguyễn Văn A" required />
       </div>
       <div className="space-y-2">
         <Label htmlFor="phone">Số điện thoại</Label>
@@ -227,6 +227,8 @@ export function ContactForm() {
           id="phone"
           name="phone"
           type="tel"
+          inputMode="tel"
+          autoComplete="tel"
           placeholder="09xx xxx xxx"
           required
         />
@@ -237,6 +239,8 @@ export function ContactForm() {
           id="email"
           name="email"
           type="email"
+          inputMode="email"
+          autoComplete="email"
           placeholder="ban@email.com"
         />
       </div>

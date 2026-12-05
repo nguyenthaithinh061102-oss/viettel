@@ -75,6 +75,9 @@ export default async function PostDetailPage({ params }: PageProps) {
               <img
                 src={post.imageUrl}
                 alt={post.title}
+                width={1200}
+                height={675}
+                loading="lazy"
                 className="aspect-[16/9] w-full object-cover"
               />
             </div>

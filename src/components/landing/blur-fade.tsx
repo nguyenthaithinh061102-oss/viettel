@@ -31,6 +31,7 @@ export function BlurFade({
           : { opacity: 0, y: yOffset, filter: "blur(8px)" }
       }
       transition={{ delay, duration, ease: "easeOut" }}
+      data-blur-fade=""
       className={className}
     >
       {children}

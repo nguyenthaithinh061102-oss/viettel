@@ -78,8 +78,8 @@ export function PackageDetail({ item }: PackageDetailProps) {
       : "Thông tin gói Modem";
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-      <div className="space-y-6">
+    <div className="grid min-w-0 gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+      <div className="min-w-0 space-y-6">
         <div>
           {item.promo ? (
             <Badge className="mb-3 bg-[#ee0033] text-white">{item.promo}</Badge>
@@ -248,7 +248,7 @@ export function PackageDetail({ item }: PackageDetailProps) {
         ) : null}
       </div>
 
-      <Card className="h-fit overflow-hidden lg:sticky lg:top-24">
+      <Card className="h-fit min-w-0 overflow-hidden lg:sticky lg:top-24">
         <div className="p-3 pb-0">
           <PackageCardMedia
             iconSrc={visual.iconSrc}

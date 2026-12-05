@@ -79,7 +79,7 @@ export function PostArticle({ slug, fallback = null }: PostArticleProps) {
           {imageUrl ? (
             <div className="mb-8 overflow-hidden rounded-xl bg-[#fff7f8] ring-1 ring-[#ee0033]/10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={imageUrl} alt={title} className="aspect-[1200/675] w-full object-cover" />
+              <img src={imageUrl} alt={title} width={1200} height={675} loading="lazy" className="aspect-[1200/675] w-full object-cover" />
             </div>
           ) : null}
           <div className="mb-6 flex flex-wrap items-center gap-2">

@@ -21,7 +21,7 @@ export function NewsTabs({ posts, faqs }: NewsTabsProps) {
         <TabsTrigger value="faq">Hỏi đáp</TabsTrigger>
       </TabsList>
       <TabsContent value="posts" className="mt-6">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {items.map((post) => (
             <PostCard key={post.slug} post={post} />
           ))}

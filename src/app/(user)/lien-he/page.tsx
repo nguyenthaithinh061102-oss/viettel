@@ -48,7 +48,7 @@ export default function ContactPage() {
 
                 <div>
                   <p className="mb-2 font-medium">Khu vực hỗ trợ chi tiết</p>
-                  <ul className="grid gap-2 sm:grid-cols-2">
+                  <ul className="grid gap-2 md:grid-cols-2">
                     {areas.map((area) => (
                       <li key={area.slug}>
                         <Link

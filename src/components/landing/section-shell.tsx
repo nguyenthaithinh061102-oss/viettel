@@ -49,7 +49,7 @@ export function SectionShell({
             className={cn(
               "mb-6 flex flex-col gap-4 sm:mb-8",
               actions
-                ? "sm:flex-row sm:items-end sm:justify-between"
+                ? "md:flex-row md:items-end md:justify-between"
                 : undefined
             )}
           >
@@ -65,7 +65,7 @@ export function SectionShell({
               {description ? (
                 <p
                   className={cn(
-                    "mt-1.5 text-sm leading-relaxed sm:mt-2 sm:text-base",
+                    "mt-1.5 text-base leading-relaxed sm:mt-2",
                     tone === "ink" ? "text-white/80" : "text-body"
                   )}
                 >

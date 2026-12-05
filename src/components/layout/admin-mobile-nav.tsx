@@ -29,15 +29,15 @@ export function AdminMobileNav() {
         <span className="font-semibold">Bảng quản trị</span>
       </div>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger render={<Button variant="ghost" size="icon" />}>
+        <SheetTrigger render={<Button variant="ghost" size="icon" aria-expanded={open} aria-controls="admin-mobile-nav" className="active:bg-[#ee0033]/10" />}>
           <Menu className="size-5" />
           <span className="sr-only">Mở menu admin</span>
         </SheetTrigger>
-        <SheetContent side="left" className="w-[280px] bg-[#fff7f8]">
+        <SheetContent side="left" className="w-[min(20rem,calc(100vw-1.5rem))] bg-[#fff7f8]">
           <SheetHeader>
             <SheetTitle>Bảng quản trị</SheetTitle>
           </SheetHeader>
-          <nav className="mt-4 flex flex-col gap-1 px-4">
+          <nav id="admin-mobile-nav" className="mt-4 flex flex-col gap-2 overflow-y-auto px-4 pb-4">
             {adminNav.map((item) => {
               const active =
                 item.href === "/admin"
@@ -50,7 +50,7 @@ export function AdminMobileNav() {
                   href={item.href}
                   onClick={() => setOpen(false)}
                   className={cn(
-                    "flex items-center gap-2 rounded-md px-3 py-2 text-sm",
+                    "flex min-h-11 items-center gap-2 rounded-md px-3 text-base active:bg-[#ee0033]/10",
                     active
                       ? "bg-[#ee0033]/10 font-medium text-[#c4002a]"
                       : "hover:bg-[#ee0033]/6"
@@ -64,7 +64,7 @@ export function AdminMobileNav() {
             <Link
               href="/"
               onClick={() => setOpen(false)}
-              className="rounded-md px-3 py-2 text-sm hover:bg-[#ee0033]/6"
+              className="flex min-h-11 items-center rounded-md px-3 text-base hover:bg-[#ee0033]/6 active:bg-[#ee0033]/10"
             >
               Về trang chủ
             </Link>
