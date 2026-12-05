@@ -6,7 +6,7 @@ import { siteConfig } from "@/lib/seo/config";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/10 bg-[#14181f] text-white">
+    <footer className="border-t border-white/10 bg-[#14181f] text-white max-lg:pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
       <div className="mx-auto grid w-full max-w-[1264px] gap-8 px-5 py-12 md:grid-cols-4 md:px-12">
         <div className="md:col-span-1">
           <div className="mb-3">
@@ -36,7 +36,7 @@ export function SiteFooter() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-sm text-white/70 transition-colors hover:text-white"
+                  className="text-sm text-white/70 transition-colors hover:text-white max-lg:inline-flex max-lg:min-h-11 max-lg:items-center max-lg:active:text-white"
                 >
                   {item.title}
                 </Link>
@@ -54,7 +54,7 @@ export function SiteFooter() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-sm text-white/70 transition-colors hover:text-white"
+                  className="text-sm text-white/70 transition-colors hover:text-white max-lg:inline-flex max-lg:min-h-11 max-lg:items-center max-lg:active:text-white"
                 >
                   {item.title}
                 </Link>
