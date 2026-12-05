@@ -339,7 +339,31 @@
     transform: rotate(4deg);
   }
 }
+/* Below 1024px only. Desktop min-width 1024px keeps the original utilities. */
+@media (max-width: 1023px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  .min-h-screen {
+    min-height: 100dvh;
+  }
+
+  .safe-area-pb {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  [data-blur-fade] {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
   .pkg-card-wave__ring,
   .pkg-card-wave__tile,
   .pkg-card-wave::after,
