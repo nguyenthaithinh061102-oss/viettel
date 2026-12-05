@@ -10,7 +10,7 @@ export function ProcessSteps() {
       title="Quy trình lắp đặt"
       description="Tiếp nhận → khảo sát hạ tầng → báo giá & hợp đồng → lắp đặt, nghiệm thu."
     >
-      <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {processSteps.map((step, index) => (
           <BlurFade key={step.step} delay={0.06 * (index + 1)}>
             <li className="h-full border-t-2 border-brand pt-4">

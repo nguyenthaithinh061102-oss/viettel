@@ -38,7 +38,7 @@ export function FeatureGrid() {
           </p>
         </BlurFade>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {features.map((feature, index) => (
             <BlurFade key={feature.title} delay={0.08 * (index + 1)}>
               <Card className="h-full transition-transform duration-300 hover:-translate-y-1">

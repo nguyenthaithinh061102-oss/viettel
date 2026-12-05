@@ -26,7 +26,7 @@ export function Hero() {
           </BlurFade>
 
           <BlurFade delay={0.1}>
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#4b5563] sm:text-base">
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-[#4b5563]">
               <span className="font-semibold text-[#14181f]">Internet</span>
               {" · "}
               <span className="font-semibold text-[#14181f]">Truyền hình</span>
@@ -40,7 +40,7 @@ export function Hero() {
               </span>
               .
             </p>
-            <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#4b5563] sm:text-[15px]">
+            <p className="mt-3 max-w-lg text-base leading-relaxed text-[#4b5563] sm:text-[15px]">
               {trustPoints.map((point, index) => (
                 <span key={point.title}>
                   {index > 0 ? (
@@ -54,7 +54,7 @@ export function Hero() {
                 </span>
               ))}
             </p>
-            <p className="mt-3 text-sm font-semibold tracking-wide text-[#14181f] sm:text-[15px]">
+            <p className="mt-3 text-sm font-semibold tracking-wide text-[#14181f] sm:text-[15px] max-md:text-base">
               Internet{" "}
               <span className="font-bold text-[#ee0033]">
                 từ {fromPrice}/tháng
@@ -63,12 +63,12 @@ export function Hero() {
           </BlurFade>
 
           <BlurFade delay={0.22}>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-3 max-md:flex-col">
               <Button
                 nativeButton={false}
                 render={<Link href={`tel:${tel}`} />}
                 size="lg"
-                className="bg-[#ee0033] px-5 text-white hover:bg-[#c8101b]"
+                className="bg-[#ee0033] px-5 text-white hover:bg-[#c8101b] max-md:w-full"
               >
                 <Phone className="size-4" />
                 Gọi {contactInfo.phone}
@@ -84,7 +84,7 @@ export function Hero() {
                 }
                 size="lg"
                 variant="outline"
-                className="border-line bg-white px-5 text-[#14181f] hover:border-[#ee0033]/40 hover:bg-[#fff5f5] hover:text-[#ee0033]"
+                className="border-line bg-white px-5 text-[#14181f] hover:border-[#ee0033]/40 hover:bg-[#fff5f5] hover:text-[#ee0033] max-md:w-full"
               >
                 Chat Zalo
               </Button>
@@ -93,7 +93,7 @@ export function Hero() {
                 render={<Link href="/internet" />}
                 size="lg"
                 variant="outline"
-                className="border-line bg-white px-5 text-[#14181f] hover:border-[#ee0033]/40 hover:bg-[#fff5f5] hover:text-[#ee0033]"
+                className="border-line bg-white px-5 text-[#14181f] hover:border-[#ee0033]/40 hover:bg-[#fff5f5] hover:text-[#ee0033] max-md:w-full"
               >
                 Xem bảng giá
               </Button>

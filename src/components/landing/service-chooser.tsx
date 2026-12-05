@@ -57,10 +57,10 @@ export function ServiceChooser() {
                       Từ {fromPrice}
                     </p>
                   </div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-body">
+                  <p className="mt-1.5 text-sm leading-relaxed text-body max-md:text-base">
                     {service.blurb}
                   </p>
-                  <ul className="mt-3 space-y-1.5 text-sm text-body">
+                  <ul className="mt-3 space-y-1.5 text-sm text-body max-md:text-base">
                     {service.bullets.map((bullet) => (
                       <li key={bullet} className="flex gap-2">
                         <span

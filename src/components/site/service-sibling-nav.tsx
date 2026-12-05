@@ -33,7 +33,7 @@ export function ServiceSiblingNav({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-full px-3.5 py-1.5 text-sm transition",
+                  "rounded-full px-3.5 py-1.5 text-sm transition max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:active:bg-[#fff1f2]",
                   active
                     ? "bg-[#ee0033] font-medium text-white"
                     : "bg-white text-[#0b1220] ring-1 ring-[#0b1220]/10 hover:ring-[#ee0033]/40"

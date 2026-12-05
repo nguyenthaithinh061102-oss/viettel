@@ -37,7 +37,7 @@ export function HomeAreas() {
         </>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {homeCoverageHubs.map((hub, index) => (
           <BlurFade key={hub.name} delay={0.05 * (index + 1)}>
             <Link

@@ -105,7 +105,7 @@ export default async function PackageDetailPage({ params }: PageProps) {
                 Xem tất cả
               </Link>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {related.map((pkg) => (
                 <PackageCard key={pkg.slug} item={pkg} />
               ))}
