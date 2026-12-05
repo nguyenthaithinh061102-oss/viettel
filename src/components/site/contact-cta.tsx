@@ -40,7 +40,7 @@ export function ContactCta({
         </>
       ) : null}
 
-      <div className="relative mx-auto flex w-full max-w-[1264px] flex-col gap-6 px-5 sm:flex-row sm:items-center sm:justify-between md:px-12">
+      <div className="relative mx-auto flex w-full max-w-[1264px] flex-col gap-6 px-5 md:flex-row md:items-center md:justify-between md:px-12">
         <div>
           <p
             className={cn(
@@ -60,7 +60,7 @@ export function ContactCta({
           </h2>
           <p
             className={cn(
-              "mt-2 max-w-xl text-sm sm:text-base",
+              "mt-2 max-w-xl text-base",
               isBrand ? "text-white/90" : "text-[#4b5563]"
             )}
           >
@@ -68,7 +68,7 @@ export function ContactCta({
           </p>
           <p
             className={cn(
-              "mt-3 text-sm",
+              "mt-3 text-sm max-md:text-base",
               isBrand ? "text-white/85" : "text-[#4b5563]"
             )}
           >

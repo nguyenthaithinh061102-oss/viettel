@@ -179,36 +179,39 @@ export function PageHero({
   if (illustration) {
     return (
       <section className="relative overflow-hidden border-b border-line bg-white text-[#1c1c1e]">
-        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-10 md:py-14 lg:gap-12">
-          <BlurFade className="relative z-[1] max-w-xl md:max-w-none">
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-10 max-md:grid-cols-[minmax(0,1fr)_minmax(7.25rem,42%)] max-md:items-center max-md:gap-x-3 max-md:gap-y-4 max-md:py-6 sm:px-6 sm:py-12 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-10 md:py-14 lg:gap-12">
+          <div className="max-md:contents">
+          <BlurFade className="relative z-[1] min-w-0 max-w-xl max-md:col-start-1 max-md:row-start-1 md:max-w-none">
             {crumbs && crumbs.length > 0 ? (
               <Crumbs crumbs={crumbs} tone="dark" />
             ) : null}
 
-            <h1 className="text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.12] tracking-tight text-[#1c1c1e]">
+            <h1 className="text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.12] tracking-tight text-[#1c1c1e] max-md:text-[1.35rem] max-md:leading-[1.25]">
               {title}
             </h1>
 
             {description ? (
-              <p className="mt-3 max-w-[38ch] text-base font-medium text-[#5f5f66]">
+              <p className="mt-3 max-w-[38ch] text-base font-medium text-[#5f5f66] max-md:mt-2 max-md:text-sm">
                 {description}
               </p>
             ) : null}
 
             {priceParts ? (
-              <p className="mt-5 flex flex-wrap items-baseline gap-1.5">
-                <span className="text-sm font-semibold text-[#5f5f66]">
+              <p className="mt-5 flex flex-wrap items-baseline gap-1.5 max-md:mt-2">
+                <span className="text-sm font-semibold text-[#5f5f66] max-md:text-base max-md:font-bold max-md:text-[#ee0033]">
                   {priceParts.prefix}
                 </span>
-                <span className="text-[40px] leading-none font-extrabold tracking-tight text-[#ee0033]">
+                <span className="text-[40px] leading-none font-extrabold tracking-tight text-[#ee0033] max-md:text-base max-md:font-bold">
                   {priceParts.amount}
                 </span>
-                <span className="text-sm font-semibold text-[#5f5f66]">
+                <span className="text-sm font-semibold text-[#5f5f66] max-md:text-base max-md:font-bold max-md:text-[#ee0033]">
                   {priceParts.unit}
                 </span>
               </p>
             ) : null}
+          </BlurFade>
 
+          <BlurFade className="relative z-[1] min-w-0 max-w-xl max-md:col-span-2 max-md:row-start-2 md:max-w-none">
             {benefits && benefits.length > 0 ? (
               <ul className="mt-5 grid max-w-lg gap-2.5">
                 {benefits.map((benefit) => (
@@ -247,7 +250,7 @@ export function PageHero({
                         aria-pressed={pressed}
                         onClick={() => selectPackage(option)}
                         className={cn(
-                          "min-h-10 touch-manipulation rounded-full border px-3.5 text-sm font-bold transition",
+                          "min-h-10 touch-manipulation rounded-full border px-3.5 text-sm font-bold transition max-md:min-h-9 max-md:px-2.5 max-md:text-[13px]",
                           pressed
                             ? "border-[#ee0033] bg-[#ee0033] text-white shadow-[0_8px_20px_-10px_rgba(238,0,51,0.45)]"
                             : "border-[#e3dede] bg-white text-[#1c1c1e] hover:border-[#ee0033]/40 hover:text-[#ee0033]"
@@ -290,19 +293,20 @@ export function PageHero({
               </p>
             ) : null}
           </BlurFade>
+          </div>
 
-          <div className="relative mx-auto flex w-full max-w-md items-center justify-center md:max-w-none md:justify-end">
+          <div className="relative mx-auto flex w-full max-w-md items-center justify-center max-md:col-start-2 max-md:row-start-1 max-md:mx-0 max-md:max-w-none max-md:justify-end md:max-w-none md:justify-end">
             <div
               aria-hidden
-              className="pointer-events-none absolute top-1/2 right-[8%] size-[78%] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,180,190,0.55)_0%,rgba(255,228,232,0.35)_42%,transparent_72%)] blur-2xl"
+              className="pointer-events-none absolute top-1/2 right-[8%] size-[78%] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,180,190,0.55)_0%,rgba(255,228,232,0.35)_42%,transparent_72%)] blur-2xl max-md:hidden"
             />
-            <div className="relative aspect-[5/4] w-full max-w-[520px]">
+            <div className="relative aspect-[5/4] w-full max-w-[520px] max-md:aspect-square max-md:max-w-[11rem]">
               <Image
                 src={imageSrc!}
                 alt={imageAlt}
                 fill
                 priority
-                sizes="(max-width: 768px) 90vw, 520px"
+                sizes="(max-width: 767px) 42vw, 520px"
                 className="object-contain object-center"
               />
             </div>

@@ -84,7 +84,7 @@ export default async function AreaDetailPage({ params }: PageProps) {
                 <CardDescription>{area.district}</CardDescription>
               </CardHeader>
               <CardContent>
-                <ul className="grid gap-2 sm:grid-cols-2">
+                <ul className="grid gap-2 md:grid-cols-2">
                   {area.wards.map((ward) => (
                     <li
                       key={ward}

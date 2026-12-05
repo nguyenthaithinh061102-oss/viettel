@@ -48,8 +48,8 @@ export function PackageDetail({ item }: PackageDetailProps) {
       : "Thông tin gói Modem";
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-      <div className="space-y-6">
+    <div className="grid min-w-0 gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+      <div className="min-w-0 space-y-6">
         <div>
           {item.promo ? (
             <Badge className="mb-3 bg-[#ee0033] text-white">{item.promo}</Badge>
@@ -195,7 +195,7 @@ export function PackageDetail({ item }: PackageDetailProps) {
               <CardTitle>{promoTitle}</CardTitle>
             </CardHeader>
             <CardContent>
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className="grid gap-3 md:grid-cols-2">
                 {promos.map((promo) => (
                   <li
                     key={promo.id}
@@ -226,7 +226,7 @@ export function PackageDetail({ item }: PackageDetailProps) {
         </Card>
       </div>
 
-      <Card className="h-fit lg:sticky lg:top-24">
+      <Card className="h-fit min-w-0 lg:sticky lg:top-24">
         <CardHeader>
           <CardDescription>
             {hasCombo ? "Giá FTTH đơn lẻ" : "Giá gói / tháng"}

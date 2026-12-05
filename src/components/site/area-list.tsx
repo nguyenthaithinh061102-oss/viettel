@@ -7,7 +7,7 @@ type AreaListProps = {
 
 export function AreaList({ items }: AreaListProps) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       {items.map((area) => (
         <AreaCard key={area.slug} area={area} />
       ))}

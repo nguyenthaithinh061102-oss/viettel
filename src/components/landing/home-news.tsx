@@ -57,6 +57,9 @@ export function HomeNews({ posts }: HomeNewsProps) {
                 <img
                   src={featured.imageUrl}
                   alt=""
+                  loading="lazy"
+                  width={1200}
+                  height={675}
                   className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-[1.03]"
                 />
                 <div
@@ -80,7 +83,7 @@ export function HomeNews({ posts }: HomeNewsProps) {
               <h3 className="mt-3 text-xl font-bold tracking-tight text-ink sm:text-2xl">
                 {featured.title}
               </h3>
-              <p className="mt-2 line-clamp-2 text-sm text-body sm:text-base">
+              <p className="mt-2 line-clamp-2 text-base text-body">
                 {featured.excerpt}
               </p>
               <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
@@ -106,10 +109,10 @@ export function HomeNews({ posts }: HomeNewsProps) {
                     <span>·</span>
                     <span>{formatDate(post.date)}</span>
                   </div>
-                  <h3 className="mt-1.5 text-sm font-semibold leading-snug text-ink transition group-hover:text-brand sm:text-base">
+                  <h3 className="mt-1.5 text-base font-semibold leading-snug text-ink transition group-hover:text-brand">
                     {post.title}
                   </h3>
-                  <p className="mt-1 line-clamp-2 text-xs text-body sm:text-sm">
+                  <p className="mt-1 line-clamp-2 text-base text-body sm:text-sm">
                     {post.excerpt}
                   </p>
                 </div>

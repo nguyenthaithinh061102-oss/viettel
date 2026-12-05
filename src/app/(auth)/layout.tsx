@@ -22,7 +22,7 @@ export default function AuthLayout({
           </Link>
           <Link
             href="/"
-            className="text-sm text-white/70 transition-colors hover:text-white"
+            className="text-sm text-white/70 transition-colors hover:text-white max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:active:text-white"
           >
             Về trang chủ
           </Link>

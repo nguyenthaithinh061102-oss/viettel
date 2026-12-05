@@ -31,7 +31,7 @@ export function HomePackageTabs({ tabs }: HomePackageTabsProps) {
       title="Gói cước đang áp dụng"
       description="Giá tham khảo đã gồm VAT theo bảng công bố. Chi phí hòa mạng / phát sinh (nếu có) xác nhận sau khảo sát địa chỉ."
     >
-      <div className="mb-5 flex gap-1.5 overflow-x-auto pb-1 sm:mb-6 sm:flex-wrap sm:gap-2">
+      <div className="mb-5 flex flex-wrap gap-2 pb-1 sm:mb-6">
         {tabs.map((tab) => {
           const active = tab.value === activeTab.value;
           return (
@@ -40,7 +40,7 @@ export function HomePackageTabs({ tabs }: HomePackageTabsProps) {
               type="button"
               onClick={() => setService(tab.value)}
               className={cn(
-                "min-h-10 shrink-0 rounded-full px-3.5 text-sm font-semibold transition sm:min-h-11 sm:px-5",
+                "min-h-11 shrink-0 rounded-full px-3.5 text-sm font-semibold transition active:brightness-95 sm:px-5",
                 active
                   ? "bg-[#ee0033] text-white shadow-sm"
                   : "border border-line bg-white text-ink hover:border-[#ee0033]/30 hover:bg-[#fff5f5] hover:text-[#ee0033]"
@@ -52,7 +52,7 @@ export function HomePackageTabs({ tabs }: HomePackageTabsProps) {
         })}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
         {activeTab.items.map((item) => (
           <PackageCard key={item.slug} item={item} />
         ))}
