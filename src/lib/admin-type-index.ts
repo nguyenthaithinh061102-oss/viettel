@@ -1,5 +1,9 @@
 import { adminTypes } from "@/lib/data";
-import { contactMessageErrorMessage, fetchContactMessages } from "@/lib/contact-messages";
+import {
+  contactMessageErrorMessage,
+  fetchContactMessages,
+  type ContactMessage,
+} from "@/lib/contact-messages";
 import {
   fetchPackageEdits,
   packageEditErrorMessage,
@@ -161,7 +165,7 @@ export async function loadExtractedAdminTypes() {
 
   if (leads.error) errors.push(contactMessageErrorMessage(leads.error));
   else {
-    for (const row of leads.data ?? []) {
+    for (const row of (leads.data ?? []) as ContactMessage[]) {
       if (row.status !== "new") continue;
       add(buckets, "lead-status", "moi", row.created_at, row.created_at);
     }

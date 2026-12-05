@@ -9,7 +9,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { fetchContactMessages } from "@/lib/contact-messages";
+import {
+  fetchContactMessages,
+  type ContactMessage,
+} from "@/lib/contact-messages";
 import { fetchPackageEdits, packageEditSource, packageFromStoredEdit } from "@/lib/package-edits";
 import { fetchAllPosts } from "@/lib/site-posts";
 
@@ -24,8 +27,9 @@ export function StatCards() {
     let mounted = true;
     fetchContactMessages().then(({ data, error }) => {
       if (!mounted || error || !data) return;
-      setLeadCount(data.length);
-      setNewLeadCount(data.filter((row) => row.status === "new").length);
+      const rows = data as ContactMessage[];
+      setLeadCount(rows.length);
+      setNewLeadCount(rows.filter((row) => row.status === "new").length);
     });
     fetchAllPosts().then(({ data, error }) => {
       if (!mounted || error || !data) return;
