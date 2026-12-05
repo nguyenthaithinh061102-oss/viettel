@@ -22,7 +22,7 @@ export const metadata = buildMetadata({
   title: "Lắp camera Viettel",
   description: `${keywordMap.camera.primary}: Cloud, xem từ điện thoại, khảo sát và lắp tận nơi. Hotline 0978.040.606.`,
   path: "/camera",
-  imagePath: "/seed/camera-indoor.jpg",
+  imagePath: "/seed/camera-outdoor.jpg",
 });
 
 export default function CameraPage() {
@@ -41,8 +41,14 @@ export default function CameraPage() {
       <PageHero
         title="Camera giám sát Viettel"
         description="Có camera trong nhà và ngoài trời. Camera bán lẻ chưa có giá niêm yết. Combo Internet kèm camera có giá theo tháng ở bên dưới."
-        imageSrc={seedImages.cameraIndoor}
-        imageAlt="Camera giám sát Viettel trong nhà"
+        benefits={[
+          "Camera trong nhà & ngoài trời",
+          "Combo Internet + camera giá theo tháng",
+          "Khảo sát vị trí, báo phí trước khi lắp",
+        ]}
+        imageSrc={seedImages.cameraOutdoor}
+        imageAlt="Camera giám sát Viettel"
+        imageLayout="split"
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Camera" },
@@ -90,13 +96,17 @@ export default function CameraPage() {
       </section>
       <section className="border-t bg-muted/30 py-14">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <h2 className="mb-6 text-2xl font-semibold tracking-tight">
+          <h2 className="mb-5 flex items-center gap-3 text-xl font-bold tracking-tight text-[#111] sm:mb-6 sm:text-2xl">
+            <span
+              aria-hidden
+              className="h-6 w-1 shrink-0 rounded-full bg-[#ee0033]"
+            />
             Câu hỏi về Camera
           </h2>
           <FaqAccordion items={faqs} />
         </div>
       </section>
-      <ContactCta title="Đăng ký lắp Camera" />
+      <ContactCta title="Đăng ký lắp Camera — 0978.040.606" />
     </>
   );
 }

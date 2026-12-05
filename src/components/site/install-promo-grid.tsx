@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useInstallPromos } from "@/components/site/package-edits-provider";
 import type { InstallPromo, InstallPromoLine } from "@/lib/content";
 import { cn } from "@/lib/utils";
@@ -17,33 +18,46 @@ export function InstallPromoGrid({
 }: InstallPromoGridProps) {
   const saved = useInstallPromos(line);
   const promos = items ?? saved ?? [];
+
   if (promos.length === 0) return null;
 
   return (
     <div
       className={cn(
-        "grid gap-3 sm:grid-cols-2 lg:grid-cols-5",
+        "rounded-[24px] border border-[#ee0033]/15 bg-gradient-to-br from-[#fff7f8] via-white to-[#ffe9ef] p-3 sm:p-4",
         className
       )}
     >
-      {promos.map((promo) => (
-        <div
-          key={promo.id}
-          id={`uu-dai-item-${promo.id}`}
-          className="scroll-mt-24 rounded-xl border bg-background px-4 py-4 text-sm shadow-sm target:ring-2 target:ring-[#ee0033]"
-        >
-          {promo.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={promo.imageUrl}
-              alt=""
-              className="mb-3 aspect-[16/10] w-full rounded-lg object-cover"
-            />
-          ) : null}
-          <p className="font-semibold text-[#ee0033]">{promo.title}</p>
-          <p className="mt-1 text-muted-foreground">{promo.description}</p>
-        </div>
-      ))}
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {promos.map((promo) => (
+          <div
+            key={promo.id}
+            id={`uu-dai-item-${promo.id}`}
+            className="flex scroll-mt-24 gap-2.5 rounded-2xl border border-[#ee0033]/10 bg-white px-3.5 py-3 shadow-[0_8px_20px_-16px_rgba(238,0,51,0.35)] target:ring-2 target:ring-[#ee0033]"
+          >
+            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#fff0f3]">
+              <Check
+                className="size-3.5 text-[#ee0033]"
+                strokeWidth={3}
+              />
+            </span>
+            <div className="min-w-0">
+              {promo.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={promo.imageUrl}
+                  alt=""
+                  className="mb-2 aspect-[16/10] w-full rounded-lg object-cover"
+                />
+              ) : null}
+              <p className="text-sm font-semibold text-[#111]">{promo.title}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-[#666]">
+                {promo.description}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

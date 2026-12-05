@@ -140,11 +140,11 @@ export function HomePackageTabs({ tabs }: HomePackageTabsProps) {
     >
         <div className="mb-4 sm:mb-6">
           <h2 className="text-xl font-semibold tracking-tight text-[#0b1220] sm:text-3xl">
-            Chọn dịch vụ, rồi chọn gói
+            Gói nổi bật — giá rõ, đăng ký nhanh
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground sm:mt-2 sm:text-base">
-            Danh sách lấy từ dữ liệu đang lưu. Xem nhanh gói tiêu biểu — mở trang
-            dịch vụ để xem đầy đủ.
+            Xem nhanh 3 gói tiêu biểu theo dịch vụ. Mở bảng giá đầy đủ để so
+            sánh thêm.
           </p>
         </div>
 
@@ -176,40 +176,40 @@ export function HomePackageTabs({ tabs }: HomePackageTabsProps) {
           })}
         </div>
 
-        <div className="overflow-hidden rounded-2xl bg-[#141414] text-white sm:rounded-[20px]">
-          <div className="px-5 py-5 sm:px-6 sm:py-6">
+        <div className="overflow-hidden rounded-2xl border border-[#ee0033]/15 bg-white text-[#111] shadow-[0_14px_36px_-22px_rgba(238,0,51,0.35)] sm:rounded-[20px]">
+          <div className="bg-gradient-to-br from-[#fff7f8] via-white to-[#ffe9ef] px-5 py-5 sm:px-6 sm:py-6">
             {popular ? (
-              <span className="inline-flex rounded-full bg-[#ee0033] px-2.5 py-0.5 text-[11px] font-semibold">
+              <span className="inline-flex rounded-full bg-[#ee0033] px-2.5 py-0.5 text-[11px] font-semibold text-white">
                 Được chọn nhiều
               </span>
             ) : (
-              <span className="inline-flex rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white/65">
+              <span className="inline-flex rounded-full bg-[#fff0f3] px-2.5 py-0.5 text-[11px] font-medium text-[#ee0033]">
                 {activeTab.label}
               </span>
             )}
-            <h3 className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">
+            <h3 className="mt-2 text-xl font-bold tracking-tight sm:text-2xl">
               {title}
             </h3>
             <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className="text-3xl font-bold tracking-tight sm:text-4xl">
+              <span className="text-3xl font-extrabold tracking-tight text-[#ee0033] sm:text-4xl">
                 {main}
               </span>
               {unit ? (
-                <span className="text-sm font-medium text-[#ff8aa3] sm:text-base">
+                <span className="text-sm font-medium text-[#666] sm:text-base">
                   {unit}
                 </span>
               ) : null}
             </p>
-            <p className="mt-2 max-w-2xl text-sm text-white/65">
+            <p className="mt-2 max-w-2xl text-sm text-[#555]">
               {taglineFor(activeItem)}
-              <span className="text-white/30"> · </span>
-              <span className="text-white/45">{fitFor(activeItem)}</span>
+              <span className="text-[#ccc]"> · </span>
+              <span className="text-[#777]">{fitFor(activeItem)}</span>
             </p>
           </div>
 
           <div
             className={cn(
-              "grid border-t border-white/10",
+              "grid border-t border-[#ee0033]/10",
               features.length >= 3
                 ? "grid-cols-1 sm:grid-cols-3"
                 : features.length === 2
@@ -220,39 +220,52 @@ export function HomePackageTabs({ tabs }: HomePackageTabsProps) {
             {features.map((feature) => (
               <div
                 key={feature}
-                className="flex min-h-[4.25rem] items-center gap-2.5 border-b border-white/10 px-5 py-3.5 last:border-b-0 sm:border-b-0 sm:border-r sm:px-6 sm:last:border-r-0"
+                className="flex min-h-[4.25rem] items-center gap-2.5 border-b border-[#ee0033]/10 px-5 py-3.5 last:border-b-0 sm:border-b-0 sm:border-r sm:px-6 sm:last:border-r-0"
               >
-                <Check
-                  className="size-4 shrink-0 text-[#ee0033]"
-                  strokeWidth={3}
-                />
-                <span className="text-sm leading-snug text-white/85">
+                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#fff0f3]">
+                  <Check
+                    className="size-3.5 text-[#ee0033]"
+                    strokeWidth={3}
+                  />
+                </span>
+                <span className="text-sm leading-snug text-[#333]">
                   {feature}
                 </span>
               </div>
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-black/25 px-5 py-4 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#ee0033]/10 bg-[#fff7f8] px-5 py-4 sm:px-6">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-white/40">
-                Giá gói
+              <p className="text-[11px] font-medium tracking-wide text-[#8a8a8a] uppercase">
+                Đơn giá
               </p>
-              <p className="mt-0.5 text-2xl font-semibold tracking-tight">
+              <p className="mt-0.5 text-2xl font-bold tracking-tight text-[#ee0033]">
                 {activeItem.price}
               </p>
             </div>
-            <Button
-              nativeButton={false}
-              render={<Link href={`/goi-cuoc/${activeItem.slug}`} />}
-              size="sm"
-              className="rounded-full bg-[#ee0033] px-5 text-white hover:bg-[#d4002d]"
-            >
-              Xem gói này
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                nativeButton={false}
+                render={<Link href={`/lien-he?goi=${activeItem.slug}`} />}
+                size="sm"
+                className="rounded-full bg-[#ee0033] px-5 text-white hover:bg-[#d4002d]"
+              >
+                Đăng ký tư vấn
+              </Button>
+              <Button
+                nativeButton={false}
+                render={<Link href={`/goi-cuoc/${activeItem.slug}`} />}
+                size="sm"
+                variant="outline"
+                className="rounded-full border-[#ee0033]/30 bg-white px-4 text-[#333] hover:border-[#ee0033]/50 hover:bg-[#fff7f8] hover:text-[#ee0033]"
+              >
+                Chi tiết
+              </Button>
+            </div>
           </div>
 
-          <div className="grid grid-cols-3 border-t border-white/10">
+          <div className="grid grid-cols-3 border-t border-[#ee0033]/10">
             {items.map((item) => {
               const active = item.slug === activeItem.slug;
               return (
@@ -261,10 +274,10 @@ export function HomePackageTabs({ tabs }: HomePackageTabsProps) {
                   type="button"
                   onClick={() => setSelectedSlug(item.slug)}
                   className={cn(
-                    "border-r border-white/10 px-3 py-3 text-left transition last:border-r-0",
+                    "border-r border-[#ee0033]/10 px-3 py-3 text-left transition last:border-r-0",
                     active
                       ? "bg-[#ee0033] text-white"
-                      : "bg-[#101010] text-white/65 hover:bg-white/5 hover:text-white"
+                      : "bg-white text-[#555] hover:bg-[#fff7f8] hover:text-[#ee0033]"
                   )}
                 >
                   <span className="block text-xs font-semibold sm:text-sm">
@@ -273,7 +286,7 @@ export function HomePackageTabs({ tabs }: HomePackageTabsProps) {
                   <span
                     className={cn(
                       "mt-0.5 block text-[11px]",
-                      active ? "text-white/85" : "text-white/40"
+                      active ? "text-white/85" : "text-[#8a8a8a]"
                     )}
                   >
                     {item.price}

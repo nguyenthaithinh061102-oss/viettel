@@ -7,7 +7,6 @@ import { QuickActions } from "@/components/landing/quick-actions";
 import { ServiceChooser } from "@/components/landing/service-chooser";
 import { RegisterSuccessBanner } from "@/components/landing/register-success-banner";
 import { JsonLd } from "@/components/seo/json-ld";
-import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
 import { StoredHomePackages } from "@/components/site/stored-catalog";
 import { PromoBanner } from "@/components/site/promo-banner";
@@ -67,8 +66,6 @@ export default function HomePage() {
           </Button>
         </div>
       </SectionShell>
-
-      <ContactCta />
     </>
   );
 }

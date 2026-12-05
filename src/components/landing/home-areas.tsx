@@ -10,23 +10,23 @@ export function HomeAreas() {
 
   return (
     <SectionShell tone="muted" band="support">
-      <div className="overflow-hidden rounded-2xl border border-[#0b1220]/10 bg-white shadow-sm sm:rounded-[24px]">
-        <div className="relative overflow-hidden bg-[#0b1220] px-5 py-5 text-white sm:px-7 sm:py-6">
+      <div className="overflow-hidden rounded-2xl border border-[#ee0033]/15 bg-white shadow-sm sm:rounded-[24px]">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#fff7f8] via-white to-[#ffe9ef] px-5 py-5 text-[#111] sm:px-7 sm:py-6">
           <div
             aria-hidden
-            className="pointer-events-none absolute -top-10 -right-8 size-36 rounded-full bg-[#ee0033]/30 blur-3xl"
+            className="pointer-events-none absolute -top-10 -right-8 size-36 rounded-full bg-[#ee0033]/15 blur-3xl"
           />
           <BlurFade>
             <div className="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
               <div className="min-w-0 max-w-xl">
-                <h2 className="text-xl font-semibold tracking-tight sm:text-3xl">
+                <h2 className="text-xl font-bold tracking-tight sm:text-3xl">
                   Khu vực phục vụ
                 </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-white/65 sm:text-base">
+                <p className="mt-1.5 text-sm leading-relaxed text-[#555] sm:text-base">
                   Kiểm tra địa bàn trước khi đăng ký. Đây là hỗ trợ lắp đặt —
                   không phải dịch vụ bán thêm.
                 </p>
-                <ul className="mt-3 flex flex-col gap-1.5 text-sm text-white/75 sm:flex-row sm:flex-wrap sm:gap-x-4 sm:gap-y-1">
+                <ul className="mt-3 flex flex-col gap-1.5 text-sm text-[#444] sm:flex-row sm:flex-wrap sm:gap-x-4 sm:gap-y-1">
                   <li className="flex items-center gap-2">
                     <span className="size-1.5 shrink-0 rounded-full bg-[#ee0033]" />
                     Khảo sát miễn phí tại địa bàn
@@ -54,7 +54,7 @@ export function HomeAreas() {
                   nativeButton={false}
                   render={<Link href={`tel:${tel}`} />}
                   variant="outline"
-                  className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                  className="border-[#ee0033]/30 bg-white text-[#333] hover:border-[#ee0033]/50 hover:bg-[#fff7f8] hover:text-[#ee0033]"
                 >
                   <Phone className="size-4" />
                   Gọi tư vấn
@@ -64,7 +64,7 @@ export function HomeAreas() {
           </BlurFade>
         </div>
 
-        <div className="grid gap-px bg-[#e8eaee] sm:grid-cols-2">
+        <div className="grid gap-px bg-[#ffe9ef] sm:grid-cols-2">
           {areas.map((area, index) => (
             <BlurFade key={area.slug} delay={0.05 * (index + 1)}>
               <Link

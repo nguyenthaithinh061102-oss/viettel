@@ -12,26 +12,26 @@ export function SiteFooter() {
   const zalo = settings.zalo.replace(/\s/g, "");
 
   return (
-    <footer className="border-t border-white/10 bg-[#070b14] text-white">
+    <footer className="border-t border-[#ee0033]/10 bg-gradient-to-br from-[#fff7f8] via-white to-[#ffe9ef] text-[#333]">
       <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-4">
         <div className="md:col-span-1">
           <div className="mb-3">
             <Image
               src="/brand/viettel-wordmark.png"
-              alt="Viettel"
+              alt={settings.siteName || "Viettel"}
               width={150}
               height={32}
               className="h-8 w-auto"
             />
           </div>
-          <p className="text-sm leading-relaxed text-white/60">
+          <p className="text-sm leading-relaxed text-[#666]">
             3 dịch vụ chính: Internet, Truyền hình, Camera — lắp đặt tận nơi tại
             khu vực phụ trách.
           </p>
         </div>
 
         <div>
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-white/40">
+          <h3 className="mb-3 text-sm font-semibold tracking-wider text-[#ee0033] uppercase">
             Dịch vụ
           </h3>
           <ul className="space-y-2">
@@ -39,7 +39,7 @@ export function SiteFooter() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-sm text-white/70 transition-colors hover:text-white"
+                  className="text-sm text-[#555] transition-colors hover:text-[#ee0033]"
                 >
                   {item.title}
                 </Link>
@@ -49,7 +49,7 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-white/40">
+          <h3 className="mb-3 text-sm font-semibold tracking-wider text-[#ee0033] uppercase">
             Hỗ trợ
           </h3>
           <ul className="space-y-2">
@@ -57,7 +57,7 @@ export function SiteFooter() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-sm text-white/70 transition-colors hover:text-white"
+                  className="text-sm text-[#555] transition-colors hover:text-[#ee0033]"
                 >
                   {item.title}
                 </Link>
@@ -67,13 +67,13 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-white/40">
+          <h3 className="mb-3 text-sm font-semibold tracking-wider text-[#ee0033] uppercase">
             Liên hệ
           </h3>
-          <ul className="space-y-2 text-sm text-white/70">
+          <ul className="space-y-2 text-sm text-[#555]">
             <li>
               Hotline:{" "}
-              <a href={`tel:${tel}`} className="hover:text-white">
+              <a href={`tel:${tel}`} className="hover:text-[#ee0033]">
                 {settings.phone}
               </a>
             </li>
@@ -82,7 +82,7 @@ export function SiteFooter() {
                 Zalo:{" "}
                 <a
                   href={`https://zalo.me/${zalo}`}
-                  className="hover:text-white"
+                  className="hover:text-[#ee0033]"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -96,7 +96,7 @@ export function SiteFooter() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/10 py-4 text-center text-xs text-white/40">
+      <div className="border-t border-[#ee0033]/10 py-4 text-center text-xs text-[#888]">
         © {new Date().getFullYear()} {settings.siteName}
       </div>
     </footer>

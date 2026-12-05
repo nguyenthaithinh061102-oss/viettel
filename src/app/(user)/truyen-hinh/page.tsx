@@ -41,8 +41,14 @@ export default function TvPage() {
       <PageHero
         title="Truyền hình số Viettel"
         description="Gói cơ bản App 30.000đ, Box 60.000đ. Gói nâng cao App 50.000đ, Box 80.000đ. Giá theo ảnh quảng cáo, cần xác minh còn hiệu lực."
+        benefits={[
+          "Kênh giải trí & thiếu nhi",
+          "Gói thể thao chọn lọc",
+          "Combo tiết kiệm kèm Fiber",
+        ]}
         imageSrc={seedImages.tv360}
         imageAlt="Truyền hình số Viettel TV360"
+        imageLayout="split"
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Truyền hình" },
@@ -82,13 +88,17 @@ export default function TvPage() {
       </section>
       <section className="border-t bg-muted/30 py-14">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <h2 className="mb-6 text-2xl font-semibold tracking-tight">
+          <h2 className="mb-5 flex items-center gap-3 text-xl font-bold tracking-tight text-[#111] sm:mb-6 sm:text-2xl">
+            <span
+              aria-hidden
+              className="h-6 w-1 shrink-0 rounded-full bg-[#ee0033]"
+            />
             Câu hỏi về truyền hình
           </h2>
           <FaqAccordion items={faqs} />
         </div>
       </section>
-      <ContactCta title="Đăng ký truyền hình" />
+      <ContactCta title="Đăng ký truyền hình — 0978.040.606" />
     </>
   );
 }
