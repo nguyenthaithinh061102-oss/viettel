@@ -4,23 +4,36 @@ import type { ServicePackage } from "@/lib/content/types";
 
 export const seedImages = {
   wifi6Modem: "/seed/wifi6-modem.jpg",
+  /** Landing service tile only */
+  wifiLanding: "/seed/wifi-landing.png",
+  serviceTileBg: "/seed/service-tile-bg.png",
   wifi7Modem: "/seed/wifi7-modem.jpg",
   meshNodes: "/seed/mesh-nodes.jpg",
   businessRouter: "/seed/business-router.jpg",
   tv360: "/seed/tv360.jpg",
+  /** Landing service tile only - TV360 SmartTV screenshot */
+  tv360SmartTv: "/seed/tv360.png",
   tvSports: "/seed/tv-sports-stock.jpg",
   cameraIndoor: "/seed/camera-indoor.jpg",
+  /** Landing service tile only */
+  cameraLanding: "/seed/camera-landing.png",
   cameraOutdoor: "/seed/camera-outdoor.jpg",
   homeInternet: "/seed/home-internet.jpg",
+  /** Internet page split hero - lifestyle / promo cover */
+  internetHeroCover: "/seed/internet-hero-cover.jpg",
+  /** Internet page illustration hero - family + Wi‑Fi art (right column) */
+  internetHeroFamily: "/seed/internet-hero-family.jpg",
   homeExterior: "/seed/home-exterior.jpg",
+  /** Landing - trust section devices (monitor + tablet) */
+  whyTrustDevices: "/seed/why-trust-devices.jpg",
   office: "/seed/office.jpg",
   newsSecurity: "/seed/news-security.jpg",
-  /** Site-wide OG — marketing register banner */
+  /** Site-wide OG - marketing register banner */
   og: "/og-default.jpg",
   register: "/promo/register.jpg",
 } as const;
 
-/** @deprecated prefer seedImages — kept for older imports */
+/** @deprecated prefer seedImages - kept for older imports */
 export const promoImages = {
   register: seedImages.og,
   registerPromo: seedImages.register,

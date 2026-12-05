@@ -34,7 +34,7 @@ export function UserStats() {
         <div>
           <CardDescription>Người dùng đã có hồ sơ</CardDescription>
           <CardTitle className="mt-1 text-2xl">
-            {error ? "—" : count === null ? "…" : count}
+            {error ? "-" : count === null ? "…" : count}
           </CardTitle>
           {error ? (
             <p className="mt-2 text-xs text-destructive">{error}</p>

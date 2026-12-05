@@ -23,7 +23,7 @@ export function createSupabaseBrowserClient() {
 
   const { url, publishableKey } = getSupabaseEnv();
 
-  // detectSessionInUrl: false — callback page handles exchange manually
+  // detectSessionInUrl: false - callback page handles exchange manually
   // to avoid double-consuming the PKCE code verifier.
   client = createBrowserClient(url, publishableKey, {
     auth: {

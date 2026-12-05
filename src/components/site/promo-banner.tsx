@@ -8,7 +8,7 @@ const promoItems = [
     href: "/internet#wifi6-xa",
     title: "Wi‑Fi 6 · Nhà ở",
     audience: "Xã / ngoại thành",
-    summary: "NETVT & MESHVT — ưu đãi khi đóng trước 6–12 tháng.",
+    summary: "NETVT & MESHVT - ưu đãi khi đóng trước 6–12 tháng.",
     points: ["ONT Wi‑Fi 6 / Mesh", "Có combo truyền hình", "Phí thu giảm khi đóng trước"],
     icon: Wifi,
     tone: "warm" as const,
@@ -17,7 +17,7 @@ const promoItems = [
     href: "/internet#wifi7-1g",
     title: "Wi‑Fi 7 · Nhà ở",
     audience: "1–2 Gbps",
-    summary: "GIGA / Pro / Vip — không đóng trước, không đặt cọc.",
+    summary: "GIGA / Pro / Vip - không đóng trước, không đặt cọc.",
     points: ["Modem Wi‑Fi 7", "Lắp đặt nhanh", "Không đặt cọc"],
     icon: Router,
     tone: "dark" as const,
@@ -26,7 +26,7 @@ const promoItems = [
     href: "/internet#dn-nho",
     title: "Doanh nghiệp",
     audience: "IP động / IP tĩnh",
-    summary: "PRO · VIP · F-series — giá đã gồm VAT.",
+    summary: "PRO · VIP · F-series - giá đã gồm VAT.",
     points: ["Hòa mạng 300.000đ", "IP động hoặc tĩnh", "Phù hợp văn phòng"],
     icon: Building2,
     tone: "red" as const,
@@ -41,18 +41,13 @@ const toneHeader = {
 
 export function PromoBanner() {
   return (
-    <SectionShell tone="white" band="main">
-      <BlurFade>
-        <h2 className="text-xl font-semibold tracking-tight text-[#0b1220] sm:text-3xl">
-          Chọn đúng dòng lắp đặt Internet
-        </h2>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground sm:mt-2 sm:text-base">
-          Ba điều kiện lắp khác nhau trong cùng dịch vụ Internet — không phải 3
-          dịch vụ mới.
-        </p>
-      </BlurFade>
+    <SectionShell
+      tone="white"
+      title="Dòng lắp đặt Internet"
+      description="Ba điều kiện lắp khác nhau trong cùng dịch vụ Internet - không phải 3 dịch vụ mới."
+    >
 
-      <div className="mt-5 grid gap-3 sm:mt-8 sm:gap-4 md:grid-cols-3">
+      <div className="grid gap-3 sm:gap-4 md:grid-cols-3">
         {promoItems.map((item, index) => (
           <BlurFade key={item.href} delay={0.06 * (index + 1)}>
             <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#ee0033]/15 bg-white shadow-sm transition hover:border-[#ee0033]/35 hover:shadow-[0_14px_36px_-24px_rgba(238,0,51,0.45)]">

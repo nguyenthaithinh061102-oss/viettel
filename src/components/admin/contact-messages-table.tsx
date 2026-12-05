@@ -180,9 +180,9 @@ export function ContactMessagesTable() {
                         </a>
                       </TableCell>
                       <TableCell>
-                        <div>{row.package_name || "—"}</div>
+                        <div>{row.package_name || "-"}</div>
                         <div className="text-muted-foreground">
-                          {row.area_name || "—"}
+                          {row.area_name || "-"}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -209,7 +209,7 @@ export function ContactMessagesTable() {
                                   {row.email}
                                 </a>
                               ) : (
-                                "—"
+                                "-"
                               )}
                             </p>
                             <p className="whitespace-pre-wrap text-sm">

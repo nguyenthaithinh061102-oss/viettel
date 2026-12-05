@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { BlurFade } from "@/components/landing/blur-fade";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
@@ -41,6 +40,11 @@ export default function InternetPage() {
   const groups = getInternetPackageGroups();
   const faqs = getFaqsByCategory("internet");
   const promoPosts = getPostsByCategory("uu-dai");
+  const packageOptions = groups.map((group) => ({
+    key: group.key,
+    label: jumpLabels[group.key] ?? group.title,
+    href: `#${group.key}`,
+  }));
 
   return (
     <>
@@ -56,42 +60,33 @@ export default function InternetPage() {
         ]}
       />
       <PageHero
-        title="Internet cáp quang Viettel"
+        title="Trải nghiệm Internet không giới hạn"
         priceFrom="Từ 195.000đ/tháng"
-        description="Băng thông tới 1–2 Gbps. Lắp tận nơi tại địa bàn phụ trách — khảo sát miễn phí."
         benefits={[
-          "Modem Wi‑Fi 6 / Wi‑Fi 7 theo gói",
-          "Có Mesh phủ sóng nhà nhiều tầng",
-          "Gói hộ gia đình & doanh nghiệp rõ ràng",
+          "Băng thông lên tới 1 Gbps, tối thiểu 300 Mbps",
+          "Tặng miễn phí Modem Wi‑Fi thế hệ thứ 6",
         ]}
-        imageSrc={seedImages.homeInternet}
-        imageAlt="Lắp mạng Internet Fiber Viettel tại nhà"
-        imageLayout="split"
+        imageSrc={seedImages.internetHeroFamily}
+        imageAlt="Gia đình kết nối Internet Viettel - phủ sóng ổn định cả nhà"
+        imageLayout="illustration"
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Internet" },
         ]}
+        packageOptions={packageOptions}
+        packagePickerLabel="Chọn nhóm gói"
+        secondaryCta={{
+          label: "Kiểm tra địa chỉ lắp đặt",
+          href: "/khu-vuc",
+        }}
       />
-      <div className="sticky top-16 z-40 border-b border-[#0b1220]/8 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex w-full max-w-6xl gap-1.5 overflow-x-auto px-4 py-2.5 sm:px-6">
-          {groups.map((group) => (
-            <Link
-              key={group.key}
-              href={`#${group.key}`}
-              className="shrink-0 rounded-full border border-[#0b1220]/10 bg-[#f4f5f7] px-3.5 py-1.5 text-xs font-semibold text-[#0b1220] transition hover:border-[#ee0033]/40 hover:bg-[#fff7f8] hover:text-[#ee0033] sm:text-sm"
-            >
-              {jumpLabels[group.key] ?? group.title}
-            </Link>
-          ))}
-        </div>
-      </div>
 
       {groups.map((group, index) => (
         <section
           key={group.key}
           id={group.key}
           className={cn(
-            "scroll-mt-32 py-10 sm:scroll-mt-28 sm:py-12",
+            "scroll-mt-24 py-10 sm:scroll-mt-20 sm:py-12",
             index % 2 === 0 ? "bg-[#f7f8fa]" : "bg-white"
           )}
         >
@@ -136,7 +131,7 @@ export default function InternetPage() {
           <FaqAccordion items={faqs} />
         </div>
       </section>
-      <ContactCta title="Đăng ký lắp Internet — 0979.243.365" />
+      <ContactCta title="Đăng ký lắp Internet - 0979.243.365" />
     </>
   );
 }

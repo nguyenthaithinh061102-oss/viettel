@@ -1,4 +1,4 @@
-/** Tên đời thường — ưu tiên hơn mã nội bộ trên UI */
+/** Tên đời thường - ưu tiên hơn mã nội bộ trên UI */
 export const packageDisplayNames: Record<string, string> = {
   "netvt01-t": "Internet 300 Mbps",
   "netvt2-t": "Internet 500 Mbps–1 Gbps",

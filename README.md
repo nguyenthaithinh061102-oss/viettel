@@ -6,11 +6,11 @@ Website dịch vụ Viettel: Internet, Truyền hình, Camera, khu vực, tin t�
 
 ## Công nghệ
 
-- **Next.js + TypeScript** — Framework (SSG trên Vercel)
-- **Tailwind CSS + shadcn/ui** — UI
-- **Framer Motion** — Hiệu ứng landing
-- **Supabase Auth** — Đăng ký / đăng nhập (client-side)
-- **Vercel** — Deploy
+- **Next.js + TypeScript** - Framework (SSG trên Vercel)
+- **Tailwind CSS + shadcn/ui** - UI
+- **Framer Motion** - Hiệu ứng landing
+- **Supabase Auth** - Đăng ký / đăng nhập (client-side)
+- **Vercel** - Deploy
 
 ## Trang public
 

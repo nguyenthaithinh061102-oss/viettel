@@ -34,7 +34,7 @@ export function FeatureGrid() {
             Vì sao chọn Viettel
           </h2>
           <p className="mt-3 max-w-2xl text-muted-foreground">
-            Nền tảng số đồng bộ — từ kết nối đến giải pháp vận hành.
+            Nền tảng số đồng bộ - từ kết nối đến giải pháp vận hành.
           </p>
         </BlurFade>
 

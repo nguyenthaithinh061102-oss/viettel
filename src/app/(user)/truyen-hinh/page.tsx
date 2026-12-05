@@ -37,19 +37,22 @@ export default function TvPage() {
       <PageHero
         title="Truyền hình số Viettel"
         priceFrom="Từ 80.000đ/tháng"
-        description="Hàng trăm kênh giải trí, thể thao và thiếu nhi. Xem trên TV Box, hỗ trợ xem lại."
         benefits={[
-          "Kênh giải trí & thiếu nhi",
-          "Gói thể thao chọn lọc",
+          "Kênh giải trí, thể thao và thiếu nhi",
+          "Xem trên TV Box, hỗ trợ xem lại",
           "Combo tiết kiệm kèm Fiber",
         ]}
-        imageSrc={seedImages.tv360}
+        imageSrc={seedImages.tv360SmartTv}
         imageAlt="Truyền hình số Viettel TV360"
-        imageLayout="split"
+        imageLayout="illustration"
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Truyền hình" },
         ]}
+        secondaryCta={{
+          label: "Xem bảng giá Internet",
+          href: "/internet",
+        }}
       />
       <section className="bg-[#fff7f8]/60 py-10 sm:py-12">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
@@ -63,7 +66,7 @@ export default function TvPage() {
                 Danh sách gói truyền hình
               </h2>
               <p className="mt-2 text-sm text-[#666]">
-                Chọn gói phù hợp — đăng ký tư vấn để kích hoạt.
+                Chọn gói phù hợp - đăng ký tư vấn để kích hoạt.
               </p>
             </div>
           </div>
@@ -88,7 +91,7 @@ export default function TvPage() {
           <FaqAccordion items={faqs} />
         </div>
       </section>
-      <ContactCta title="Đăng ký truyền hình — 0979.243.365" />
+      <ContactCta title="Đăng ký truyền hình - 0979.243.365" />
     </>
   );
 }

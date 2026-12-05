@@ -1,34 +1,23 @@
-import Link from "next/link";
-import { contactInfo } from "@/lib/content";
+import { BlurFade } from "@/components/landing/blur-fade";
+import { trustPoints } from "@/lib/content/landing";
 
 export function DiscoverStrip() {
-  const tel = contactInfo.phone.replace(/\s/g, "");
-
   return (
-    <div className="border-b border-[#0b1220]/10 bg-white py-2.5">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 text-sm sm:px-6">
-        <p className="text-muted-foreground">
-          <span className="font-medium text-[#0b1220]">Hỗ trợ nhanh:</span> miễn
-          phí khảo sát tại địa bàn
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href={`tel:${tel}`}
-            className="font-medium text-[#ee0033] hover:text-[#d4002d]"
-          >
-            Gọi {contactInfo.phone}
-          </Link>
-          <span className="text-[#0b1220]/20">|</span>
-          <Link
-            href={`https://zalo.me/${contactInfo.zalo}`}
-            target="_blank"
-            rel="noreferrer"
-            className="font-medium text-[#0b1220] hover:text-[#ee0033]"
-          >
-            Chat Zalo
-          </Link>
-        </div>
+    <section className="border-b border-line bg-surface">
+      <div className="mx-auto grid w-full max-w-[1264px] gap-4 px-5 py-8 md:grid-cols-3 md:gap-6 md:px-12 md:py-10">
+        {trustPoints.map((point, index) => (
+          <BlurFade key={point.title} delay={0.05 * (index + 1)}>
+            <div className="h-full">
+              <p className="text-sm font-semibold text-ink sm:text-base">
+                {point.title}
+              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-body">
+                {point.description}
+              </p>
+            </div>
+          </BlurFade>
+        ))}
       </div>
-    </div>
+    </section>
   );
 }

@@ -28,7 +28,7 @@ const services = [
     href: "/internet#dn-nho",
     title: "Khách hàng doanh nghiệp",
     description:
-      "FTTH DN: PRO, MESHPRO, VIP, F-series — IP động / IP tĩnh theo nhu cầu.",
+      "FTTH DN: PRO, MESHPRO, VIP, F-series - IP động / IP tĩnh theo nhu cầu.",
     icon: Building2,
   },
 ];
@@ -42,7 +42,7 @@ export function ServiceTiles() {
             Sản phẩm dịch vụ đa dạng
           </h2>
           <p className="mt-2 max-w-2xl text-muted-foreground">
-            Chọn nhóm dịch vụ phù hợp — xem giá cước, ưu đãi và đăng ký tư vấn.
+            Chọn nhóm dịch vụ phù hợp - xem giá cước, ưu đãi và đăng ký tư vấn.
           </p>
         </BlurFade>
 

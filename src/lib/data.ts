@@ -108,7 +108,7 @@ export const leads: Lead[] = [
     name: "Nguyễn Thị Hoa",
     phone: "0901 234 567",
     email: "hoa.nguyen@email.com",
-    packageName: "GIGA1 — 1 Gbps",
+    packageName: "GIGA1 - 1 Gbps",
     areaName: "Quận 1",
     note: "Muốn lắp trong tuần này.",
     submittedAt: "2026-03-10",
@@ -121,7 +121,7 @@ export const leads: Lead[] = [
     name: "Trần Văn Nam",
     phone: "0912 345 678",
     email: "nam.tran@email.com",
-    packageName: "NETVT01_T — 300 Mbps",
+    packageName: "NETVT01_T - 300 Mbps",
     areaName: "Hóc Môn",
     note: "Nhà ngoại thành, hỏi ưu đãi đóng trước 6 tháng.",
     submittedAt: "2026-03-09",
@@ -160,7 +160,7 @@ export const leads: Lead[] = [
     name: "Đỗ Quốc Huy",
     phone: "0979 243 365",
     email: "huy.do@congty.vn",
-    packageName: "PRO1 — Doanh nghiệp",
+    packageName: "PRO1 - Doanh nghiệp",
     areaName: "Quận 7",
     note: "Văn phòng 15 máy, cần IP động.",
     submittedAt: "2026-03-06",
@@ -237,7 +237,7 @@ export function getAdminTypeOptions(
   return items;
 }
 
-/** Main product lines — highest nav weight */
+/** Main product lines - highest nav weight */
 export const primaryNav = [
   { title: "Trang chủ", href: "/" },
   { title: "Internet", href: "/internet" },
@@ -245,7 +245,7 @@ export const primaryNav = [
   { title: "Camera", href: "/camera" },
 ];
 
-/** Support / conversion — quieter than services */
+/** Support / conversion - quieter than services */
 export const supportNav = [
   { title: "Khu vực", href: "/khu-vuc" },
   { title: "Tin tức", href: "/tin-tuc" },

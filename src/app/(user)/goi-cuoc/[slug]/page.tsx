@@ -34,7 +34,7 @@ export async function generateMetadata({
     return { title: "Gói cước" };
   }
   return buildMetadata({
-    title: `${item.name} — ${item.price}`,
+    title: `${item.name} - ${item.price}`,
     description: `${item.description} Giá ${item.price}. ${item.installFee}.`,
     path: `/goi-cuoc/${item.slug}`,
   });
