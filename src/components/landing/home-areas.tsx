@@ -1,12 +1,15 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, MapPin, Phone } from "lucide-react";
 import { BlurFade } from "@/components/landing/blur-fade";
 import { SectionShell } from "@/components/landing/section-shell";
 import { Button } from "@/components/ui/button";
-import { contactInfo } from "@/lib/content";
+import { usePublicContact } from "@/components/site/package-edits-provider";
 import { homeCoverageHubs } from "@/lib/content/landing";
 
 export function HomeAreas() {
+  const contactInfo = usePublicContact();
   const tel = contactInfo.phone.replace(/\s/g, "");
 
   return (

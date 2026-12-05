@@ -12,7 +12,7 @@ export default function LoginPage() {
   return (
     <AuthCard
       title="Đăng nhập"
-      description="Đăng nhập bằng email và mật khẩu Supabase Auth."
+      description="Đăng nhập bằng email và mật khẩu."
     >
       <Suspense fallback={<Skeleton className="h-48 w-full" />}>
         <LoginForm />

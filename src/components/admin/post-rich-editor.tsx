@@ -15,6 +15,7 @@ import {
   Quote,
   Redo2,
   Strikethrough,
+  Table2,
   TextQuote,
   Underline,
   Undo2,
@@ -26,6 +27,7 @@ import { uploadMedia } from "@/lib/media-storage";
 import {
   htmlToMarkdown,
   markdownToHtml,
+  postTableClass,
   sanitizePostHtml,
 } from "@/lib/post-body";
 import { cn } from "@/lib/utils";
@@ -44,7 +46,7 @@ type PostRichEditorProps = {
 };
 
 const articleClass =
-  "text-sm leading-7 text-foreground [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-[#ee0033]/40 [&_blockquote]:pl-3 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_h1]:mb-3 [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mb-2 [&_h3]:mt-3 [&_h3]:text-lg [&_h3]:font-semibold [&_img]:my-3 [&_img]:max-h-80 [&_img]:rounded-lg [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-3 [&_q]:before:content-['“'] [&_q]:after:content-['”'] [&_ul]:list-disc";
+  `text-sm leading-7 text-foreground [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-[#ee0033]/40 [&_blockquote]:pl-3 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_h1]:mb-3 [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mb-2 [&_h3]:mt-3 [&_h3]:text-lg [&_h3]:font-semibold [&_img]:my-3 [&_img]:max-h-80 [&_img]:rounded-lg [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-3 [&_q]:before:content-['“'] [&_q]:after:content-['”'] [&_ul]:list-disc ${postTableClass}`;
 
 function Preview({ html }: { html: string }) {
   return (
@@ -66,6 +68,8 @@ export function PostRichEditor({
 }: PostRichEditorProps) {
   const richRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLInputElement>(null);
+  const tableRange = useRef<Range | null>(null);
+  const [tableOpen, setTableOpen] = useState(false);
   const [marks, setMarks] = useState({
     bold: false,
     italic: false,
@@ -107,6 +111,37 @@ export function PostRichEditor({
 
   function emitRich() {
     onChange(richRef.current?.innerHTML ?? "");
+  }
+
+  function rememberTableRange() {
+    const node = richRef.current;
+    const selection = document.getSelection();
+    if (!node || !selection || selection.rangeCount === 0) return;
+    if (!node.contains(selection.anchorNode)) return;
+    tableRange.current = selection.getRangeAt(0).cloneRange();
+  }
+
+  function insertTable(rows: number, cols: number) {
+    const cell = "<br>";
+    const head = `<tr>${Array.from({ length: cols }, () => `<th>${cell}</th>`).join("")}</tr>`;
+    const bodyCount = Math.max(rows - 1, 0);
+    const body = Array.from({ length: bodyCount }, () => {
+      return `<tr>${Array.from({ length: cols }, () => `<td>${cell}</td>`).join("")}</tr>`;
+    }).join("");
+    setTableOpen(false);
+    richRef.current?.focus();
+    const selection = document.getSelection();
+    if (selection && tableRange.current) {
+      selection.removeAllRanges();
+      selection.addRange(tableRange.current);
+    }
+    document.execCommand(
+      "insertHTML",
+      false,
+      `<table><thead>${head}</thead><tbody>${body}</tbody></table><p><br></p>`
+    );
+    emitRich();
+    syncMarks();
   }
 
   function run(command: string, arg?: string) {
@@ -241,6 +276,21 @@ export function PostRichEditor({
           >
             <Link2 />
           </ToolButton>
+          <div className="relative" onMouseDown={(event) => event.stopPropagation()}>
+            <ToolButton
+              label="Vẽ bảng"
+              active={tableOpen}
+              onClick={() => {
+                rememberTableRange();
+                setTableOpen((open) => !open);
+              }}
+            >
+              <Table2 />
+            </ToolButton>
+            {tableOpen ? (
+              <TableGrid onPick={insertTable} onClose={() => setTableOpen(false)} />
+            ) : null}
+          </div>
           <ToolButton label="Ảnh trong bài" onClick={() => imageRef.current?.click()}>
             <ImageIcon />
           </ToolButton>
@@ -304,6 +354,58 @@ export function PostRichEditor({
           )}
         </div>
         {showPreview ? <Preview html={previewHtml} /> : null}
+      </div>
+    </div>
+  );
+}
+
+function TableGrid({
+  onPick,
+  onClose,
+}: {
+  onPick: (rows: number, cols: number) => void;
+  onClose: () => void;
+}) {
+  const columns = 8;
+  const rows = 8;
+  const [hover, setHover] = useState({ row: 2, col: 3 });
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function onPointer(event: MouseEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) onClose();
+    }
+    document.addEventListener("mousedown", onPointer);
+    return () => document.removeEventListener("mousedown", onPointer);
+  }, [onClose]);
+
+  return (
+    <div
+      ref={rootRef}
+      className="absolute top-full left-0 z-30 mt-1 rounded-lg border bg-white p-2 shadow-md"
+    >
+      <p className="mb-2 text-xs text-muted-foreground">
+        Bảng {hover.row} × {hover.col}. Dòng đầu là tiêu đề.
+      </p>
+      <div className="grid grid-cols-8 gap-1">
+        {Array.from({ length: rows * columns }, (_, index) => {
+          const row = Math.floor(index / columns) + 1;
+          const col = (index % columns) + 1;
+          const active = row <= hover.row && col <= hover.col;
+          return (
+            <button
+              key={`${row}-${col}`}
+              type="button"
+              aria-label={`${row} dòng, ${col} cột`}
+              className={cn(
+                "size-5 rounded-sm border",
+                active ? "border-[#ee0033] bg-[#ee0033]/20" : "border-[#e5e5e5] bg-white"
+              )}
+              onMouseEnter={() => setHover({ row, col })}
+              onClick={() => onPick(row, col)}
+            />
+          );
+        })}
       </div>
     </div>
   );

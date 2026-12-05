@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Be_Vietnam_Pro, Geist_Mono } from "next/font/google";
 import Script from "next/script";
+import { GoogleTagManager } from "@/components/analytics/google-tag-manager";
+import { GtmRouteListener } from "@/components/analytics/gtm-route-listener";
 import { Providers } from "@/components/providers";
 import { getSiteUrl, siteConfig } from "@/lib/seo";
 import "./globals.css";
@@ -67,6 +70,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col font-sans">
+        <GoogleTagManager />
+        <Suspense fallback={null}>
+          <GtmRouteListener />
+        </Suspense>
         <Script id="taste-enter" strategy="beforeInteractive">
           {`document.documentElement.classList.add('m-enter');setTimeout(function(){document.documentElement.classList.add('m-enter-done')},700);document.documentElement.classList.add('mo-js');setTimeout(function(){document.documentElement.classList.add('mo-safe')},2500);if(location.pathname==='/'){var h=document.documentElement;h.setAttribute('data-type','service');h.setAttribute('data-radius','soft');h.setAttribute('data-buttons','tonal');h.setAttribute('data-motion','');}`}
         </Script>

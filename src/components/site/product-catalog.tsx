@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -12,8 +13,9 @@ import {
 import { formatPublicPrice } from "@/lib/money";
 
 export function ProductCatalog() {
+  const requestedId = useSearchParams().get("id");
   const [rows, setRows] = useState<ProductRow[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(requestedId);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -29,7 +31,11 @@ export function ProductCatalog() {
       } else {
         const products = (data ?? []) as ProductRow[];
         setRows(products);
-        setSelectedId(products[0]?.id ?? null);
+        setSelectedId(
+          products.some((item) => item.id === requestedId)
+            ? requestedId
+            : (products[0]?.id ?? null)
+        );
       }
 
       setLoading(false);

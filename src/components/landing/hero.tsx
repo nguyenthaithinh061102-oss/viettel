@@ -1,9 +1,11 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Phone } from "lucide-react";
 import { BlurFade } from "@/components/landing/blur-fade";
 import { Button } from "@/components/ui/button";
-import { contactInfo } from "@/lib/content";
+import { usePublicContact } from "@/components/site/package-edits-provider";
 import {
   getCategoryStartingPrice,
   trustPoints,
@@ -11,6 +13,7 @@ import {
 import { seedImages } from "@/lib/content/promo-images";
 
 export function Hero() {
+  const contactInfo = usePublicContact();
   const tel = contactInfo.phone.replace(/\s/g, "");
   const fromPrice = getCategoryStartingPrice("internet");
 

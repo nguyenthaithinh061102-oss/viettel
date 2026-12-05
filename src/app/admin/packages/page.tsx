@@ -9,7 +9,7 @@ export default function AdminPackagesPage() {
   return (
     <PackagesTable
       title="Gói cước"
-      description="Bảng giá Internet, truyền hình và camera trên website. Sửa bằng biểu tượng bút."
+      description="Internet, truyền hình và camera nằm chung danh sách này. Gói đánh dấu Camera hiện trên trang Camera."
     />
   );
 }

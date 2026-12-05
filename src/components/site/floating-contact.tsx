@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { MessageCircle, Phone } from "lucide-react";
-import { contactInfo } from "@/lib/content";
+import { usePublicContact } from "@/components/site/package-edits-provider";
 
 export function FloatingContact() {
+  const contactInfo = usePublicContact();
   const tel = contactInfo.phone.replace(/\s/g, "");
 
   return (

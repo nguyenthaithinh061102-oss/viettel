@@ -1,10 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { contactInfo } from "@/lib/content";
+import { usePublicContact } from "@/components/site/package-edits-provider";
 import { serviceNav, supportNav } from "@/lib/data";
 import { siteConfig } from "@/lib/seo/config";
 
 export function SiteFooter() {
+  const contactInfo = usePublicContact();
   const tel = contactInfo.phone.replace(/\s/g, "");
 
   return (
@@ -17,7 +20,7 @@ export function SiteFooter() {
               alt="Lắp đặt Viettel địa bàn"
               width={150}
               height={32}
-              className="h-8 w-auto brightness-0 invert"
+              className="h-8 w-auto"
             />
           </div>
           <p className="text-sm leading-relaxed text-white/70">

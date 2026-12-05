@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -18,9 +20,22 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  contactInfo,
+  InstallPromoGrid,
+  isPromoArticle,
+} from "@/components/site/install-promo-grid";
+import { PromoOfferCards } from "@/components/site/promo-posts-section";
+import {
+  PackageCardMedia,
+  packageCardVisual,
+} from "@/components/site/package-card";
+import {
+  useInstallPromos,
+  usePublicContact,
+} from "@/components/site/package-edits-provider";
+import {
   getInstallPromosForPackage,
   getPackagePromoLine,
+  type InstallPromoLine,
   type ServicePackage,
 } from "@/lib/content";
 
@@ -28,20 +43,35 @@ type PackageDetailProps = {
   item: ServicePackage;
 };
 
+function promoLineFor(item: ServicePackage): InstallPromoLine {
+  if (item.category === "truyen-hinh") return "tv";
+  if (item.category === "camera") return "camera";
+  return getPackagePromoLine(item) ?? "wifi6";
+}
+
 export function PackageDetail({ item }: PackageDetailProps) {
+  const contactInfo = usePublicContact();
   const tel = contactInfo.phone.replace(/\s/g, "");
-  const pricing = item.internetPricing;
+  const pricing = item.category === "internet" ? item.internetPricing : undefined;
+  const visual = packageCardVisual(item);
   const hasCombo = Boolean(
     pricing?.comboEntertainment && pricing?.comboPremium
   );
-  const promos = getInstallPromosForPackage(item);
-  const promoLine = getPackagePromoLine(item);
+  const promoLine = promoLineFor(item);
+  const savedPromos = useInstallPromos(promoLine);
+  const promos = savedPromos?.length
+    ? savedPromos
+    : getInstallPromosForPackage(item);
   const promoTitle =
-    promoLine === "business"
-      ? "Ghi chú bảng báo giá doanh nghiệp"
-      : promoLine === "wifi7"
-        ? "Ưu đãi khi lắp đặt (Modem Wi-Fi 7)"
-        : "Ưu đãi khi lắp đặt (Wi-Fi 6 · xã/ngoại thành)";
+    promoLine === "tv"
+      ? "Ưu đãi truyền hình"
+      : promoLine === "camera"
+        ? "Ưu đãi camera"
+        : promoLine === "business"
+          ? "Ghi chú bảng báo giá doanh nghiệp"
+          : promoLine === "wifi7"
+            ? "Ưu đãi khi lắp đặt (Modem Wi-Fi 7)"
+            : "Ưu đãi khi lắp đặt (Wi-Fi 6 · xã/ngoại thành)";
   const specTitle =
     promoLine === "business"
       ? "Thông tin gói doanh nghiệp"
@@ -172,39 +202,18 @@ export function PackageDetail({ item }: PackageDetailProps) {
           </Card>
         ) : null}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Thông số & quyền lợi</CardTitle>
-            <CardDescription>Chi tiết gói cho khách hàng lắp mới.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-2">
-              {item.features.map((feature) => (
-                <li key={feature} className="flex items-start gap-2 text-sm">
-                  <Check className="mt-0.5 size-4 shrink-0 text-[#ee0033]" />
-                  <span>{feature}</span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-
-        {promos.length > 0 ? (
+        {item.features.length > 0 ? (
           <Card>
             <CardHeader>
-              <CardTitle>{promoTitle}</CardTitle>
+              <CardTitle>Thông số & quyền lợi</CardTitle>
+              <CardDescription>Chi tiết gói cho khách hàng lắp mới.</CardDescription>
             </CardHeader>
             <CardContent>
-              <ul className="grid gap-3 md:grid-cols-2">
-                {promos.map((promo) => (
-                  <li
-                    key={promo.id}
-                    className="rounded-lg border bg-muted/40 px-3 py-3 text-sm"
-                  >
-                    <p className="font-medium">{promo.title}</p>
-                    <p className="mt-1 text-muted-foreground">
-                      {promo.description}
-                    </p>
+              <ul className="space-y-2">
+                {item.features.map((feature) => (
+                  <li key={feature} className="flex items-start gap-2 text-sm">
+                    <Check className="mt-0.5 size-4 shrink-0 text-[#ee0033]" />
+                    <span>{feature}</span>
                   </li>
                 ))}
               </ul>
@@ -212,21 +221,41 @@ export function PackageDetail({ item }: PackageDetailProps) {
           </Card>
         ) : null}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Điều kiện áp dụng</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
-              {item.conditions.map((condition) => (
-                <li key={condition}>{condition}</li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+        {promos.length > 0 ? (
+          <div className="space-y-3">
+            <h3 className="text-lg font-semibold tracking-tight">{promoTitle}</h3>
+            <PromoOfferCards items={promos.filter(isPromoArticle)} />
+            <InstallPromoGrid
+              line={promoLine}
+              items={promos.filter((promo) => !isPromoArticle(promo))}
+            />
+          </div>
+        ) : null}
+
+        {item.conditions.length > 0 ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>Điều kiện áp dụng</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+                {item.conditions.map((condition) => (
+                  <li key={condition}>{condition}</li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        ) : null}
       </div>
 
-      <Card className="h-fit min-w-0 lg:sticky lg:top-24">
+      <Card className="h-fit min-w-0 overflow-hidden lg:sticky lg:top-24">
+        <div className="p-3 pb-0">
+          <PackageCardMedia
+            iconSrc={visual.iconSrc}
+            imageAlt={visual.imageAlt}
+            mediaVariant={visual.mediaVariant}
+          />
+        </div>
         <CardHeader>
           <CardDescription>
             {hasCombo ? "Giá FTTH đơn lẻ" : "Giá gói / tháng"}

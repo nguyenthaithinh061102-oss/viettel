@@ -69,6 +69,72 @@ export function servicePromoImage(
   return seedImages.wifi6Modem;
 }
 
+type PackageSignatureInput = Pick<
+  ServicePackage,
+  "category" | "slug" | "name" | "headline" | "internetPricing"
+> & {
+  features?: string[];
+  imageUrl?: string;
+};
+
+/** Remote file chosen in admin. Local /seed and signature art are not uploads. */
+export function isUploadedPackageImage(url?: string | null): boolean {
+  return /^https?:\/\//i.test(url?.trim() ?? "");
+}
+
+function signaturePromoLine(
+  item: PackageSignatureInput
+): "wifi6" | "wifi7" | "business" | null {
+  if (item.category !== "internet") return null;
+  const series = item.internetPricing?.series ?? "";
+  if (series.includes("Doanh nghiệp")) return "business";
+  if (series.includes("Wi-Fi 7")) return "wifi7";
+  return "wifi6";
+}
+
+/** Icon the public card already shows when the package has no uploaded photo. */
+export function packageSignatureUrl(item: PackageSignatureInput): string {
+  if (item.category === "truyen-hinh") return "/images/signatures/tv360.png";
+  if (item.category === "camera") {
+    if (
+      item.imageUrl?.startsWith("/images/") ||
+      (item.imageUrl?.startsWith("/seed/") &&
+        !item.imageUrl.includes("camera-outdoor") &&
+        !item.imageUrl.includes("camera-indoor"))
+    ) {
+      return item.imageUrl;
+    }
+    return seedImages.cameraLanding;
+  }
+
+  const series = item.internetPricing?.series ?? "";
+  if (series.includes("2 Gbps")) return "/images/signatures/wifi7-2g.png";
+  if (series.includes("1 Gbps") || series.includes("Wi-Fi 7")) {
+    return "/images/signatures/wifi7-1g.png";
+  }
+  if (series.includes("vừa & lớn") || series.includes("IP tĩnh")) {
+    return "/images/signatures/dn-lon.png";
+  }
+  if (series.includes("Doanh nghiệp") || series.includes("IP động")) {
+    return "/images/signatures/dn-nho.png";
+  }
+
+  const line = signaturePromoLine(item);
+  if (line === "wifi7") {
+    return /2\s*Gbps/i.test(item.headline)
+      ? "/images/signatures/wifi7-2g.png"
+      : "/images/signatures/wifi7-1g.png";
+  }
+  if (line === "business") {
+    return /tĩnh|VIP|F\d|Block/i.test(
+      `${item.name} ${item.headline} ${(item.features ?? []).join(" ")}`
+    )
+      ? "/images/signatures/dn-lon.png"
+      : "/images/signatures/dn-nho.png";
+  }
+  return "/images/signatures/wifi6.png";
+}
+
 /** Product image matching package line / slug for cards & admin seed. */
 export function getPackageImageUrl(item: ServicePackage): string {
   if (item.imageUrl) return item.imageUrl;

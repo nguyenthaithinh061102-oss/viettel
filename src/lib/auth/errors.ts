@@ -34,14 +34,14 @@ export function getAuthErrorMessage(error: unknown, fallback: string) {
   }
 
   if (normalized.includes("pkce") || normalized.includes("code verifier")) {
-    return "Thiếu mã xác thực PKCE. Hãy mở lại liên kết trên cùng trình duyệt (và cùng cổng localhost) đã dùng để đăng ký hoặc quên mật khẩu.";
+    return "Liên kết không mở được. Hãy mở lại trên cùng trình duyệt đã dùng để đăng ký hoặc quên mật khẩu.";
   }
 
   if (
     normalized.includes("rate limit") ||
     normalized.includes("email rate limit exceeded")
   ) {
-    return "Đã gửi quá nhiều email xác nhận trong thời gian ngắn. Đợi vài phút rồi thử lại, hoặc tắt Confirm email / tăng rate limit trong Supabase Dashboard (Authentication).";
+    return "Đã gửi quá nhiều email trong thời gian ngắn. Đợi vài phút rồi thử lại.";
   }
 
   return message || fallback;

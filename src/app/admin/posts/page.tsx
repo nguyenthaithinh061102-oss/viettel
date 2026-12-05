@@ -9,7 +9,7 @@ export default function AdminPostsPage() {
   return (
     <PostsTable
       title="Bài viết"
-      description="Tin tức và hướng dẫn trên website. Mở form sửa bằng biểu tượng bút."
+      description="Bài viết hiện trên trang tin tức."
     />
   );
 }

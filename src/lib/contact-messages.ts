@@ -11,6 +11,7 @@ export type ContactMessage = {
   package_name: string;
   area_slug: string;
   area_name: string;
+  address?: string;
   message: string;
   status: "new" | "read" | "off";
   created_at: string;
@@ -24,11 +25,17 @@ export type ContactMessageInput = {
   packageName: string;
   areaSlug: string;
   areaName: string;
+  address?: string;
   message: string;
 };
 
 const columns =
   "id, name, phone, email, package_slug, package_name, area_slug, area_name, message, status, created_at";
+
+const columnsWithAddress = `${columns.replace(
+  ", message,",
+  ", address, message,"
+)}`;
 
 export function contactMessageErrorMessage(error: {
   code?: string;
@@ -70,8 +77,26 @@ export function normalizeContactMessage(input: ContactMessageInput) {
     package_name: input.packageName.trim(),
     area_slug: input.areaSlug.trim(),
     area_name: input.areaName.trim(),
+    address: input.address?.trim() ?? "",
     message: input.message.trim(),
   };
+}
+
+function missingAddressColumn(error: { code?: string; message?: string } | null) {
+  const message = (error?.message ?? "").toLowerCase();
+  const code = error?.code ?? "";
+  const aboutAddress =
+    message.includes("address") &&
+    (message.includes("schema cache") ||
+      message.includes("does not exist") ||
+      message.includes("column"));
+  return (
+    code === "PGRST204" ||
+    code === "42703" ||
+    message.includes("schema cache") ||
+    message.includes("does not exist") ||
+    aboutAddress
+  );
 }
 
 export function validateContactMessage(
@@ -101,6 +126,10 @@ export function validateContactMessage(
     return "Gói hoặc khu vực chưa hợp lệ.";
   }
 
+  if (input.address.length > 300) {
+    return "Địa chỉ chi tiết tối đa 300 ký tự.";
+  }
+
   return null;
 }
 
@@ -113,11 +142,24 @@ export async function submitContactMessage(input: ContactMessageInput) {
   }
 
   const supabase = createSupabaseBrowserClient();
-  return supabase.from("contact_messages").insert(row);
+  const saved = await supabase.from("contact_messages").insert(row);
+  if (!missingAddressColumn(saved.error)) return saved;
+
+  const note = row.address ? `Địa chỉ chi tiết: ${row.address}` : "";
+  const { address: _address, ...withoutAddress } = row;
+  return supabase.from("contact_messages").insert({
+    ...withoutAddress,
+    message: [note, row.message].filter(Boolean).join("\n\n"),
+  });
 }
 
 export async function fetchContactMessages() {
   const supabase = createSupabaseBrowserClient();
+  const full = await supabase
+    .from("contact_messages")
+    .select(columnsWithAddress)
+    .order("created_at", { ascending: false });
+  if (!missingAddressColumn(full.error)) return full;
   return supabase
     .from("contact_messages")
     .select(columns)

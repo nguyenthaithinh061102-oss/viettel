@@ -40,27 +40,29 @@ export function AdminSelect({
   );
 
   return (
-    <Select
-      value={value}
-      items={items}
-      onValueChange={(next) => {
-        if (next != null) onValueChange(String(next));
-      }}
-    >
-      <SelectTrigger id={id} className={cn("w-full", triggerClassName)}>
-        <SelectValue placeholder={placeholder} />
-      </SelectTrigger>
-      <SelectContent
-        align="start"
-        alignItemWithTrigger={false}
-        className={cn("w-(--anchor-width)", className)}
+    <div className="relative w-full [&_input[aria-hidden=true]]:absolute [&_input[aria-hidden=true]]:size-px">
+      <Select
+        value={value}
+        items={items}
+        onValueChange={(next) => {
+          if (next != null) onValueChange(String(next));
+        }}
       >
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+        <SelectTrigger id={id} className={cn("w-full", triggerClassName)}>
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent
+          align="start"
+          alignItemWithTrigger={false}
+          className={cn("w-(--anchor-width)", className)}
+        >
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }

@@ -30,6 +30,10 @@ type PageHeroProps = {
   imageLayout?: "cover" | "split" | "illustration" | "brand";
   /** Conversion price anchor, e.g. "Từ 195.000đ/tháng" */
   priceFrom?: string;
+  /** Leading words of the illustration heading, rendered in black. */
+  titlePrefix?: string;
+  /** Illustration heading color. Default red. */
+  titleTone?: "red" | "black";
   benefits?: string[];
   /** Package group chips (Internet). */
   packageOptions?: PageHeroPackageOption[];
@@ -110,6 +114,8 @@ export function PageHero({
   imageAlt = "",
   imageLayout = "cover",
   priceFrom,
+  titlePrefix,
+  titleTone = "red",
   benefits,
   packageOptions,
   packagePickerLabel = "Chọn nhóm gói",
@@ -186,7 +192,15 @@ export function PageHero({
               <Crumbs crumbs={crumbs} tone="dark" />
             ) : null}
 
-            <h1 className="text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.12] tracking-tight text-[#1c1c1e] max-md:text-[1.35rem] max-md:leading-[1.25]">
+            <h1
+              className={cn(
+                "text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.12] tracking-tight max-md:text-[1.35rem] max-md:leading-[1.25]",
+                titleTone === "black" ? "text-[#1c1c1e]" : "text-[#ee0033]"
+              )}
+            >
+              {titlePrefix ? (
+                <span className="text-[#1c1c1e]">{titlePrefix} </span>
+              ) : null}
               {title}
             </h1>
 
