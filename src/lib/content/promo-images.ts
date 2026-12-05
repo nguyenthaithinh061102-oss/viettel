@@ -1,0 +1,103 @@
+import type { ServicePackage } from "@/lib/content/types";
+
+/** Clean product / lifestyle seed art under /public/seed */
+
+export const seedImages = {
+  wifi6Modem: "/seed/wifi6-modem.jpg",
+  /** Landing service tile only */
+  wifiLanding: "/seed/wifi-landing.png",
+  serviceTileBg: "/seed/service-tile-bg.png",
+  wifi7Modem: "/seed/wifi7-modem.jpg",
+  meshNodes: "/seed/mesh-nodes.jpg",
+  businessRouter: "/seed/business-router.jpg",
+  tv360: "/seed/tv360.jpg",
+  /** Landing service tile only - TV360 SmartTV screenshot */
+  tv360SmartTv: "/seed/tv360.png",
+  tvSports: "/seed/tv-sports-stock.jpg",
+  cameraIndoor: "/seed/camera-indoor.jpg",
+  /** Landing service tile only */
+  cameraLanding: "/seed/camera-landing.png",
+  cameraOutdoor: "/seed/camera-outdoor.jpg",
+  homeInternet: "/seed/home-internet.jpg",
+  /** Internet page split hero - lifestyle / promo cover */
+  internetHeroCover: "/seed/internet-hero-cover.jpg",
+  /** Internet page illustration hero - family + Wi‑Fi art (right column) */
+  internetHeroFamily: "/seed/internet-hero-family.jpg",
+  homeExterior: "/seed/home-exterior.jpg",
+  /** Landing - trust section devices (monitor + tablet) */
+  whyTrustDevices: "/seed/why-trust-devices.jpg",
+  office: "/seed/office.jpg",
+  newsSecurity: "/seed/news-security.jpg",
+  /** Site-wide OG - marketing register banner */
+  og: "/og-default.jpg",
+  register: "/promo/register.jpg",
+} as const;
+
+/** @deprecated prefer seedImages - kept for older imports */
+export const promoImages = {
+  register: seedImages.og,
+  registerPromo: seedImages.register,
+  internetWifi6: seedImages.wifi6Modem,
+  internetSafeHome: seedImages.homeInternet,
+  internetSmokeSensor: seedImages.meshNodes,
+  internetPriceList: seedImages.wifi6Modem,
+  tv360: seedImages.tv360,
+  cameraHome: seedImages.cameraIndoor,
+} as const;
+
+function internetLine(
+  item: ServicePackage
+): "wifi6" | "wifi7" | "business" | null {
+  if (item.category !== "internet") return null;
+  const series = item.internetPricing?.series ?? "";
+  if (series.includes("Doanh nghiệp")) return "business";
+  if (series.includes("Wi-Fi 7")) return "wifi7";
+  return "wifi6";
+}
+
+export function servicePromoImage(
+  category: "internet" | "truyen-hinh" | "camera" | string
+) {
+  if (category === "truyen-hinh" || category === "tv") {
+    return seedImages.tv360;
+  }
+  if (category === "camera") {
+    return seedImages.cameraIndoor;
+  }
+  return seedImages.wifi6Modem;
+}
+
+/** Product image matching package line / slug for cards & admin seed. */
+export function getPackageImageUrl(item: ServicePackage): string {
+  if (item.imageUrl) return item.imageUrl;
+
+  if (item.category === "truyen-hinh") {
+    if (item.slug === "tv-sport") return seedImages.tvSports;
+    return seedImages.tv360;
+  }
+
+  if (item.category === "camera") {
+    if (item.slug === "camera-1") return seedImages.cameraIndoor;
+    return seedImages.cameraOutdoor;
+  }
+
+  const line = internetLine(item);
+  if (line === "business") return seedImages.businessRouter;
+  if (line === "wifi7") return seedImages.wifi7Modem;
+  if (/mesh/i.test(item.slug) || /mesh/i.test(item.name)) {
+    return seedImages.meshNodes;
+  }
+  return seedImages.wifi6Modem;
+}
+
+export function getPostImageUrl(slug: string): string {
+  if (slug.includes("camera")) return seedImages.cameraIndoor;
+  if (slug.includes("uu-dai")) return seedImages.homeInternet;
+  if (slug.includes("mat-khau") || slug.includes("wifi")) {
+    return seedImages.wifi6Modem;
+  }
+  if (slug.includes("fiber") || slug.includes("goi")) {
+    return seedImages.homeInternet;
+  }
+  return seedImages.homeExterior;
+}

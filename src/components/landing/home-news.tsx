@@ -1,57 +1,124 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { BlurFade } from "@/components/landing/blur-fade";
-import { PostCard } from "@/components/site/post-card";
+import { SectionShell } from "@/components/landing/section-shell";
 import { Button } from "@/components/ui/button";
 import type { Post } from "@/lib/content";
-import { fetchPublishedPosts, sitePostAsCard, type SitePost } from "@/lib/site-posts";
 
-export function HomeNews() {
-  const [livePosts, setLivePosts] = useState<Post[]>([]);
+const categoryLabel = {
+  "tu-van": "Tư vấn",
+  "huong-dan": "Hướng dẫn",
+  "uu-dai": "Ưu đãi",
+} as const;
 
-  useEffect(() => {
-    let mounted = true;
-    fetchPublishedPosts().then(({ data, error }) => {
-      if (!mounted || error || !data) return;
-      setLivePosts((data as SitePost[]).map(sitePostAsCard).slice(0, 4));
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
+type HomeNewsProps = {
+  posts: Post[];
+};
 
-  if (livePosts.length === 0) return null;
+function formatDate(date: string) {
+  return new Date(date).toLocaleDateString("vi-VN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+export function HomeNews({ posts }: HomeNewsProps) {
+  const [featured, ...rest] = posts;
+  if (!featured) return null;
 
   return (
-    <section className="border-t py-14 sm:py-16">
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <BlurFade>
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                Tin tức mới nhất
-              </h2>
-              <p className="mt-2 text-muted-foreground">
-                Tư vấn chọn gói, hướng dẫn sử dụng và ưu đãi lắp mới.
+    <SectionShell
+      id="tin-tuc"
+      tone="white"
+      title="Tin tức & hướng dẫn"
+      description="Cập nhật gói cước, ưu đãi lắp mới và cách dùng dịch vụ."
+      actions={
+        <Button
+          nativeButton={false}
+          render={<Link href="/tin-tuc" />}
+          variant="outline"
+          className="shrink-0 border-line text-ink hover:border-brand/40 hover:bg-brand-soft hover:text-brand"
+        >
+          Xem tất cả
+          <ArrowRight className="size-4" />
+        </Button>
+      }
+    >
+      <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr] lg:gap-5">
+        <BlurFade delay={0.05}>
+          <Link
+            href={`/tin-tuc/${featured.slug}`}
+            className="group relative flex h-full min-h-[240px] flex-col overflow-hidden rounded-2xl border border-line bg-white sm:min-h-[280px]"
+          >
+            {featured.imageUrl ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={featured.imageUrl}
+                  alt=""
+                  className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                />
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-white via-white/70 to-transparent"
+                />
+              </>
+            ) : (
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-br from-surface to-brand-soft"
+              />
+            )}
+            <div className="relative mt-auto flex flex-col p-5 sm:p-7">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-body">
+                <span className="rounded-full bg-brand px-2.5 py-0.5 font-semibold text-white">
+                  {categoryLabel[featured.category]}
+                </span>
+                <span>{formatDate(featured.date)}</span>
+              </div>
+              <h3 className="mt-3 text-xl font-bold tracking-tight text-ink sm:text-2xl">
+                {featured.title}
+              </h3>
+              <p className="mt-2 line-clamp-2 text-sm text-body sm:text-base">
+                {featured.excerpt}
               </p>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                Đọc bài
+                <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+              </span>
             </div>
-            <Button
-              nativeButton={false}
-              render={<Link href="/tin-tuc" />}
-              variant="outline"
-            >
-              Xem tất cả
-            </Button>
-          </div>
+          </Link>
         </BlurFade>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {livePosts.map((post) => (
-            <PostCard key={post.slug} post={post} />
+
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
+          {rest.map((post, index) => (
+            <BlurFade key={post.slug} delay={0.06 * (index + 1)}>
+              <Link
+                href={`/tin-tuc/${post.slug}`}
+                className="group flex gap-3 border-b border-line px-4 py-4 transition last:border-b-0 hover:bg-white sm:gap-4 sm:px-5"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-body">
+                    <span className="font-medium text-brand">
+                      {categoryLabel[post.category]}
+                    </span>
+                    <span>·</span>
+                    <span>{formatDate(post.date)}</span>
+                  </div>
+                  <h3 className="mt-1.5 text-sm font-semibold leading-snug text-ink transition group-hover:text-brand sm:text-base">
+                    {post.title}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-xs text-body sm:text-sm">
+                    {post.excerpt}
+                  </p>
+                </div>
+                <ArrowRight className="mt-1 size-4 shrink-0 text-body/60 transition group-hover:translate-x-0.5 group-hover:text-brand" />
+              </Link>
+            </BlurFade>
           ))}
         </div>
       </div>
-    </section>
+    </SectionShell>
   );
 }

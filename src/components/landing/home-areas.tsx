@@ -1,0 +1,77 @@
+import Link from "next/link";
+import { ArrowRight, MapPin, Phone } from "lucide-react";
+import { BlurFade } from "@/components/landing/blur-fade";
+import { SectionShell } from "@/components/landing/section-shell";
+import { Button } from "@/components/ui/button";
+import { contactInfo } from "@/lib/content";
+import { homeCoverageHubs } from "@/lib/content/landing";
+
+export function HomeAreas() {
+  const tel = contactInfo.phone.replace(/\s/g, "");
+
+  return (
+    <SectionShell
+      id="khu-vuc"
+      tone="muted"
+      title="Lắp đặt trên toàn quốc"
+      description="Gửi địa chỉ để kiểm tra phủ sóng Viettel Fiber và xếp lịch khảo sát. Thời gian lắp phụ thuộc hạ tầng từng khu vực."
+      actions={
+        <>
+          <Button
+            nativeButton={false}
+            render={<Link href="/lien-he" />}
+            className="bg-brand text-white hover:bg-brand-hover"
+          >
+            Kiểm tra phủ sóng
+            <ArrowRight className="size-4" />
+          </Button>
+          <Button
+            nativeButton={false}
+            render={<Link href={`tel:${tel}`} />}
+            variant="outline"
+            className="border-line bg-white text-ink hover:border-brand/40 hover:bg-brand-soft hover:text-brand"
+          >
+            <Phone className="size-4" />
+            Gọi tư vấn
+          </Button>
+        </>
+      }
+    >
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {homeCoverageHubs.map((hub, index) => (
+          <BlurFade key={hub.name} delay={0.05 * (index + 1)}>
+            <Link
+              href={hub.href}
+              className="group flex h-full flex-col rounded-2xl border border-line bg-white p-4 transition hover:border-brand/30 hover:bg-brand-soft/40 sm:p-5"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <span className="flex size-9 items-center justify-center rounded-xl bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-white">
+                  <MapPin className="size-4" />
+                </span>
+                <ArrowRight className="size-4 text-body transition group-hover:translate-x-0.5 group-hover:text-brand" />
+              </div>
+              <p className="mt-3 text-xs font-medium tracking-wide text-body uppercase">
+                {hub.region}
+              </p>
+              <h3 className="mt-1 text-lg font-semibold tracking-tight text-ink">
+                {hub.name}
+              </h3>
+              <p className="mt-auto pt-3 text-sm font-medium text-brand">
+                Kiểm tra địa chỉ
+              </p>
+            </Link>
+          </BlurFade>
+        ))}
+      </div>
+
+      <div className="mt-5 sm:mt-6">
+        <Link
+          href="/khu-vuc"
+          className="text-sm font-semibold text-brand transition hover:text-brand-hover"
+        >
+          Xem danh sách khu vực chi tiết
+        </Link>
+      </div>
+    </SectionShell>
+  );
+}

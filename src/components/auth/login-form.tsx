@@ -7,16 +7,13 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { canViewAdmin } from "@/lib/admin-role";
 import { getAuthErrorMessage, isValidEmail } from "@/lib/auth/errors";
-import { isAdminPath, safeNextPath } from "@/lib/auth/redirect";
-import { fetchOwnRole } from "@/lib/profiles";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = safeNextPath(searchParams.get("next"));
+  const nextPath = searchParams.get("next") || "/dashboard";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,7 +38,7 @@ export function LoginForm() {
 
     try {
       const supabase = createSupabaseBrowserClient();
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      const { error: signInError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
@@ -51,18 +48,7 @@ export function LoginForm() {
         return;
       }
 
-      let destination = nextPath;
-      if (data.user) {
-        const role = await fetchOwnRole(data.user.id);
-        const allowed = canViewAdmin(role.data?.role);
-        if (isAdminPath(destination)) {
-          destination = allowed ? destination : "/khong-co-quyen";
-        } else if (!searchParams.get("next") && allowed) {
-          destination = "/admin";
-        }
-      }
-
-      router.replace(destination);
+      router.replace(nextPath.startsWith("/") ? nextPath : "/dashboard");
     } catch (err) {
       setError(getAuthErrorMessage(err, "Đăng nhập thất bại."));
     } finally {

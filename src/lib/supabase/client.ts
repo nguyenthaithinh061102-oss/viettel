@@ -9,7 +9,7 @@ export function getSupabaseEnv() {
 
   if (!url || !publishableKey) {
     throw new Error(
-      "Website chưa kết nối được dữ liệu. Hãy báo người phụ trách website."
+      "Missing Supabase configuration. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local."
     );
   }
 
@@ -23,7 +23,7 @@ export function createSupabaseBrowserClient() {
 
   const { url, publishableKey } = getSupabaseEnv();
 
-  // detectSessionInUrl: false — callback page handles exchange manually
+  // detectSessionInUrl: false - callback page handles exchange manually
   // to avoid double-consuming the PKCE code verifier.
   client = createBrowserClient(url, publishableKey, {
     auth: {

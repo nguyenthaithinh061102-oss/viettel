@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { BlurFade } from "@/components/landing/blur-fade";
 import { ContactForm } from "@/components/landing/contact-form";
 import { JsonLd } from "@/components/seo/json-ld";
-import { LiveContactActions, LiveContactLines } from "@/components/site/live-contact-lines";
 import { PageHero } from "@/components/site/page-hero";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -17,12 +17,14 @@ import { areas, contactInfo } from "@/lib/content";
 import { buildMetadata, keywordMap, localBusinessJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Đăng ký lắp mạng Viettel — Liên hệ tư vấn",
+  title: "Đăng ký lắp mạng Viettel - Liên hệ tư vấn",
   description: `${keywordMap.contact.primary}. Hotline ${contactInfo.phone}. Khảo sát miễn phí theo địa bàn.`,
   path: "/lien-he",
 });
 
 export default function ContactPage() {
+  const tel = contactInfo.phone.replace(/\s/g, "");
+
   return (
     <>
       <JsonLd data={localBusinessJsonLd()} />
@@ -44,10 +46,35 @@ export default function ContactPage() {
                 <CardDescription>{contactInfo.role}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 text-sm">
-                <LiveContactLines />
+                <p>
+                  <span className="text-muted-foreground">Hotline: </span>
+                  <a href={`tel:${tel}`} className="font-medium underline">
+                    {contactInfo.phone}
+                  </a>
+                </p>
+                <p>
+                  <span className="text-muted-foreground">Zalo: </span>
+                  <a
+                    href={`https://zalo.me/${contactInfo.zalo}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium underline"
+                  >
+                    {contactInfo.zalo}
+                  </a>
+                </p>
+                <p>
+                  <span className="text-muted-foreground">Email: </span>
+                  <a
+                    href={`mailto:${contactInfo.email}`}
+                    className="font-medium underline"
+                  >
+                    {contactInfo.email}
+                  </a>
+                </p>
 
                 <div>
-                  <p className="mb-2 font-medium">Khu vực phục vụ</p>
+                  <p className="mb-2 font-medium">Khu vực hỗ trợ chi tiết</p>
                   <ul className="grid gap-2 sm:grid-cols-2">
                     {areas.map((area) => (
                       <li key={area.slug}>
@@ -62,7 +89,28 @@ export default function ContactPage() {
                   </ul>
                 </div>
 
-                <LiveContactActions />
+                <div className="flex flex-wrap gap-2 pt-2">
+                  <Button
+                    nativeButton={false}
+                    render={<Link href={`tel:${tel}`} />}
+                    className="bg-[#ee0033] text-white hover:bg-[#d4002d]"
+                  >
+                    Gọi ngay
+                  </Button>
+                  <Button
+                    nativeButton={false}
+                    render={
+                      <Link
+                        href={`https://zalo.me/${contactInfo.zalo}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      />
+                    }
+                    variant="outline"
+                  >
+                    Chat Zalo
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </BlurFade>
@@ -72,7 +120,8 @@ export default function ContactPage() {
               <CardHeader>
                 <CardTitle>Đăng ký tư vấn</CardTitle>
                 <CardDescription>
-                  Điền thông tin để được tư vấn gói cước và lịch lắp đặt.
+                  Form demo UI - chưa gửi lên server. Điền thông tin để chuẩn bị
+                  kết nối backend sau.
                 </CardDescription>
               </CardHeader>
               <CardContent>

@@ -15,7 +15,7 @@ export const products: Product[] = [
     price: "220.000đ/tháng",
     category: "Internet",
     status: "dang-ban",
-    imageUrl: "/hero-mascot.png",
+    imageUrl: "/seed/wifi6-modem.jpg",
     createdAt: "2026-01-05",
     updatedAt: "2026-03-01",
   },
@@ -26,7 +26,7 @@ export const products: Product[] = [
     price: "150.000đ/tháng",
     category: "Di động",
     status: "dang-ban",
-    imageUrl: "/hero-mascot.png",
+    imageUrl: "/seed/wifi7-modem.jpg",
     createdAt: "2026-01-12",
     updatedAt: "2026-02-20",
   },
@@ -37,7 +37,7 @@ export const products: Product[] = [
     price: "890.000đ/tháng",
     category: "Đám mây",
     status: "dang-ban",
-    imageUrl: "/hero-mascot.png",
+    imageUrl: "/seed/business-router.jpg",
     createdAt: "2026-01-18",
     updatedAt: "2026-03-05",
   },
@@ -48,7 +48,7 @@ export const products: Product[] = [
     price: "1.290.000đ",
     category: "IoT",
     status: "nhap",
-    imageUrl: "/hero-mascot.png",
+    imageUrl: "/seed/camera-indoor.jpg",
     createdAt: "2026-02-02",
     updatedAt: "2026-02-28",
   },
@@ -108,7 +108,7 @@ export const leads: Lead[] = [
     name: "Nguyễn Thị Hoa",
     phone: "0901 234 567",
     email: "hoa.nguyen@email.com",
-    packageName: "GIGA1 — 1 Gbps",
+    packageName: "GIGA1 - 1 Gbps",
     areaName: "Quận 1",
     note: "Muốn lắp trong tuần này.",
     submittedAt: "2026-03-10",
@@ -121,7 +121,7 @@ export const leads: Lead[] = [
     name: "Trần Văn Nam",
     phone: "0912 345 678",
     email: "nam.tran@email.com",
-    packageName: "NETVT01_T — 300 Mbps",
+    packageName: "NETVT01_T - 300 Mbps",
     areaName: "Hóc Môn",
     note: "Nhà ngoại thành, hỏi ưu đãi đóng trước 6 tháng.",
     submittedAt: "2026-03-09",
@@ -158,9 +158,9 @@ export const leads: Lead[] = [
   {
     id: "5",
     name: "Đỗ Quốc Huy",
-    phone: "0978 040 606",
+    phone: "0979 243 365",
     email: "huy.do@congty.vn",
-    packageName: "PRO1 — Doanh nghiệp",
+    packageName: "PRO1 - Doanh nghiệp",
     areaName: "Quận 7",
     note: "Văn phòng 15 máy, cần IP động.",
     submittedAt: "2026-03-06",
@@ -186,25 +186,22 @@ const adminTypeSeed: Omit<AdminType, "createdAt" | "updatedAt">[] = [
   { id: "pc-2", domain: "product-category", value: "Di động", label: "Di động", active: true },
   { id: "pc-3", domain: "product-category", value: "Đám mây", label: "Đám mây", active: true },
   { id: "pc-4", domain: "product-category", value: "IoT", label: "IoT", active: true },
-  { id: "pc-5", domain: "product-category", value: "Camera", label: "Camera", active: true },
   { id: "ps-1", domain: "product-status", value: "dang-ban", label: "Đang bán", active: true },
   { id: "ps-2", domain: "product-status", value: "nhap", label: "Nháp", active: true },
   { id: "ps-3", domain: "product-status", value: "luu-tru", label: "Lưu trữ", active: true },
   { id: "pk-1", domain: "package-category", value: "internet", label: "Internet", active: true },
   { id: "pk-2", domain: "package-category", value: "truyen-hinh", label: "Truyền hình", active: true },
   { id: "pk-3", domain: "package-category", value: "camera", label: "Camera", active: true },
+  { id: "po-1", domain: "post-category", value: "tu-van", label: "Tư vấn", active: true },
   { id: "po-2", domain: "post-category", value: "huong-dan", label: "Hướng dẫn", active: true },
   { id: "po-3", domain: "post-category", value: "uu-dai", label: "Ưu đãi", active: true },
   { id: "pr-1", domain: "promo-group", value: "wifi-6", label: "Wi-Fi 6", active: true },
   { id: "pr-2", domain: "promo-group", value: "wifi-7", label: "Wi-Fi 7", active: true },
   { id: "pr-3", domain: "promo-group", value: "doanh-nghiep", label: "Doanh nghiệp", active: true },
-  { id: "pr-4", domain: "promo-group", value: "truyen-hinh", label: "Truyền hình", active: true },
-  { id: "pr-5", domain: "promo-group", value: "camera", label: "Camera", active: true },
-  { id: "pr-6", domain: "promo-group", value: "cam-bien-khoi", label: "Cảm biến khói", active: true },
   { id: "ls-1", domain: "lead-status", value: "moi", label: "Mới", active: true },
-  { id: "ls-2", domain: "lead-status", value: "da-lien-he", label: "Đã tư vấn", active: true },
-  { id: "ur-1", domain: "user-role", value: "quan-tri-vien", label: "Quản trị viên (xem và chỉnh sửa)", active: true },
-  { id: "ur-2", domain: "user-role", value: "quan-tri-xem", label: "Quản trị viên (chỉ xem)", active: true },
+  { id: "ls-2", domain: "lead-status", value: "da-lien-he", label: "Đã liên hệ", active: true },
+  { id: "ur-1", domain: "user-role", value: "quan-tri-vien", label: "Quản trị viên", active: true },
+  { id: "ur-2", domain: "user-role", value: "bien-tap-vien", label: "Biên tập viên", active: true },
   { id: "ur-3", domain: "user-role", value: "nguoi-xem", label: "Người xem", active: true },
   { id: "us-1", domain: "user-status", value: "hoat-dong", label: "Hoạt động", active: true },
   { id: "us-2", domain: "user-status", value: "tam-khoa", label: "Tạm khóa", active: true },
@@ -240,15 +237,24 @@ export function getAdminTypeOptions(
   return items;
 }
 
-export const userNav = [
+/** Main product lines - highest nav weight */
+export const primaryNav = [
   { title: "Trang chủ", href: "/" },
   { title: "Internet", href: "/internet" },
   { title: "Truyền hình", href: "/truyen-hinh" },
   { title: "Camera", href: "/camera" },
+];
+
+/** Support / conversion - quieter than services */
+export const supportNav = [
   { title: "Khu vực", href: "/khu-vuc" },
   { title: "Tin tức", href: "/tin-tuc" },
   { title: "Liên hệ", href: "/lien-he" },
 ];
+
+export const serviceNav = primaryNav.filter((item) => item.href !== "/");
+
+export const userNav = [...primaryNav, ...supportNav];
 
 export const adminNav = [
   { title: "Tổng quan", href: "/admin" },
@@ -258,5 +264,6 @@ export const adminNav = [
   { title: "Gói cước", href: "/admin/packages" },
   { title: "Ưu đãi", href: "/admin/promos" },
   { title: "Bài viết", href: "/admin/posts" },
+  { title: "Danh mục", href: "/admin/types" },
   { title: "Cài đặt", href: "/admin/settings" },
 ];

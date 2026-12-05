@@ -6,8 +6,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { postCategoryLabel, type Post } from "@/lib/content";
-import { articleHref } from "@/lib/post-href";
+import type { Post } from "@/lib/content";
+
+const categoryLabel = {
+  "tu-van": "Tư vấn",
+  "huong-dan": "Hướng dẫn",
+  "uu-dai": "Ưu đãi",
+} as const;
 
 type PostCardProps = {
   post: Post;
@@ -15,13 +20,10 @@ type PostCardProps = {
 
 export function PostCard({ post }: PostCardProps) {
   return (
-    <Link
-      href={articleHref(post.slug)}
-      className="block h-full"
-    >
+    <Link href={`/tin-tuc/${post.slug}`} className="block h-full">
       <Card className="h-full overflow-hidden transition-transform duration-300 hover:-translate-y-1">
         {post.imageUrl ? (
-          <div className="aspect-[1200/675] bg-[#fff7f8]">
+          <div className="aspect-[16/10] bg-[#fff7f8]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={post.imageUrl}
@@ -32,10 +34,16 @@ export function PostCard({ post }: PostCardProps) {
         ) : null}
         <CardHeader>
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">{postCategoryLabel[post.category]}</Badge>
-            <span className="text-xs text-muted-foreground">
-              {new Date(post.date).toLocaleDateString("vi-VN")}
+            <Badge variant="secondary">{categoryLabel[post.category]}</Badge>
+            <span aria-hidden className="text-xs text-muted-foreground">
+              ·
             </span>
+            <time
+              dateTime={post.date}
+              className="text-xs text-muted-foreground"
+            >
+              {new Date(post.date).toLocaleDateString("vi-VN")}
+            </time>
           </div>
           <CardTitle className="text-base leading-snug">{post.title}</CardTitle>
           <CardDescription>{post.excerpt}</CardDescription>

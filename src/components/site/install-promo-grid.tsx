@@ -1,8 +1,12 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useInstallPromos } from "@/components/site/package-edits-provider";
-import type { InstallPromo, InstallPromoLine } from "@/lib/content";
-import { sanitizePostHtml } from "@/lib/post-body";
+import {
+  getInstallPromosByLine,
+  type InstallPromo,
+  type InstallPromoLine,
+} from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 type InstallPromoGridProps = {
@@ -17,39 +21,35 @@ export function InstallPromoGrid({
   className,
 }: InstallPromoGridProps) {
   const saved = useInstallPromos(line);
-  const promos = items ?? saved ?? [];
+  const promos = items ?? (saved?.length ? saved : getInstallPromosByLine(line));
   if (promos.length === 0) return null;
 
   return (
-    <div className={cn("grid gap-6 lg:grid-cols-2", className)}>
-      {promos.map((promo) => (
-        <article
-          key={promo.id}
-          id={`uu-dai-item-${promo.id}`}
-          className="scroll-mt-24 overflow-hidden rounded-xl border bg-background shadow-sm target:ring-2 target:ring-[#ee0033]"
-        >
-          {promo.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={promo.imageUrl}
-              alt=""
-              className="aspect-[1200/675] w-full object-cover"
-            />
-          ) : null}
-          <div className="space-y-2 px-5 py-4 text-sm">
-            <h3 className="text-lg font-semibold text-[#ee0033]">{promo.title}</h3>
-            {promo.description ? (
-              <p className="text-muted-foreground">{promo.description}</p>
-            ) : null}
-            {promo.content ? (
-              <div
-                className="leading-7 text-foreground [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_img]:my-3 [&_img]:max-w-full [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-3 [&_ul]:list-disc"
-                dangerouslySetInnerHTML={{ __html: sanitizePostHtml(promo.content) }}
-              />
-            ) : null}
+    <div
+      className={cn(
+        "rounded-[24px] border border-[#ee0033]/15 bg-gradient-to-br from-[#fff7f8] via-white to-[#ffe9ef] p-3 sm:p-4",
+        className
+      )}
+    >
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {promos.map((promo) => (
+          <div
+            key={promo.id}
+            id={`uu-dai-item-${promo.id}`}
+            className="flex scroll-mt-24 gap-2.5 rounded-2xl border border-[#ee0033]/10 bg-white px-3.5 py-3 shadow-[0_8px_20px_-16px_rgba(238,0,51,0.35)] target:ring-2 target:ring-[#ee0033]"
+          >
+            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#fff0f3]">
+              <Check className="size-3.5 text-[#ee0033]" strokeWidth={3} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-[#111]">{promo.title}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-[#666]">
+                {promo.description}
+              </p>
+            </div>
           </div>
-        </article>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }

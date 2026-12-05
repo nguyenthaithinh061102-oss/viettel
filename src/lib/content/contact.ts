@@ -2,11 +2,14 @@ import type { ContactInfo } from "@/lib/content/types";
 
 export const contactInfo: ContactInfo = {
   name: "Tư vấn Viettel địa bàn",
-  role: "Tư vấn miễn phí – Lắp đặt nhanh chóng",
-  phone: "0978 040 606",
-  zalo: "0978040606",
-  email: "",
-  areas: ["Xã / Ngoại thành", "Khu vực phủ sóng Viettel"],
+  role: "Đơn vị tư vấn lắp đặt Viettel (không phải tổng đài Viettel Group)",
+  phone: "0979 243 365",
+  zalo: "0979243365",
+  email: "tuvan@lapdatwifiviettelgiare.com",
+  areas: [
+    "Toàn quốc - kiểm tra phủ sóng theo địa chỉ lắp đặt",
+    "Hà Nội, Hải Phòng, Đà Nẵng, TP. Hồ Chí Minh, Cần Thơ và các tỉnh/thành khác",
+  ],
   intro:
-    "Tư vấn bảng giá Internet Viettel khu vực xã (ngoại thành), combo truyền hình App/Box, khảo sát và lắp đặt tận nơi. Hotline 0978.04.0606.",
+    "Website của đơn vị tư vấn lắp đặt Internet Fiber, Truyền hình và Camera Viettel trên toàn quốc. Số điện thoại bên dưới là số tư vấn viên - gửi địa chỉ để kiểm tra hạ tầng và báo giá trước khi thi công.",
 };

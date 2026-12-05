@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export default function AuthLayout({
@@ -9,11 +10,15 @@ export default function AuthLayout({
     <div className="flex min-h-screen flex-col bg-[#0b1220]">
       <header className="border-b border-white/10 px-4 py-4">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 text-white">
-            <span className="flex size-8 items-center justify-center rounded-md bg-[#ee0033] text-sm font-bold">
-              V
-            </span>
-            <span className="font-semibold">Viettel</span>
+          <Link href="/" className="flex items-center">
+            <Image
+              src="/brand/viettel-wordmark.png"
+              alt="Viettel"
+              width={150}
+              height={32}
+              className="h-8 w-auto"
+              priority
+            />
           </Link>
           <Link
             href="/"

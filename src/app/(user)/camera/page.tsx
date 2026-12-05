@@ -1,96 +1,100 @@
-import { BlurFade } from "@/components/landing/blur-fade";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
+import { PackageGrid } from "@/components/site/package-grid";
 import { PageHero } from "@/components/site/page-hero";
+import { PromoPostsSection } from "@/components/site/promo-posts-section";
 import {
-  StoredPackageList,
-  StoredPromoBlocks,
-} from "@/components/site/stored-catalog";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { getFaqsByCategory } from "@/lib/content";
-import { buildMetadata, keywordMap, serviceJsonLd } from "@/lib/seo";
+  getFaqsByCategory,
+  getPackagesByCategory,
+  getPostsByCategory,
+} from "@/lib/content";
+import { contactInfo } from "@/lib/content/contact";
+import { seedImages } from "@/lib/content/promo-images";
+import { buildMetadata, serviceJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Lắp camera Viettel",
-  description: `${keywordMap.camera.primary}: Cloud, xem từ điện thoại, khảo sát và lắp tận nơi. Hotline 0978.04.0606.`,
+  title: "Lắp camera Viettel từ 99.000đ/tháng – Khảo sát tận nơi",
+  description:
+    "Lắp camera Viettel Full HD, Cloud 7/15/30 ngày, xem từ điện thoại. Khảo sát và báo giá trước khi thi công tại TP.HCM. Số tư vấn viên: 0979.243.365.",
   path: "/camera",
+  imagePath: "/seed/camera-outdoor.jpg",
 });
 
 export default function CameraPage() {
+  const items = getPackagesByCategory("camera");
   const faqs = getFaqsByCategory("camera");
+  const promoPosts = getPostsByCategory("uu-dai").filter(
+    (post) => !post.title.startsWith("[Đã kết thúc]")
+  );
 
   return (
     <>
       <JsonLd
         data={serviceJsonLd({
-          name: "Camera Viettel",
+          name: "Lắp camera Viettel",
           description: metadata.description as string,
           path: "/camera",
           serviceType: "Security Camera",
         })}
       />
       <PageHero
-        title="Camera giám sát Viettel"
-        description="Có camera trong nhà và ngoài trời. Camera bán lẻ chưa có giá niêm yết. Combo Internet kèm camera có giá theo tháng ở bên dưới."
+        title="Lắp camera Viettel"
+        priceFrom="Từ 99.000đ/tháng"
+        benefits={[
+          "Full HD, cảnh báo chuyển động",
+          "Cloud 7 / 15 / 30 ngày tùy gói",
+          "Khảo sát vị trí và báo giá trước khi thi công",
+        ]}
+        imageSrc={seedImages.cameraLanding}
+        imageAlt="Camera giám sát Viettel"
+        imageLayout="illustration"
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Camera" },
         ]}
+        secondaryCta={{
+          label: "Kiểm tra địa chỉ lắp đặt",
+          href: "/khu-vuc",
+        }}
       />
-      <StoredPromoBlocks lines={["camera"]} />
-      <StoredPackageList category="camera" title="Combo Internet + camera" />
-      <section className="border-b py-8">
-        <div className="mx-auto w-full max-w-6xl px-4 text-sm text-muted-foreground sm:px-6">
-          Quảng cáo nêu Full HD, xoay 360° và nhận diện AI, chưa đủ căn cứ để
-          gán cho mọi mẫu. Cloud &quot;chỉ từ 12.000đ&quot; chưa rõ chu kỳ tính
-          phí. Camera chưa có giá thì không nằm trong danh mục sản phẩm.
-        </div>
-      </section>
-      <section className="py-14">
-        <div className="mx-auto grid w-full max-w-6xl gap-4 px-4 sm:px-6 md:grid-cols-3">
-          {[
-            {
-              title: "Trong nhà và ngoài trời",
-              description:
-                "Có loại gắn trong nhà và loại gắn ngoài trời. Camera bán lẻ chưa có mã và giá.",
-            },
-            {
-              title: "Cloud",
-              description:
-                "Combo tặng lưu 01 ngày khi dùng FTTH. Mức 12.000đ chưa rõ chu kỳ.",
-            },
-            {
-              title: "Lắp đặt",
-              description:
-                "Combo ghi phí hòa mạng 300.000đ/thuê bao. Camera lẻ liên hệ tư vấn.",
-            },
-          ].map((item, index) => (
-            <BlurFade key={item.title} delay={0.08 * (index + 1)}>
-              <Card className="h-full">
-                <CardHeader>
-                  <CardTitle>{item.title}</CardTitle>
-                  <CardDescription>{item.description}</CardDescription>
-                </CardHeader>
-              </Card>
-            </BlurFade>
-          ))}
-        </div>
-      </section>
-      <section className="border-t bg-muted/30 py-14">
+      <section className="bg-[#fff7f8]/60 py-10 sm:py-12">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <h2 className="mb-6 text-2xl font-semibold tracking-tight">
+          <div className="mb-6">
+            <h2 className="flex items-center gap-3 text-xl font-bold tracking-tight text-[#111] sm:text-2xl">
+              <span
+                aria-hidden
+                className="h-6 w-1 shrink-0 rounded-full bg-[#ee0033]"
+              />
+              Gói dịch vụ Camera
+            </h2>
+            <p className="mt-2 text-sm text-[#666]">
+              Giá theo tháng là phí dịch vụ/Cloud. Thiết bị, phí lắp và phụ kiện
+              báo sau khảo sát. Khu vực: {contactInfo.areas.join("; ")}.
+            </p>
+          </div>
+          <PackageGrid items={items} />
+        </div>
+      </section>
+
+      <PromoPostsSection
+        posts={promoPosts}
+        description="Bài viết ưu đãi còn hiệu lực hoặc điều kiện đóng trước - luôn xác nhận lại với tư vấn viên trước khi đăng ký."
+      />
+
+      <section className="border-t border-[#ee0033]/10 bg-[#fff7f8] py-10 sm:py-12">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <h2 className="mb-5 flex items-center gap-3 text-xl font-bold tracking-tight text-[#111] sm:mb-6 sm:text-2xl">
+            <span
+              aria-hidden
+              className="h-6 w-1 shrink-0 rounded-full bg-[#ee0033]"
+            />
             Câu hỏi về Camera
           </h2>
           <FaqAccordion items={faqs} />
         </div>
       </section>
-      <ContactCta title="Đăng ký lắp Camera" />
+      <ContactCta title={`Đăng ký lắp Camera - ${contactInfo.phone}`} />
     </>
   );
 }

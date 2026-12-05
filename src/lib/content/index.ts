@@ -7,8 +7,14 @@ import {
   wifi6InstallPromos,
   wifi7InstallPromos,
 } from "@/lib/content/install-promos";
+import { packageDisplayNames } from "@/lib/content/package-display-names";
 import { packages } from "@/lib/content/packages";
 import { posts } from "@/lib/content/posts";
+import {
+  getPackageImageUrl,
+  getPostImageUrl,
+  seedImages,
+} from "@/lib/content/promo-images";
 import type {
   FaqCategory,
   InstallPromo,
@@ -24,16 +30,29 @@ export {
   businessInstallPromos,
   contactInfo,
   faqs,
+  getPackageImageUrl,
+  getPostImageUrl,
   installPromos,
   packages,
   posts,
+  seedImages,
   wifi6InstallPromos,
   wifi7InstallPromos,
 };
 
-/** Landing: 3 gói cùng dòng Wi-Fi 7 (điều kiện lắp đặt thống nhất) */
+function withPackageImage(item: ServicePackage): ServicePackage {
+  return {
+    ...item,
+    imageUrl: item.imageUrl ?? getPackageImageUrl(item),
+  };
+}
+
+/**
+ * Landing signatures: one distinctive pack per service line -
+ * Internet shows Wi‑Fi 6 + Wi‑Fi 7 + Doanh nghiệp (not three of the same type).
+ */
 const LANDING_PACKAGE_SLUGS: Partial<Record<PackageCategory, string[]>> = {
-  internet: ["giga1", "giga2", "giga6"],
+  internet: ["netvt2-t", "giga1", "pro1"],
   "truyen-hinh": ["tv-basic", "tv-family", "tv-sport"],
   camera: ["camera-1", "camera-2", "camera-4"],
 };
@@ -84,7 +103,7 @@ const INTERNET_SERIES_ORDER: Omit<PackageGroup, "items">[] = [
     title: "Doanh nghiệp nhỏ · IP động",
     bannerLabel: "Doanh nghiệp nhỏ · IP động",
     description:
-      "PRO / MESHPRO — băng thông trong nước + quốc tế cam kết · giá đã gồm VAT · phí hòa mạng 300.000đ.",
+      "PRO / MESHPRO - băng thông trong nước + quốc tế cam kết · giá đã gồm VAT · phí hòa mạng 300.000đ.",
     promoLine: "business",
     showPromos: true,
   },
@@ -93,7 +112,7 @@ const INTERNET_SERIES_ORDER: Omit<PackageGroup, "items">[] = [
     title: "Doanh nghiệp vừa & lớn · IP tĩnh",
     bannerLabel: "Doanh nghiệp vừa & lớn · IP tĩnh",
     description:
-      "VIP / F-series — IP WAN tĩnh, Block IP · giá đã gồm VAT · phí hòa mạng 300.000đ.",
+      "VIP / F-series - IP WAN tĩnh, Block IP · giá đã gồm VAT · phí hòa mạng 300.000đ.",
     promoLine: "business",
     showPromos: false,
   },
@@ -102,22 +121,14 @@ const INTERNET_SERIES_ORDER: Omit<PackageGroup, "items">[] = [
 export function getPackagePromoLine(
   item: ServicePackage
 ): InstallPromoLine | null {
-  if (item.category === "truyen-hinh") return "tv";
-  if (item.category === "camera") return "camera";
   if (item.category !== "internet") return null;
-
   const series = item.internetPricing?.series ?? "";
-  const slug = item.slug;
-  if (slug.startsWith("moi-") && !series) return null;
   if (series.includes("Doanh nghiệp")) return "business";
   if (series.includes("Wi-Fi 7")) return "wifi7";
-  if (series.includes("Wi-Fi 6")) return "wifi6";
-  if (series.includes("Camera")) return "camera";
-  if (slug.startsWith("giga")) return "wifi7";
-  if (/^(pro\d|meshpro|vip\d|f\d)/.test(slug)) return "business";
-  if (slug.startsWith("netcb") || slug.startsWith("meshcb")) return "camera";
-  if (slug.startsWith("netvt") || slug.startsWith("meshvt")) return "wifi6";
-  return null;
+  if (series.includes("Wi-Fi 6") || item.internetPricing?.comboEntertainment) {
+    return "wifi6";
+  }
+  return "wifi6";
 }
 
 export function isWifi7Package(item: ServicePackage): boolean {
@@ -137,20 +148,24 @@ export function getInstallPromosByLine(
 ): InstallPromo[] {
   if (line === "wifi7") return wifi7InstallPromos;
   if (line === "business") return businessInstallPromos;
-  if (line === "wifi6") return wifi6InstallPromos;
-  return [];
+  return wifi6InstallPromos;
 }
 
 export function getPackagesByCategory(category: PackageCategory) {
-  return packages.filter((item) => item.category === category);
+  return packages
+    .filter((item) => item.category === category)
+    .map(withPackageImage);
 }
 
 export function getPackageBySlug(slug: string) {
-  return packages.find((item) => item.slug === slug);
+  const item = packages.find((pkg) => pkg.slug === slug);
+  return item ? withPackageImage(item) : undefined;
 }
 
 export function getPackageDisplayName(item: ServicePackage) {
-  return item.displayName || item.name;
+  return (
+    item.displayName ?? packageDisplayNames[item.slug] ?? item.name
+  );
 }
 
 /** ~3 gói cơ bản cho landing; trang danh mục mới hiện đủ */
@@ -179,7 +194,7 @@ export function getInternetPackageGroups(): PackageGroup[] {
 }
 
 export function getFeaturedPackages() {
-  return packages.filter((item) => item.highlight);
+  return packages.filter((item) => item.highlight).map(withPackageImage);
 }
 
 export function getAreaBySlug(slug: string) {
@@ -201,7 +216,7 @@ export function getFaqsByCategory(category?: FaqCategory) {
 
 export function getRelatedPackages(slug: string, limit = 3) {
   const current = getPackageBySlug(slug);
-  if (!current) return packages.slice(0, limit);
+  if (!current) return packages.slice(0, limit).map(withPackageImage);
   const sameSeries = current.internetPricing?.series;
   const related = packages.filter((item) => {
     if (item.category !== current.category || item.slug === slug) return false;
@@ -210,10 +225,13 @@ export function getRelatedPackages(slug: string, limit = 3) {
     }
     return true;
   });
-  if (related.length >= limit) return related.slice(0, limit);
+  if (related.length >= limit) {
+    return related.slice(0, limit).map(withPackageImage);
+  }
   return packages
     .filter(
       (item) => item.category === current.category && item.slug !== slug
     )
-    .slice(0, limit);
+    .slice(0, limit)
+    .map(withPackageImage);
 }

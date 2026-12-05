@@ -1,39 +1,22 @@
-"use client";
-
-import Link from "next/link";
-import { useSiteSettings } from "@/components/site/package-edits-provider";
+import { BlurFade } from "@/components/landing/blur-fade";
+import { trustPoints } from "@/lib/content/landing";
 
 export function DiscoverStrip() {
-  const settings = useSiteSettings();
-  const tel = settings.phone.replace(/\s/g, "");
-  const zalo = settings.zalo.replace(/\s/g, "");
-
   return (
-    <section className="bg-[#f5f6f8] py-3">
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white px-4 py-3 shadow-sm sm:px-5">
-          <p className="text-sm text-muted-foreground">
-            Miễn phí khảo sát tại địa bàn — gọi hotline hoặc chat Zalo để chốt
-            gói phù hợp nhà bạn.
-          </p>
-          <div className="flex flex-wrap gap-3 text-sm">
-            <Link
-              href={`tel:${tel}`}
-              className="font-medium text-[#0b1220] hover:text-[#ee0033]"
-            >
-              Gọi {settings.phone}
-            </Link>
-            <span className="text-border">|</span>
-            <Link
-              href={`https://zalo.me/${zalo}`}
-              target="_blank"
-              rel="noreferrer"
-              className="font-medium text-[#0b1220] hover:text-[#ee0033]"
-            >
-              Chat Zalo
-            </Link>
-          </div>
-        </div>
+    <section className="border-b border-line bg-surface">
+      <div className="mx-auto grid w-full max-w-[1264px] gap-4 px-5 py-8 md:grid-cols-3 md:gap-6 md:px-12 md:py-10">
+        {trustPoints.map((point, index) => (
+          <BlurFade key={point.title} delay={0.05 * (index + 1)}>
+            <div className="h-full">
+              <p className="text-sm font-semibold text-ink sm:text-base">
+                {point.title}
+              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-body">
+                {point.description}
+              </p>
+            </div>
+          </BlurFade>
+        ))}
       </div>
     </section>
   );

@@ -1,5 +1,5 @@
 /**
- * Keyword map — một primary keyword / URL (tránh cannibalization).
+ * Keyword map - một primary keyword / URL (tránh cannibalization).
  * Intent: transactional / commercial / informational / local.
  */
 export const keywordMap = {
@@ -34,22 +34,32 @@ export const keywordMap = {
   },
   camera: {
     path: "/camera",
-    primary: "lắp camera Viettel",
-    secondary: ["camera Cloud Viettel", "camera giám sát gia đình"],
+    primary: "Lắp camera Viettel",
+    secondary: [
+      "camera Cloud Viettel",
+      "camera giám sát gia đình",
+      "lắp camera TP.HCM",
+    ],
     intent: "commercial",
     schema: ["Service"],
   },
   areas: {
     path: "/khu-vuc",
-    primary: "lắp mạng Viettel theo khu vực",
-    secondary: ["Viettel địa bàn", "khảo sát lắp đặt tận nơi"],
+    primary: "lắp mạng Viettel toàn quốc",
+    secondary: [
+      "kiểm tra phủ sóng Viettel Fiber",
+      "khảo sát lắp đặt tận nơi",
+    ],
     intent: "local",
     schema: ["CollectionPage"],
   },
   contact: {
     path: "/lien-he",
     primary: "đăng ký lắp mạng Viettel",
-    secondary: ["tư vấn Viettel 0978.04.0606", "liên hệ lắp Internet"],
+    secondary: [
+      "số tư vấn viên Viettel 0979.243.365",
+      "liên hệ lắp Internet",
+    ],
     intent: "transactional",
     schema: ["ContactPage", "LocalBusiness"],
   },

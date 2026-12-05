@@ -1,4 +1,4 @@
-# Viettel Website (Static Export)
+# Viettel Website
 
 Website dịch vụ Viettel: Internet, Truyền hình, Camera, khu vực, tin tức/hỏi đáp và tư vấn lắp đặt.
 
@@ -6,11 +6,11 @@ Website dịch vụ Viettel: Internet, Truyền hình, Camera, khu vực, tin t�
 
 ## Công nghệ
 
-- **Next.js + TypeScript** — Framework (static export)
-- **Tailwind CSS + shadcn/ui** — UI
-- **Framer Motion** — Hiệu ứng landing
-- **Supabase Auth** — Đăng ký / đăng nhập (client-side)
-- **Vercel** — Deploy
+- **Next.js + TypeScript** - Framework (SSG trên Vercel)
+- **Tailwind CSS + shadcn/ui** - UI
+- **Framer Motion** - Hiệu ứng landing
+- **Supabase Auth** - Đăng ký / đăng nhập (client-side)
+- **Vercel** - Deploy
 
 ## Trang public
 
@@ -32,13 +32,21 @@ npm install
 npm run dev
 ```
 
-## Static export
+## Build
 
 ```bash
 npm run build
+npm start
 ```
 
-Thư mục `out/` chứa HTML/CSS/JS tĩnh.
+## Deploy (Vercel)
+
+Repo có `vercel.json` (framework Next.js). Trên dashboard:
+
+1. **Framework Preset:** Next.js  
+2. **Output Directory:** tắt Override (không dùng `out`)  
+3. Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`  
+4. Production Site URL ví dụ: `https://www.lapdatwifiviettelgiare.com`
 
 ## Authentication (Supabase)
 
