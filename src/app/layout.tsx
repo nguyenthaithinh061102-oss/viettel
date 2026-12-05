@@ -59,7 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${beVietnam.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col font-sans" suppressHydrationWarning>
+      <body className="min-h-full flex flex-col font-sans">
         <Providers>{children}</Providers>
       </body>
     </html>

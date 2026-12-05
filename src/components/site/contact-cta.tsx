@@ -1,8 +1,5 @@
-"use client";
-
 import Link from "next/link";
 import { Phone } from "lucide-react";
-import { useSiteSettings } from "@/components/site/package-edits-provider";
 import { Button } from "@/components/ui/button";
 import { contactInfo } from "@/lib/content";
 
@@ -15,9 +12,7 @@ export function ContactCta({
   title = "Cần tư vấn lắp đặt?",
   description = "Gọi hoặc nhắn Zalo để kiểm tra phủ sóng và nhận báo giá trong ngày.",
 }: ContactCtaProps) {
-  const settings = useSiteSettings();
-  const tel = settings.phone.replace(/\s/g, "");
-  const zalo = settings.zalo.replace(/\s/g, "");
+  const tel = contactInfo.phone.replace(/\s/g, "");
 
   return (
     <section className="relative overflow-hidden border-t border-[#ee0033]/10 bg-gradient-to-br from-[#fff7f8] via-white to-[#ffe9ef] py-10 sm:py-14">
@@ -45,7 +40,7 @@ export function ContactCta({
             Phụ trách:{" "}
             <span className="font-semibold text-[#111]">{contactInfo.name}</span>
             {" · "}
-            {settings.phone}
+            {contactInfo.phone}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -61,7 +56,7 @@ export function ContactCta({
             nativeButton={false}
             render={
               <Link
-                href={`https://zalo.me/${zalo}`}
+                href={`https://zalo.me/${contactInfo.zalo}`}
                 target="_blank"
                 rel="noopener noreferrer"
               />

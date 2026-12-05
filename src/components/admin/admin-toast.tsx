@@ -78,7 +78,7 @@ export function AdminToaster() {
   if (items.length === 0) return null;
 
   return (
-    <div className="pointer-events-none fixed top-4 right-4 z-[100] flex w-[min(100%-2rem,22rem)] flex-col gap-2">
+    <div className="pointer-events-none fixed right-4 bottom-4 z-[100] flex w-[min(100%-2rem,22rem)] flex-col gap-2">
       {items.map((item) => {
         const Icon = item.tone === "destructive" ? Trash2 : CheckCircle2;
         return (

@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { ArrowLeft } from "lucide-react";
-import { useAdminAccess } from "@/components/admin/admin-access";
 import { AdminImageField } from "@/components/admin/admin-image-field";
 import { AdminPreviewButton } from "@/components/admin/admin-preview-button";
 import { showSavePreview } from "@/components/admin/admin-save-preview";
@@ -23,16 +22,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getPackageDisplayName } from "@/lib/content";
-import type { PackageCategory, ServicePackage } from "@/lib/content/types";
+import type { ServicePackage } from "@/lib/content/types";
 import { getAdminTypeOptions } from "@/lib/data";
-import {
-  applyPackageEdit,
-  fetchPackageEdits,
-  packageEditErrorMessage,
-  savePackageEdit,
-  toPackageEdit,
-  type PackageEdit,
-} from "@/lib/package-edits";
 
 const categoryOptions = getAdminTypeOptions("package-category");
 
@@ -41,125 +32,27 @@ type PackageFormProps = {
 };
 
 export function PackageForm({ item }: PackageFormProps) {
-  const { canEdit } = useAdminAccess();
   const router = useRouter();
   const isEdit = Boolean(item);
-  const [source, setSource] = useState(item ?? null);
-  const [isCustom, setIsCustom] = useState(!item || item.slug.startsWith("moi-"));
-  const [ready, setReady] = useState(!item);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
   const initial = useMemo(
     () => ({
-      name: source?.name ?? "",
-      displayName: source ? getPackageDisplayName(source) : "",
-      category: source?.category ?? "internet",
-      price: source?.price ?? "",
-      priceNote: source?.priceNote ?? "",
-      headline: source?.headline ?? "",
-      equipment: source?.internetPricing?.equipment ?? "",
-      description: source?.description ?? "",
-      imageUrl: source?.imageUrl ?? "",
+      name: item?.name ?? "",
+      displayName: item ? getPackageDisplayName(item) : "",
+      category: item?.category ?? "internet",
+      price: item?.price ?? "",
+      priceNote: item?.priceNote ?? "",
+      headline: item?.headline ?? "",
+      installFee: item?.installFee ?? "",
+      promo: item?.promo ?? "",
+      description: item?.description ?? "",
+      imageUrl: item?.imageUrl ?? "/seed/wifi6-modem.jpg",
     }),
-    [source]
+    [item]
   );
-  const { values, setField, dirty, saved, setSaved } = useAdminFormState(
+  const { values, setField, dirty, saved } = useAdminFormState(
     initial,
-    `${source?.slug ?? "new-package"}-${ready}`
+    item?.slug ?? "new-package"
   );
-
-  useEffect(() => {
-    if (!item) return;
-    let mounted = true;
-
-    fetchPackageEdits().then(({ data, error: fetchError }) => {
-      if (!mounted) return;
-      if (fetchError) {
-        setError(packageEditErrorMessage(fetchError));
-        setReady(true);
-        return;
-      }
-      const edit = ((data ?? []) as PackageEdit[]).find(
-        (row) => row.slug === item.slug
-      );
-      setIsCustom(Boolean(edit?.details?.custom) || item.slug.startsWith("moi-"));
-      setSource(applyPackageEdit(item, edit));
-      setReady(true);
-    });
-
-    return () => {
-      mounted = false;
-    };
-  }, [item]);
-
-  async function persist() {
-    if (!dirty || pending) return;
-
-    setPending(true);
-    setError(null);
-
-    const category = values.category as PackageCategory;
-    const slug = source?.slug ?? `moi-${Date.now().toString(36)}`;
-    const next: ServicePackage = {
-      ...(source ?? {
-        slug,
-        features: [],
-        conditions: [],
-        highlight: false,
-      }),
-      slug,
-      category,
-      name: values.name.trim(),
-      displayName: values.displayName.trim() || values.name.trim(),
-      price: values.price.trim(),
-      priceNote: values.priceNote.trim(),
-      headline: values.headline.trim(),
-      installFee: source?.installFee ?? "",
-      promo: source?.promo ?? "",
-      description: values.description.trim(),
-      features: source?.features?.length
-        ? source.features
-        : [values.headline.trim(), values.equipment.trim()].filter(Boolean),
-      conditions: source?.conditions ?? [],
-      imageUrl: values.imageUrl.trim() || undefined,
-      internetPricing: {
-        equipment: values.equipment.trim(),
-        standalone:
-          source?.internetPricing?.standalone ||
-          (category === "truyen-hinh" ? "" : values.price.trim()),
-        areaZone:
-          source?.internetPricing?.areaZone || values.priceNote.trim(),
-        comboEntertainment: source?.internetPricing?.comboEntertainment,
-        comboPremium: source?.internetPricing?.comboPremium,
-        ipType: source?.internetPricing?.ipType,
-        internationalBandwidth: source?.internetPricing?.internationalBandwidth,
-        domesticBandwidth: source?.internetPricing?.domesticBandwidth,
-        deviceCount: source?.internetPricing?.deviceCount,
-        series: source?.internetPricing?.series,
-      },
-    };
-
-    const edit = toPackageEdit(next);
-    if (!source || isCustom) {
-      edit.details = {
-        ...edit.details,
-        custom: true,
-        category: category === "truyen-hinh" ? "tv" : category,
-      };
-    }
-
-    const { error: saveError } = await savePackageEdit(edit);
-    setPending(false);
-
-    if (saveError) {
-      setError(packageEditErrorMessage(saveError));
-      return;
-    }
-
-    setSaved(true);
-    toastSaved(isEdit, "gói cước");
-    router.push("/admin/packages");
-  }
 
   function openPreview() {
     const displayName =
@@ -173,28 +66,30 @@ export function PackageForm({ item }: PackageFormProps) {
       caption: displayName,
       imageUrl: values.imageUrl.trim(),
       slot: "card",
-      href:
-        values.category === "truyen-hinh"
-          ? "/truyen-hinh"
-          : values.category === "camera"
-            ? "/camera"
-            : "/internet",
-      hrefLabel: "Mở trang gói",
+      href: "/internet",
+      hrefLabel: "Mở trang Internet",
       package: {
         displayName,
         code: values.name.trim(),
         categoryLabel,
         price: values.price.trim(),
         headline: values.headline.trim(),
-        installFee: values.equipment.trim()
-          ? `Thiết bị: ${values.equipment.trim()}`
-          : "",
-        promo: values.priceNote.trim(),
+        installFee: values.installFee.trim(),
+        promo: values.promo.trim(),
         description: values.description.trim(),
         imageUrl: values.imageUrl.trim() || undefined,
       },
-      confirmLabel: dirty ? (pending ? "Đang lưu..." : isEdit ? "Lưu thay đổi" : "Thêm gói") : undefined,
-      onConfirm: dirty ? () => void persist() : undefined,
+      confirmLabel: dirty
+        ? isEdit
+          ? "Lưu thay đổi"
+          : "Thêm gói"
+        : undefined,
+      onConfirm: dirty
+        ? () => {
+            toastSaved(isEdit, "gói cước");
+            router.push("/admin/packages");
+          }
+        : undefined,
     });
   }
 
@@ -220,8 +115,7 @@ export function PackageForm({ item }: PackageFormProps) {
             {isEdit ? "Sửa gói cước" : "Thêm gói cước"}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Chỉ nhập mã, tên, giá, tốc độ và thiết bị. Phí hòa mạng, đóng trước
-            và quà tặng nhập ở mục Ưu đãi.
+            Xem trước thẻ gói trên website, rồi mới lưu.
           </p>
         </div>
       </div>
@@ -230,36 +124,26 @@ export function PackageForm({ item }: PackageFormProps) {
         <CardHeader>
           <CardTitle>Thông tin gói cước</CardTitle>
           <CardDescription>
-            Internet và truyền hình vào đây. Camera chỉ thêm khi là gói có giá
-            theo tháng. Chưa có giá thì ghi Liên hệ tư vấn, không ghi 0 đồng.
+            Cập nhật tên, giá và ưu đãi hiển thị trên website.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error ? (
-              <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-                {error}
-              </p>
-            ) : null}
-            <fieldset disabled={!canEdit} className="min-w-0 space-y-4 border-0 p-0">
+            <AdminImageField
+              id="pkg-image"
+              label="Ảnh gói cước"
+              slot="card"
+              value={values.imageUrl}
+              onChange={(value) => setField("imageUrl", value)}
+            />
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="pkg-category">Danh mục</Label>
-                <AdminSelect
-                  id="pkg-category"
-                  value={values.category}
-                  onValueChange={(value) => setField("category", value)}
-                  options={categoryOptions}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="pkg-name">Mã gói</Label>
+                <Label htmlFor="pkg-name">Tên gói</Label>
                 <Input
                   id="pkg-name"
                   name="name"
                   value={values.name}
                   onChange={(event) => setField("name", event.target.value)}
-                  placeholder="NetVT1"
                   required
                 />
               </div>
@@ -272,57 +156,65 @@ export function PackageForm({ item }: PackageFormProps) {
                   onChange={(event) =>
                     setField("displayName", event.target.value)
                   }
-                  placeholder="Internet 300 Mbps"
-                  required
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="pkg-price">Giá / tháng</Label>
+                <Label htmlFor="pkg-category">Danh mục</Label>
+                <AdminSelect
+                  id="pkg-category"
+                  value={values.category}
+                  onValueChange={(value) => setField("category", value)}
+                  options={categoryOptions}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="pkg-price">Giá</Label>
                 <Input
                   id="pkg-price"
                   name="price"
                   value={values.price}
                   onChange={(event) => setField("price", event.target.value)}
-                  placeholder="265.000đ/tháng"
                   required
                 />
-                <p className="text-xs text-muted-foreground">
-                  Ghi kèm cách tính nếu cần, ví dụ 265.000đ/tháng, 265.000
-                  đồng/tháng hoặc 265.000 VND/tháng.
-                </p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="pkg-price-note">Khu vực</Label>
+                <Label htmlFor="pkg-price-note">Ghi chú giá</Label>
                 <Input
                   id="pkg-price-note"
                   name="priceNote"
                   value={values.priceNote}
                   onChange={(event) => setField("priceNote", event.target.value)}
-                  placeholder="Ngoại thành 195.000đ · Nội thành 235.000đ"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="pkg-headline">Tốc độ hoặc hình thức</Label>
+                <Label htmlFor="pkg-headline">Tốc độ / headline</Label>
                 <Input
                   id="pkg-headline"
                   name="headline"
                   value={values.headline}
                   onChange={(event) => setField("headline", event.target.value)}
-                  placeholder="300 Mbps hoặc App TV360"
                 />
               </div>
-              <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="pkg-equipment">Thiết bị đi kèm</Label>
+              <div className="space-y-2">
+                <Label htmlFor="pkg-install">Phí / ưu đãi lắp đặt</Label>
                 <Input
-                  id="pkg-equipment"
-                  name="equipment"
-                  value={values.equipment}
-                  onChange={(event) => setField("equipment", event.target.value)}
-                  placeholder="1 modem WiFi 6"
+                  id="pkg-install"
+                  name="installFee"
+                  value={values.installFee}
+                  onChange={(event) => setField("installFee", event.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="pkg-promo">Ưu đãi kèm gói</Label>
+                <Input
+                  id="pkg-promo"
+                  name="promo"
+                  value={values.promo}
+                  onChange={(event) => setField("promo", event.target.value)}
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="pkg-description">Mô tả ngắn</Label>
+                <Label htmlFor="pkg-description">Mô tả</Label>
                 <Textarea
                   id="pkg-description"
                   name="description"
@@ -330,36 +222,25 @@ export function PackageForm({ item }: PackageFormProps) {
                   onChange={(event) =>
                     setField("description", event.target.value)
                   }
-                  rows={3}
-                  placeholder="Một câu về đối tượng dùng gói. Không dán cả bảng giá."
+                  rows={5}
                 />
               </div>
             </div>
-            <AdminImageField
-              id="pkg-image"
-              label="Ảnh (không bắt buộc)"
-              slot="card"
-              value={values.imageUrl}
-              onChange={(value) => setField("imageUrl", value)}
-            />
 
-            </fieldset>
             <div className="flex flex-wrap gap-2 pt-2">
-              {canEdit ? (
-                <AdminPreviewButton
-                  dirty={dirty && !pending && ready}
-                  saved={saved}
-                  allowWhenClean={ready && !pending}
-                  onClick={openPreview}
-                />
-              ) : null}
+              <AdminPreviewButton
+                dirty={dirty}
+                saved={saved}
+                allowWhenClean
+                onClick={openPreview}
+              />
               <Button
                 type="button"
                 variant="outline"
                 nativeButton={false}
                 render={<Link href="/admin/packages" />}
               >
-                Quay lại
+                Hủy
               </Button>
             </div>
           </form>

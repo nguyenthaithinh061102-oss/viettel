@@ -7,6 +7,7 @@ import {
   wifi6InstallPromos,
   wifi7InstallPromos,
 } from "@/lib/content/install-promos";
+import { packageDisplayNames } from "@/lib/content/package-display-names";
 import { packages } from "@/lib/content/packages";
 import { posts } from "@/lib/content/posts";
 import {
@@ -120,22 +121,14 @@ const INTERNET_SERIES_ORDER: Omit<PackageGroup, "items">[] = [
 export function getPackagePromoLine(
   item: ServicePackage
 ): InstallPromoLine | null {
-  if (item.category === "truyen-hinh") return "tv";
-  if (item.category === "camera") return "camera";
   if (item.category !== "internet") return null;
-
   const series = item.internetPricing?.series ?? "";
-  const slug = item.slug;
-  if (slug.startsWith("moi-") && !series) return null;
   if (series.includes("Doanh nghiệp")) return "business";
   if (series.includes("Wi-Fi 7")) return "wifi7";
-  if (series.includes("Wi-Fi 6")) return "wifi6";
-  if (series.includes("Camera")) return "camera";
-  if (slug.startsWith("giga")) return "wifi7";
-  if (/^(pro\d|meshpro|vip\d|f\d)/.test(slug)) return "business";
-  if (slug.startsWith("netcb") || slug.startsWith("meshcb")) return "camera";
-  if (slug.startsWith("netvt") || slug.startsWith("meshvt")) return "wifi6";
-  return null;
+  if (series.includes("Wi-Fi 6") || item.internetPricing?.comboEntertainment) {
+    return "wifi6";
+  }
+  return "wifi6";
 }
 
 export function isWifi7Package(item: ServicePackage): boolean {
@@ -155,8 +148,7 @@ export function getInstallPromosByLine(
 ): InstallPromo[] {
   if (line === "wifi7") return wifi7InstallPromos;
   if (line === "business") return businessInstallPromos;
-  if (line === "wifi6") return wifi6InstallPromos;
-  return [];
+  return wifi6InstallPromos;
 }
 
 export function getPackagesByCategory(category: PackageCategory) {
@@ -171,7 +163,9 @@ export function getPackageBySlug(slug: string) {
 }
 
 export function getPackageDisplayName(item: ServicePackage) {
-  return item.displayName || item.name;
+  return (
+    item.displayName ?? packageDisplayNames[item.slug] ?? item.name
+  );
 }
 
 /** ~3 gói cơ bản cho landing; trang danh mục mới hiện đủ */

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { Pencil } from "lucide-react";
-import { useAdminAccess } from "@/components/admin/admin-access";
 import { Button } from "@/components/ui/button";
 
 type AdminRowActionsProps = {
@@ -13,9 +12,6 @@ type AdminRowActionsProps = {
 };
 
 export function AdminRowActions({ onEdit, editHref }: AdminRowActionsProps) {
-  const { canEdit } = useAdminAccess();
-  if (!canEdit) return null;
-
   return (
     <div
       className="flex items-center justify-end"
