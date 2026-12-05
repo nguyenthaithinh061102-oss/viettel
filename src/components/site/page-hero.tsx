@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Check, Wifi } from "lucide-react";
 import { BlurFade } from "@/components/landing/blur-fade";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type Crumb = { label: string; href?: string };
@@ -265,24 +264,21 @@ export function PageHero({
             {hasPackages || secondaryCta ? (
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 {hasPackages && selected ? (
-                  <Button
-                    nativeButton={false}
-                    render={<Link href={selected.href} />}
-                    className="h-[52px] min-h-11 touch-manipulation rounded-[14px] bg-[linear-gradient(180deg,#ee2a3a_0%,#ee0033_48%,#c8101e_100%)] px-5 text-[15px] font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_14px_28px_-12px_rgba(238,0,51,0.45)] hover:bg-[linear-gradient(180deg,#ee2a3a_0%,#ee0033_48%,#c8101e_100%)] hover:brightness-[1.03]"
+                  <Link
+                    href={selected.href}
+                    className="inline-flex h-[52px] min-h-11 touch-manipulation items-center justify-center gap-1.5 rounded-[14px] bg-[linear-gradient(180deg,#ee2a3a_0%,#ee0033_48%,#c8101e_100%)] px-5 text-[15px] font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_14px_28px_-12px_rgba(238,0,51,0.45)] transition hover:brightness-[1.03]"
                   >
                     Đăng ký gói {selected.label}
                     <ArrowRight className="size-4" />
-                  </Button>
+                  </Link>
                 ) : null}
                 {secondaryCta ? (
-                  <Button
-                    nativeButton={false}
-                    render={<Link href={secondaryCta.href} />}
-                    variant="outline"
-                    className="h-[52px] min-h-11 touch-manipulation rounded-[14px] border-[#e3dede] bg-white px-5 text-[15px] font-bold text-[#1c1c1e] hover:border-[#ee0033]/45 hover:bg-[#fff1f2] hover:text-[#ee0033]"
+                  <Link
+                    href={secondaryCta.href}
+                    className="inline-flex h-[52px] min-h-11 touch-manipulation items-center justify-center rounded-[14px] border border-[#e3dede] bg-white px-5 text-[15px] font-bold text-[#1c1c1e] transition hover:border-[#ee0033]/45 hover:bg-[#fff1f2] hover:text-[#ee0033]"
                   >
                     {secondaryCta.label}
-                  </Button>
+                  </Link>
                 ) : null}
               </div>
             ) : null}
@@ -505,24 +501,21 @@ export function PageHero({
           {hasPackages || secondaryCta ? (
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               {hasPackages && selected ? (
-                <Button
-                  nativeButton={false}
-                  render={<Link href={selected.href} />}
-                  className="h-[52px] min-h-11 touch-manipulation rounded-[14px] bg-[linear-gradient(180deg,#ee2a3a_0%,#c8101e_48%,#a40b17_100%)] px-5 text-[15px] font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_14px_28px_-12px_rgba(200,16,30,0.55)] hover:bg-[linear-gradient(180deg,#ee2a3a_0%,#c8101e_48%,#a40b17_100%)] hover:brightness-[1.03]"
+                <Link
+                  href={selected.href}
+                  className="inline-flex h-[52px] min-h-11 touch-manipulation items-center justify-center gap-1.5 rounded-[14px] bg-[linear-gradient(180deg,#ee2a3a_0%,#ee0033_48%,#c8101e_100%)] px-5 text-[15px] font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_14px_28px_-12px_rgba(238,0,51,0.45)] transition hover:brightness-[1.03]"
                 >
                   Đăng ký gói {selected.label}
                   <ArrowRight className="size-4" />
-                </Button>
+                </Link>
               ) : null}
               {secondaryCta ? (
-                <Button
-                  nativeButton={false}
-                  render={<Link href={secondaryCta.href} />}
-                  variant="outline"
-                  className="h-[52px] min-h-11 touch-manipulation rounded-[14px] border-[#e3dede] bg-white px-5 text-[15px] font-bold text-[#1c1c1e] hover:border-[#c8101e]/45 hover:bg-[#fff1f2] hover:text-[#c8101e]"
+                <Link
+                  href={secondaryCta.href}
+                  className="inline-flex h-[52px] min-h-11 touch-manipulation items-center justify-center rounded-[14px] border border-[#e3dede] bg-white px-5 text-[15px] font-bold text-[#1c1c1e] transition hover:border-[#ee0033]/45 hover:bg-[#fff1f2] hover:text-[#ee0033]"
                 >
                   {secondaryCta.label}
-                </Button>
+                </Link>
               ) : null}
             </div>
           ) : null}

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CircleCheck, MapPin } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   getPackageDisplayName,
   getPackagePromoLine,
@@ -197,13 +196,12 @@ function CardShell({
         </p>
 
         <div className="mt-auto flex flex-col items-center pt-4">
-          <Button
-            nativeButton={false}
-            render={<Link href={`/lien-he?goi=${item.slug}`} />}
-            className="h-12 w-full rounded-2xl bg-[#ee0033] text-[16px] font-bold text-white shadow-[0_10px_22px_-12px_rgba(238,0,51,0.65)] transition hover:bg-[#c8101b] hover:brightness-[1.03] active:translate-y-px"
+          <Link
+            href={`/lien-he?goi=${item.slug}`}
+            className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-[linear-gradient(180deg,#ee2a3a_0%,#ee0033_48%,#c8101e_100%)] text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(238,0,51,0.65)] transition hover:brightness-[1.03] active:translate-y-px"
           >
             Đăng ký
-          </Button>
+          </Link>
           <Link
             href={`/goi-cuoc/${item.slug}`}
             className="mt-3 text-[14px] font-semibold text-[#555] transition hover:text-[#ee0033]"
