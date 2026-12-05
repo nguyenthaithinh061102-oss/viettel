@@ -40,7 +40,11 @@ export function ServiceChooser() {
                     alt={service.alt}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
-                    className="relative z-10 object-contain p-5 transition duration-500 group-hover:scale-[1.04] sm:p-7"
+                    className={
+                      service.category === "internet"
+                        ? "relative z-10 scale-[1.14] object-contain p-2 transition duration-500 group-hover:scale-[1.18] sm:p-3"
+                        : "relative z-10 object-contain p-5 transition duration-500 group-hover:scale-[1.04] sm:p-7"
+                    }
                   />
                 </div>
 

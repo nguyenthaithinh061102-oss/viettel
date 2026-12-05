@@ -86,7 +86,7 @@ export const homeServiceTiles: HomeServiceTile[] = [
     blurb: "Fiber Wi‑Fi 6 / 7 cho nhà ở và doanh nghiệp.",
     bullets: ["Tốc độ theo từng gói", "Lắp tận nơi", "Có combo truyền hình"],
     image: seedImages.wifiLanding,
-    alt: "Modem Wi‑Fi Viettel cho Internet Fiber",
+    alt: "Modem Wi‑Fi 6 Viettel cho Internet Fiber",
   },
   {
     href: "/truyen-hinh",

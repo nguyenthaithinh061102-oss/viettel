@@ -4,8 +4,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
-  /* Viettel red - keep in sync with explicit #ee0033 used where tw-merge needs certainty */
+/* Site tokens as real theme vars (utilities: bg-brand, text-ink, …).
+   Kept outside @theme inline so Turbopack reliably emits the classes. */
+@theme {
   --color-brand: #ee0033;
   --color-brand-hover: #c8101b;
   --color-brand-soft: #fff5f5;
@@ -13,6 +14,9 @@
   --color-surface: #f5f6f8;
   --color-line: #e3e5e9;
   --color-body: #4b5563;
+}
+
+@theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);

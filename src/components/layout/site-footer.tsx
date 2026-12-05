@@ -6,7 +6,7 @@ import { siteConfig } from "@/lib/seo/config";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/10 bg-ink text-white">
+    <footer className="border-t border-white/10 bg-[#14181f] text-white">
       <div className="mx-auto grid w-full max-w-[1264px] gap-8 px-5 py-12 md:grid-cols-4 md:px-12">
         <div className="md:col-span-1">
           <div className="mb-3">

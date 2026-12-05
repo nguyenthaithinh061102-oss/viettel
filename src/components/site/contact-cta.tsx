@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Phone } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { contactInfo } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
@@ -24,19 +23,19 @@ export function ContactCta({
       className={cn(
         "relative overflow-hidden border-t py-12 sm:py-16",
         isBrand
-          ? "border-brand bg-brand text-white"
-          : "border-line bg-gradient-to-br from-brand-soft via-white to-surface"
+          ? "border-[#ee0033] bg-[#ee0033] text-white"
+          : "border-[#e3e5e9] bg-gradient-to-br from-[#fff5f5] via-white to-[#f5f6f8]"
       )}
     >
       {!isBrand ? (
         <>
           <div
             aria-hidden
-            className="pointer-events-none absolute -top-16 right-0 size-56 rounded-full bg-brand/10 blur-3xl"
+            className="pointer-events-none absolute -top-16 right-0 size-56 rounded-full bg-[#ee0033]/10 blur-3xl"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute -bottom-20 left-8 size-48 rounded-full bg-brand/10 blur-3xl"
+            className="pointer-events-none absolute -bottom-20 left-8 size-48 rounded-full bg-[#ee0033]/10 blur-3xl"
           />
         </>
       ) : null}
@@ -46,7 +45,7 @@ export function ContactCta({
           <p
             className={cn(
               "mb-2 text-[11px] font-semibold tracking-wide uppercase",
-              isBrand ? "text-white/80" : "text-brand"
+              isBrand ? "text-white/80" : "text-[#ee0033]"
             )}
           >
             Hỗ trợ
@@ -54,7 +53,7 @@ export function ContactCta({
           <h2
             className={cn(
               "text-xl font-bold tracking-tight sm:text-2xl",
-              isBrand ? "text-white" : "text-ink"
+              isBrand ? "text-white" : "text-[#14181f]"
             )}
           >
             {title}
@@ -62,7 +61,7 @@ export function ContactCta({
           <p
             className={cn(
               "mt-2 max-w-xl text-sm sm:text-base",
-              isBrand ? "text-white/90" : "text-body"
+              isBrand ? "text-white/90" : "text-[#4b5563]"
             )}
           >
             {description}
@@ -70,14 +69,14 @@ export function ContactCta({
           <p
             className={cn(
               "mt-3 text-sm",
-              isBrand ? "text-white/85" : "text-body"
+              isBrand ? "text-white/85" : "text-[#4b5563]"
             )}
           >
             Phụ trách:{" "}
             <span
               className={cn(
                 "font-semibold",
-                isBrand ? "text-white" : "text-ink"
+                isBrand ? "text-white" : "text-[#14181f]"
               )}
             >
               {contactInfo.name}
@@ -87,47 +86,42 @@ export function ContactCta({
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Button
-            nativeButton={false}
-            render={<Link href={`tel:${tel}`} />}
-            className={
+          <Link
+            href={`tel:${tel}`}
+            className={cn(
+              "inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition",
               isBrand
-                ? "bg-white text-brand hover:bg-white/90"
-                : "bg-brand text-white hover:bg-brand-hover"
-            }
+                ? "bg-white text-[#ee0033] shadow-sm hover:bg-white/90"
+                : "bg-[linear-gradient(180deg,#ee2a3a_0%,#ee0033_48%,#c8101e_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(238,0,51,0.55)] hover:brightness-[1.03]"
+            )}
           >
             <Phone className="size-4" />
             Gọi ngay
-          </Button>
-          <Button
-            nativeButton={false}
-            render={
-              <Link
-                href={`https://zalo.me/${contactInfo.zalo}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-            variant="outline"
-            className={
+          </Link>
+          <Link
+            href={`https://zalo.me/${contactInfo.zalo}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              "inline-flex h-10 items-center justify-center rounded-lg border px-4 text-sm font-semibold transition",
               isBrand
                 ? "border-white/40 bg-transparent text-white hover:bg-white/10"
-                : "border-line bg-white text-ink hover:border-brand/40 hover:bg-brand-soft hover:text-brand"
-            }
+                : "border-[#e3e5e9] bg-white text-[#14181f] hover:border-[#ee0033]/40 hover:bg-[#fff5f5] hover:text-[#ee0033]"
+            )}
           >
             Chat Zalo
-          </Button>
-          <Button
-            nativeButton={false}
-            render={<Link href="/lien-he" />}
-            className={
+          </Link>
+          <Link
+            href="/lien-he"
+            className={cn(
+              "inline-flex h-10 items-center justify-center rounded-lg px-4 text-sm font-semibold text-white transition",
               isBrand
-                ? "bg-ink text-white hover:bg-ink/90"
-                : "bg-ink text-white hover:bg-ink/90"
-            }
+                ? "bg-[#14181f] hover:bg-[#14181f]/90"
+                : "bg-[#14181f] hover:bg-[#14181f]/90"
+            )}
           >
             Form tư vấn
-          </Button>
+          </Link>
         </div>
       </div>
     </section>
