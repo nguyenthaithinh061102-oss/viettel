@@ -1,6 +1,7 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
+import { useAdminAccess } from "@/components/admin/admin-access";
 import { Button } from "@/components/ui/button";
 
 type AdminBulkDeleteButtonProps = {
@@ -12,7 +13,8 @@ export function AdminBulkDeleteButton({
   count,
   onClick,
 }: AdminBulkDeleteButtonProps) {
-  if (count === 0) return null;
+  const { canEdit } = useAdminAccess();
+  if (!canEdit || count === 0) return null;
 
   return (
     <Button type="button" variant="destructive" onClick={onClick}>

@@ -3,9 +3,10 @@ import type { ServicePackage } from "@/lib/content";
 
 type PackageGridProps = {
   items: ServicePackage[];
+  detailHref?: (item: ServicePackage) => string;
 };
 
-export function PackageGrid({ items }: PackageGridProps) {
+export function PackageGrid({ items, detailHref }: PackageGridProps) {
   if (items.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">Chưa có gói cước trong nhóm này.</p>
@@ -13,9 +14,13 @@ export function PackageGrid({ items }: PackageGridProps) {
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
       {items.map((item) => (
-        <PackageCard key={item.slug} item={item} />
+        <PackageCard
+          key={item.slug}
+          item={item}
+          detailHref={detailHref?.(item)}
+        />
       ))}
     </div>
   );

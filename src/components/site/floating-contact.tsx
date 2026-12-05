@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { MessageCircle, Phone } from "lucide-react";
-import { contactInfo } from "@/lib/content";
+import { usePublicContact } from "@/components/site/package-edits-provider";
 
 export function FloatingContact() {
+  const contactInfo = usePublicContact();
   const tel = contactInfo.phone.replace(/\s/g, "");
 
   return (
-    <div className="fixed right-4 bottom-4 z-40 hidden flex-col gap-2 md:right-6 md:bottom-6 md:flex">
+    <div className="fixed right-4 bottom-4 z-40 hidden flex-col gap-2 md:right-6 md:bottom-6 lg:flex">
       <Link
         href={`tel:${tel}`}
         className="flex size-12 items-center justify-center rounded-full bg-[#ee0033] text-white shadow-lg transition hover:bg-[#d4002d]"

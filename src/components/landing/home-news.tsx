@@ -1,9 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BlurFade } from "@/components/landing/blur-fade";
 import { SectionShell } from "@/components/landing/section-shell";
+import { usePublicPosts } from "@/components/site/package-edits-provider";
 import { Button } from "@/components/ui/button";
 import type { Post } from "@/lib/content";
+import { articleHref } from "@/lib/post-href";
 
 const categoryLabel = {
   "tu-van": "Tư vấn",
@@ -24,7 +28,8 @@ function formatDate(date: string) {
 }
 
 export function HomeNews({ posts }: HomeNewsProps) {
-  const [featured, ...rest] = posts;
+  const live = usePublicPosts();
+  const [featured, ...rest] = (live && live.length > 0 ? live : posts).slice(0, 3);
   if (!featured) return null;
 
   return (
@@ -48,7 +53,7 @@ export function HomeNews({ posts }: HomeNewsProps) {
       <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr] lg:gap-5">
         <BlurFade delay={0.05}>
           <Link
-            href={`/tin-tuc/${featured.slug}`}
+            href={articleHref(featured.slug)}
             className="group relative flex h-full min-h-[240px] flex-col overflow-hidden rounded-2xl border border-line bg-white sm:min-h-[280px]"
           >
             {featured.imageUrl ? (
@@ -57,6 +62,9 @@ export function HomeNews({ posts }: HomeNewsProps) {
                 <img
                   src={featured.imageUrl}
                   alt=""
+                  loading="lazy"
+                  width={1200}
+                  height={675}
                   className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-[1.03]"
                 />
                 <div
@@ -80,7 +88,7 @@ export function HomeNews({ posts }: HomeNewsProps) {
               <h3 className="mt-3 text-xl font-bold tracking-tight text-ink sm:text-2xl">
                 {featured.title}
               </h3>
-              <p className="mt-2 line-clamp-2 text-sm text-body sm:text-base">
+              <p className="mt-2 line-clamp-2 text-base text-body">
                 {featured.excerpt}
               </p>
               <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
@@ -95,7 +103,7 @@ export function HomeNews({ posts }: HomeNewsProps) {
           {rest.map((post, index) => (
             <BlurFade key={post.slug} delay={0.06 * (index + 1)}>
               <Link
-                href={`/tin-tuc/${post.slug}`}
+                href={articleHref(post.slug)}
                 className="group flex gap-3 border-b border-line px-4 py-4 transition last:border-b-0 hover:bg-white sm:gap-4 sm:px-5"
               >
                 <div className="min-w-0 flex-1">
@@ -106,10 +114,10 @@ export function HomeNews({ posts }: HomeNewsProps) {
                     <span>·</span>
                     <span>{formatDate(post.date)}</span>
                   </div>
-                  <h3 className="mt-1.5 text-sm font-semibold leading-snug text-ink transition group-hover:text-brand sm:text-base">
+                  <h3 className="mt-1.5 text-base font-semibold leading-snug text-ink transition group-hover:text-brand">
                     {post.title}
                   </h3>
-                  <p className="mt-1 line-clamp-2 text-xs text-body sm:text-sm">
+                  <p className="mt-1 line-clamp-2 text-base text-body sm:text-sm">
                     {post.excerpt}
                   </p>
                 </div>

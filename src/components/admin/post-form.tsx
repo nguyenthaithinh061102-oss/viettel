@@ -22,6 +22,7 @@ import { articleHref } from "@/lib/post-href";
 import { getSiteUrl } from "@/lib/seo/config";
 import {
   markdownToHtml,
+  postTableClass,
   sanitizePostHtml,
   slugifyTitle,
   textToHtml,
@@ -509,7 +510,7 @@ export function PostForm({ slug }: PostFormProps) {
                 <h1 className="text-2xl font-semibold">{draft.title || "Chưa có tiêu đề"}</h1>
                 {draft.excerpt ? <p className="mt-2 text-sm text-muted-foreground">{draft.excerpt}</p> : null}
                 <div
-                  className="mt-4 text-sm leading-7 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_img]:my-3 [&_img]:max-w-full [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-3 [&_ul]:list-disc"
+                  className={`mt-4 text-sm leading-7 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_img]:my-3 [&_img]:max-w-full [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-3 [&_ul]:list-disc ${postTableClass}`}
                   dangerouslySetInnerHTML={{
                     __html: previewHtml || "<p>Chưa có nội dung.</p>",
                   }}

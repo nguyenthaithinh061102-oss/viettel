@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PageHero } from "@/components/site/page-hero";
 import { Badge } from "@/components/ui/badge";
 import { postCategoryLabel, type Post } from "@/lib/content/types";
-import { looksLikeHtml, sanitizePostHtml } from "@/lib/post-body";
+import { looksLikeHtml, postTableClass, sanitizePostHtml } from "@/lib/post-body";
 import { postSlugMatches } from "@/lib/post-href";
 import { fetchPublishedPosts, type SitePost } from "@/lib/site-posts";
 
@@ -79,7 +79,7 @@ export function PostArticle({ slug, fallback = null }: PostArticleProps) {
           {imageUrl ? (
             <div className="mb-8 overflow-hidden rounded-xl bg-[#fff7f8] ring-1 ring-[#ee0033]/10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={imageUrl} alt={title} className="aspect-[1200/675] w-full object-cover" />
+              <img src={imageUrl} alt={title} width={1200} height={675} loading="lazy" className="aspect-[1200/675] w-full object-cover" />
             </div>
           ) : null}
           <div className="mb-6 flex flex-wrap items-center gap-2">
@@ -92,7 +92,7 @@ export function PostArticle({ slug, fallback = null }: PostArticleProps) {
           </div>
           {html ? (
             <div
-              className="text-base leading-relaxed text-foreground/90 [&_a]:underline [&_h2]:mt-6 [&_h2]:text-2xl [&_h2]:font-semibold [&_img]:my-4 [&_img]:max-w-full [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-4 [&_ul]:list-disc"
+              className={`text-base leading-relaxed text-foreground/90 [&_a]:underline [&_h2]:mt-6 [&_h2]:text-2xl [&_h2]:font-semibold [&_img]:my-4 [&_img]:max-w-full [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-4 [&_ul]:list-disc ${postTableClass}`}
               dangerouslySetInnerHTML={{ __html: sanitizePostHtml(content) }}
             />
           ) : (

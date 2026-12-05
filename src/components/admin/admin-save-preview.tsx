@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Eye, ExternalLink, ImageIcon, Pencil, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,8 @@ import {
   ADMIN_IMAGE_SLOTS,
   type AdminImageSlot,
 } from "@/lib/admin-image-slots";
+import { PackageCard } from "@/components/site/package-card";
+import type { ServicePackage } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 
 export type ArticlePreviewContent = {
@@ -38,6 +40,8 @@ export type PackagePreviewContent = {
   promo: string;
   description: string;
   imageUrl?: string;
+  /** Thẻ công khai thật, để xem trước khớp trang gói. */
+  model?: ServicePackage;
 };
 
 export type ProductPreviewContent = {
@@ -175,60 +179,23 @@ function ArticlePreview({ article }: { article: ArticlePreviewContent }) {
 }
 
 function PackagePreview({ item }: { item: PackagePreviewContent }) {
-  const bullets = [
-    item.headline ? `Tốc độ: ${item.headline}` : null,
-    item.installFee || null,
-    item.promo || null,
-  ].filter(Boolean) as string[];
+  const frame = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (frame.current) frame.current.scrollTop = 0;
+  }, [item.model?.slug, item.model?.name]);
+
+  if (!item.model) return null;
 
   return (
-    <ScrollFrame className="bg-[#f5f6f8] p-4 sm:p-5">
-      <p className="mb-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        Thẻ gói trên website
-      </p>
-      <div className="overflow-hidden rounded-xl border bg-white shadow-sm">
-        {item.imageUrl ? (
-          <div className="aspect-[16/10] bg-[#fff7f8]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={item.imageUrl}
-              alt={item.displayName}
-              className="size-full object-cover"
-            />
-          </div>
-        ) : null}
-        <div className="space-y-2 p-4">
-          <Badge variant="secondary" className="w-fit">
-            {item.categoryLabel}
-          </Badge>
-          <h3 className="text-lg font-semibold leading-snug">
-            {item.displayName || "Chưa đặt tên"}
-          </h3>
-          {item.code && item.code !== item.displayName ? (
-            <p className="text-xs text-muted-foreground">Mã gói: {item.code}</p>
-          ) : null}
-          <p className="text-2xl font-semibold text-[#ee0033]">
-            {item.price || "-"}
-          </p>
-          {item.description ? (
-            <p className="text-sm text-muted-foreground">{item.description}</p>
-          ) : null}
-          <ul className="space-y-1.5 text-sm text-muted-foreground">
-            {bullets.map((bullet) => (
-              <li key={bullet}>• {bullet}</li>
-            ))}
-          </ul>
-          <div className="flex flex-col gap-2 pt-2">
-            <div className="rounded-lg bg-[#ee0033] px-3 py-2 text-center text-sm font-medium text-white">
-              Tư vấn gói này
-            </div>
-            <div className="rounded-lg px-3 py-2 text-center text-sm text-muted-foreground">
-              Chi tiết
-            </div>
-          </div>
-        </div>
+    <div
+      ref={frame}
+      className="max-h-[min(72vh,44rem)] overflow-y-auto bg-white px-3 py-2"
+    >
+      <div className="mx-auto w-full max-w-[380px] [&_article]:hover:translate-y-0 [&_article]:hover:shadow-none">
+        <PackageCard item={item.model} preview />
       </div>
-    </ScrollFrame>
+    </div>
   );
 }
 
@@ -261,7 +228,7 @@ function ProductPreview({ item }: { item: ProductPreviewContent }) {
             {item.description || "Chưa có mô tả"}
           </p>
           <p className="text-xl font-semibold text-[#ee0033]">
-            {item.price || "-"}
+            {item.price || "—"}
           </p>
         </div>
       </div>
@@ -358,7 +325,7 @@ function SettingsPreview({ item }: { item: SettingsPreviewContent }) {
           </div>
           <div className="space-y-1 border-t px-3 py-2.5">
             <p className="truncate text-[11px] text-muted-foreground uppercase">
-              viettel.example
+              Website
             </p>
             <p className="truncate text-sm font-semibold">
               {item.siteName || "Viettel"}
@@ -377,7 +344,7 @@ function CoverImage({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="overflow-hidden rounded-lg bg-[#fff7f8] ring-1 ring-[#ee0033]/10">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} className="aspect-[16/9] w-full object-cover" />
+      <img src={src} alt={alt} className="aspect-[1200/675] w-full object-cover" />
     </div>
   );
 }
@@ -410,7 +377,7 @@ function PreviewStage({
         </div>
         <div className="space-y-1 border-t px-3 py-2.5">
           <p className="truncate text-[11px] text-muted-foreground uppercase">
-            viettel.example
+            Website
           </p>
           <p className="truncate text-sm font-semibold">
             {caption || "Xem trước chia sẻ mạng xã hội"}
@@ -536,9 +503,9 @@ export function AdminSavePreviewHost() {
           <DialogTitle>{item?.headline ?? "Xem trước"}</DialogTitle>
           <DialogDescription>
             {isRich
-              ? "Bố cục giống giao diện công khai - kiểm tra rồi lưu hoặc chỉnh sửa."
+              ? "Bố cục giống giao diện công khai — kiểm tra rồi lưu hoặc chỉnh sửa."
               : canConfirm
-                ? "Kiểm tra ảnh đã ổn chưa. Hài lòng thì lưu - chưa ổn thì chỉnh sửa tiếp."
+                ? "Kiểm tra ảnh đã ổn chưa. Hài lòng thì lưu — chưa ổn thì chỉnh sửa tiếp."
                 : "Xem ảnh sẽ hiển thị thế nào trên giao diện."}
           </DialogDescription>
         </DialogHeader>

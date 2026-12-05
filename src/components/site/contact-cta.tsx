@@ -1,6 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { Phone } from "lucide-react";
-import { contactInfo } from "@/lib/content";
+import { usePublicContact } from "@/components/site/package-edits-provider";
 import { cn } from "@/lib/utils";
 
 type ContactCtaProps = {
@@ -15,6 +17,7 @@ export function ContactCta({
   description = "Gọi hoặc nhắn Zalo để kiểm tra phủ sóng và nhận báo giá trong ngày.",
   variant = "soft",
 }: ContactCtaProps) {
+  const contactInfo = usePublicContact();
   const tel = contactInfo.phone.replace(/\s/g, "");
   const isBrand = variant === "brand";
 
@@ -40,11 +43,11 @@ export function ContactCta({
         </>
       ) : null}
 
-      <div className="relative mx-auto flex w-full max-w-[1264px] flex-col gap-6 px-5 sm:flex-row sm:items-center sm:justify-between md:px-12">
+      <div className="relative mx-auto flex w-full max-w-[1264px] flex-col gap-6 px-5 md:flex-row md:items-center md:justify-between md:px-12">
         <div>
           <p
             className={cn(
-              "mb-2 text-[11px] font-semibold tracking-wide uppercase",
+              "mb-2 text-base font-semibold tracking-wide uppercase",
               isBrand ? "text-white/80" : "text-[#ee0033]"
             )}
           >
@@ -60,7 +63,7 @@ export function ContactCta({
           </h2>
           <p
             className={cn(
-              "mt-2 max-w-xl text-sm sm:text-base",
+              "mt-2 max-w-xl text-base",
               isBrand ? "text-white/90" : "text-[#4b5563]"
             )}
           >
@@ -68,7 +71,7 @@ export function ContactCta({
           </p>
           <p
             className={cn(
-              "mt-3 text-sm",
+              "mt-3 text-sm max-md:text-base",
               isBrand ? "text-white/85" : "text-[#4b5563]"
             )}
           >

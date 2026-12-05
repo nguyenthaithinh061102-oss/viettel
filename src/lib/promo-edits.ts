@@ -51,6 +51,7 @@ function toAdminPromo(
     description: item.description,
     group,
     imageUrl: item.imageUrl ?? "",
+    content: item.content ?? "",
     createdAt: updatedAt,
     updatedAt,
   };
@@ -116,6 +117,7 @@ export async function saveAdminPromo(item: AdminPromo, previousGroup?: AdminProm
         title: row.title,
         description: row.description,
         imageUrl: row.imageUrl,
+        content: row.content ?? "",
       }))
     );
     if (saved.error) {
@@ -143,6 +145,7 @@ export async function deleteAdminPromos(items: AdminPromo[]) {
         title: row.title,
         description: row.description,
         imageUrl: row.imageUrl,
+        content: row.content ?? "",
       }))
     );
     if (saved.error) {

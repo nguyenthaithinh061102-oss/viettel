@@ -80,6 +80,7 @@ export function ForgotPasswordForm() {
           id="forgot-email"
           name="email"
           type="email"
+          inputMode="email"
           autoComplete="email"
           required
           value={email}

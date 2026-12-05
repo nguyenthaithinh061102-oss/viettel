@@ -3,10 +3,17 @@ import type { ServicePackage } from "@/lib/content/types";
 const areaXa = "Xã (Ngoại thành)";
 
 const internetConditions = [
-  "Áp dụng địa bàn xã / ngoại thành theo bảng giá Viettel",
-  "Giá đã bao gồm VAT theo công bố tại thời điểm tư vấn",
-  "Combo truyền hình: lựa chọn App hoặc Box theo nhu cầu",
-  "Ưu đãi lắp đặt khi đóng trước 6 hoặc 12 tháng",
+  "Giá ngoại thành và nội thành theo bảng đơn lẻ, đã gồm VAT",
+  "Phí hòa mạng lắp đặt 300.000đ/thuê bao",
+  "Đóng 12 tháng tặng 1 tháng sử dụng. Đóng 6 tháng không tặng cước",
+  "Combo truyền hình: lựa chọn App hoặc Box theo nhu cầu, giá combo áp dụng ngoại thành",
+];
+
+const smokeGiftConditions = [
+  "Tặng cảm biến khói khi nâng cấp gói, khu vực Hà Nội và TP. Hồ Chí Minh",
+  "Bảo dưỡng cảm biến 12 tháng/lần. Bảo hành lỗi nhà sản xuất 24 tháng",
+  "Cảnh báo tại chỗ và từ xa, có ứng dụng quản lý thiết bị",
+  "Tặng bảo hiểm cháy nổ, quyền lợi đến 200 triệu đồng. Kết thúc khi ngừng Internet Viettel",
 ];
 
 const wifi7Conditions = [
@@ -29,9 +36,10 @@ export const packages: ServicePackage[] = [
     category: "internet",
     name: "NETVT01_T",
     price: "195.000đ/tháng",
-    priceNote: "FTTH đơn lẻ · khu vực xã/ngoại thành",
+    priceNote:
+      "Ngoại thành 195.000đ · Nội thành 235.000đ. Giá combo truyền hình chỉ áp dụng ngoại thành.",
     headline: "300 Mbps",
-    installFee: "Ưu đãi khi đóng trước 6–12 tháng",
+    installFee: "Phí hòa mạng 300.000đ",
     promo: "ONT WiFi 6",
     highlight: true,
     description:
@@ -57,9 +65,10 @@ export const packages: ServicePackage[] = [
     category: "internet",
     name: "NETVT2_T",
     price: "240.000đ/tháng",
-    priceNote: "FTTH đơn lẻ · khu vực xã/ngoại thành",
+    priceNote:
+      "Ngoại thành 240.000đ · Nội thành 265.000đ. Giá combo truyền hình chỉ áp dụng ngoại thành.",
     headline: "500Mbps – 1Gbps",
-    installFee: "Ưu đãi khi đóng trước 6–12 tháng",
+    installFee: "Phí hòa mạng 300.000đ",
     promo: "Tốc độ cao tới 1Gbps",
     highlight: true,
     description:
@@ -68,9 +77,10 @@ export const packages: ServicePackage[] = [
       "Băng thông 500Mbps – 1Gbps",
       "Thiết bị: ONT WiFi 6",
       "Địa bàn: Xã (Ngoại thành)",
+      "Tặng 1 cảm biến khói · Hà Nội và TP. Hồ Chí Minh",
       "Combo TV Giải trí / Đẳng cấp",
     ],
-    conditions: internetConditions,
+    conditions: [...internetConditions, ...smokeGiftConditions],
     internetPricing: {
       areaZone: areaXa,
       equipment: "ONT WiFi 6",
@@ -85,9 +95,10 @@ export const packages: ServicePackage[] = [
     category: "internet",
     name: "MESHVT1_T",
     price: "210.000đ/tháng",
-    priceNote: "FTTH đơn lẻ · kèm 1 Mesh",
+    priceNote:
+      "Ngoại thành 210.000đ · Nội thành 255.000đ. Giá combo truyền hình chỉ áp dụng ngoại thành.",
     headline: "300 Mbps + Mesh",
-    installFee: "Ưu đãi khi đóng trước 6–12 tháng",
+    installFee: "Phí hòa mạng 300.000đ",
     promo: "ONT WiFi 6 + 1 Mesh",
     description:
       "Gói 300Mbps kèm 1 Mesh, phủ sóng tốt hơn cho nhà nhiều phòng / tường dày.",
@@ -112,9 +123,10 @@ export const packages: ServicePackage[] = [
     category: "internet",
     name: "MESHVT2_T",
     price: "245.000đ/tháng",
-    priceNote: "FTTH đơn lẻ · kèm 2 Mesh",
+    priceNote:
+      "Ngoại thành 245.000đ · Nội thành 289.000đ. Giá combo truyền hình chỉ áp dụng ngoại thành.",
     headline: "500Mbps–1Gbps + 2 Mesh",
-    installFee: "Ưu đãi khi đóng trước 6–12 tháng",
+    installFee: "Phí hòa mạng 300.000đ",
     promo: "ONT WiFi 6 + 2 Mesh",
     description:
       "Gói tốc độ cao kèm 2 Mesh - phù hợp nhà rộng, nhiều tầng, nhiều thiết bị.",
@@ -122,9 +134,10 @@ export const packages: ServicePackage[] = [
       "Băng thông 500Mbps – 1Gbps",
       "ONT WiFi 6 + 2 Mesh",
       "Địa bàn: Xã (Ngoại thành)",
+      "Tặng 2 cảm biến khói · Hà Nội và TP. Hồ Chí Minh",
       "Phủ sóng đồng đều hơn",
     ],
-    conditions: internetConditions,
+    conditions: [...internetConditions, ...smokeGiftConditions],
     internetPricing: {
       areaZone: areaXa,
       equipment: "ONT WiFi 6 + 2 Mesh",
@@ -139,9 +152,10 @@ export const packages: ServicePackage[] = [
     category: "internet",
     name: "MESHVT3_T",
     price: "299.000đ/tháng",
-    priceNote: "FTTH đơn lẻ · kèm 3 Mesh",
+    priceNote:
+      "Ngoại thành 299.000đ · Nội thành 359.000đ. Giá combo truyền hình chỉ áp dụng ngoại thành.",
     headline: "500Mbps–1Gbps + 3 Mesh",
-    installFee: "Ưu đãi khi đóng trước 6–12 tháng",
+    installFee: "Phí hòa mạng 300.000đ",
     promo: "ONT WiFi 6 + 3 Mesh",
     description:
       "Gói phủ sóng mạnh nhất trong bảng: 3 Mesh cho nhà lớn hoặc khu vực rộng.",
@@ -149,9 +163,10 @@ export const packages: ServicePackage[] = [
       "Băng thông 500Mbps – 1Gbps",
       "ONT WiFi 6 + 3 Mesh",
       "Địa bàn: Xã (Ngoại thành)",
+      "Tặng 4 cảm biến khói · Hà Nội và TP. Hồ Chí Minh",
       "Tối ưu nhà rộng / nhiều tầng",
     ],
-    conditions: internetConditions,
+    conditions: [...internetConditions, ...smokeGiftConditions],
     internetPricing: {
       areaZone: areaXa,
       equipment: "ONT WiFi 6 + 3 Mesh",
@@ -924,7 +939,7 @@ export const packages: ServicePackage[] = [
     headline: "Cloud 15 ngày",
     installFee: "Từ 350.000đ - báo trước khi thi công",
     promo: "Tặng 1 tháng Cloud khi đăng ký mới (theo chương trình)",
-    imageUrl: "/seed/camera-outdoor.jpg",
+    imageUrl: "/seed/camera-landing.png",
     features: [
       "Bao phủ 2 vị trí",
       "Ứng dụng Viettel Camera",
@@ -950,7 +965,7 @@ export const packages: ServicePackage[] = [
     priceNote: "Giá dịch vụ theo tháng; thiết bị theo khảo sát",
     headline: "Cloud 30 ngày",
     installFee: "Từ 600.000đ - báo trước khi thi công",
-    imageUrl: "/seed/camera-outdoor.jpg",
+    imageUrl: "/seed/camera-landing.png",
     features: [
       "Bao phủ toàn nhà / quán nhỏ",
       "Lưu Cloud 30 ngày",

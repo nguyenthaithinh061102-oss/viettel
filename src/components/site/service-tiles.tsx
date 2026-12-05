@@ -46,7 +46,7 @@ export function ServiceTiles() {
           </p>
         </BlurFade>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {services.map((service, index) => (
             <BlurFade key={service.href} delay={0.06 * (index + 1)}>
               <Link

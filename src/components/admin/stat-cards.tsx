@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ClipboardList, FileText, Tag, Wifi } from "lucide-react";
 import {
   Card,
@@ -7,33 +10,57 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  businessInstallPromos,
-  packages,
-  posts,
-  wifi6InstallPromos,
-  wifi7InstallPromos,
-} from "@/lib/content";
-import { leads } from "@/lib/data";
+  fetchContactMessages,
+  type ContactMessage,
+} from "@/lib/contact-messages";
+import { fetchPackageEdits, packageEditSource, packageFromStoredEdit } from "@/lib/package-edits";
+import { fetchAllPosts } from "@/lib/site-posts";
 
-const promoCount =
-  wifi6InstallPromos.length +
-  wifi7InstallPromos.length +
-  businessInstallPromos.length;
+export function StatCards() {
+  const [leadCount, setLeadCount] = useState(0);
+  const [newLeadCount, setNewLeadCount] = useState(0);
+  const [postCount, setPostCount] = useState(0);
+  const [packageCount, setPackageCount] = useState(0);
+  const [storedPromoCount, setStoredPromoCount] = useState(0);
 
-const newLeadCount = leads.filter((lead) => lead.status === "moi").length;
+  useEffect(() => {
+    let mounted = true;
+    fetchContactMessages().then(({ data, error }) => {
+      if (!mounted || error || !data) return;
+      const rows = data as ContactMessage[];
+      setLeadCount(rows.length);
+      setNewLeadCount(rows.filter((row) => row.status === "new").length);
+    });
+    fetchAllPosts().then(({ data, error }) => {
+      if (!mounted || error || !data) return;
+      setPostCount(data.length);
+    });
+    fetchPackageEdits().then(({ data, error }) => {
+      if (!mounted || error || !data) return;
+      setPackageCount(data.filter((row) => packageFromStoredEdit(row)).length);
+      setStoredPromoCount(
+        data
+          .filter((row) => packageEditSource(row) === "uu-dai")
+          .reduce((sum, row) => sum + (row.details?.items?.length ?? 0), 0)
+      );
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
-const stats = [
+  const stats = [
   {
     title: "Gói cước",
-    value: String(packages.length),
-    change: `${packages.filter((item) => item.highlight).length} nổi bật`,
+    value: String(packageCount),
+    change: "Đang hiển thị trên website",
     icon: Wifi,
     href: "/admin/packages",
     tone: "bg-[#ee0033]/10 text-[#ee0033]",
   },
   {
     title: "Bài viết",
-    value: String(posts.length),
+    value: String(postCount),
     change: "Tin tức & hỏi đáp",
     icon: FileText,
     href: "/admin/posts",
@@ -41,7 +68,7 @@ const stats = [
   },
   {
     title: "Khách đăng ký",
-    value: String(leads.length),
+    value: String(leadCount),
     change: `${newLeadCount} mới cần liên hệ`,
     icon: ClipboardList,
     href: "/admin/leads",
@@ -49,15 +76,14 @@ const stats = [
   },
   {
     title: "Ưu đãi",
-    value: String(promoCount),
-    change: "3 nhóm lắp đặt",
+    value: String(storedPromoCount),
+    change: "Đang hiện trên website",
     icon: Tag,
     href: "/admin/promos",
     tone: "bg-emerald-500/10 text-emerald-700",
   },
 ];
 
-export function StatCards() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {stats.map((stat) => (

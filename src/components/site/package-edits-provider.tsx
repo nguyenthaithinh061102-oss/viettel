@@ -7,26 +7,74 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { contactInfo } from "@/lib/content/contact";
+import {
+  getPostImageUrl,
+  isUploadedPackageImage,
+} from "@/lib/content/promo-images";
 import type {
+  ContactInfo,
   InstallPromo,
   InstallPromoLine,
   PackageCategory,
+  Post,
+  ServicePackage,
 } from "@/lib/content/types";
 import {
   customPackageFromEdit,
   fetchPackageEdits,
+  packageEditSource,
   packageFromStoredEdit,
   type PackageEdit,
 } from "@/lib/package-edits";
 import { settingsFromEdit, siteSettingsSlug } from "@/lib/site-settings";
+import {
+  fetchPublishedProducts,
+  productAsPackage,
+  type ProductRow,
+} from "@/lib/products";
+import { fetchPublishedPosts, sitePostAsCard } from "@/lib/site-posts";
 
 const PackageEditsContext = createContext<{
   edits: Record<string, PackageEdit>;
   ready: boolean;
-}>({ edits: {}, ready: false });
+  posts: Post[] | null;
+  products: ServicePackage[] | null;
+}>({ edits: {}, ready: false, posts: null, products: null });
+
+function asPublicPackage(row: PackageEdit): ServicePackage | null {
+  const item = packageFromStoredEdit(row);
+  if (!item) return null;
+  if (item.category !== "internet") item.internetPricing = undefined;
+  if (!isUploadedPackageImage(item.imageUrl)) item.imageUrl = undefined;
+  return item;
+}
+
+function storedPackages(edits: Record<string, PackageEdit>) {
+  return Object.values(edits)
+    .filter(
+      (row) =>
+        packageEditSource(row) === "goi-cuoc" && !row.slug.startsWith("__")
+    )
+    .map(asPublicPackage)
+    .filter((item): item is ServicePackage => Boolean(item));
+}
+
+export function publicPackagesFromEdits(
+  edits: Record<string, PackageEdit>,
+  category: PackageCategory
+) {
+  const items = storedPackages(edits);
+  if (category === "internet") {
+    return items.filter((item) => item.category === "internet");
+  }
+  return items.filter((item) => item.category === category);
+}
 
 export function PackageEditsProvider({ children }: { children: ReactNode }) {
   const [edits, setEdits] = useState<Record<string, PackageEdit>>({});
+  const [posts, setPosts] = useState<Post[] | null>(null);
+  const [products, setProducts] = useState<ServicePackage[] | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -44,13 +92,29 @@ export function PackageEditsProvider({ children }: { children: ReactNode }) {
       setReady(true);
     });
 
+    fetchPublishedProducts().then(({ data, error }) => {
+      if (!mounted || error) return;
+      setProducts(((data ?? []) as ProductRow[]).map(productAsPackage));
+    });
+
+    fetchPublishedPosts().then(({ data, error }) => {
+      if (!mounted || error || !data?.length) return;
+      setPosts(
+        data.map((row) => {
+          const post = sitePostAsCard(row);
+          if (!post.imageUrl) post.imageUrl = getPostImageUrl(post.slug);
+          return post;
+        })
+      );
+    });
+
     return () => {
       mounted = false;
     };
   }, []);
 
   return (
-    <PackageEditsContext.Provider value={{ edits, ready }}>
+    <PackageEditsContext.Provider value={{ edits, ready, posts, products }}>
       {children}
     </PackageEditsContext.Provider>
   );
@@ -85,9 +149,61 @@ export function useCustomPackages(category: PackageCategory) {
     .filter((item): item is NonNullable<typeof item> => item?.category === category);
 }
 
+export function useDbPackages(category: PackageCategory) {
+  const { edits, ready } = useContext(PackageEditsContext);
+  if (!ready) return null;
+  return publicPackagesFromEdits(edits, category);
+}
+
+export function usePublicPosts() {
+  return useContext(PackageEditsContext).posts;
+}
+
+export function usePublicProducts() {
+  return useContext(PackageEditsContext).products;
+}
+
+export function usePublicContact(): ContactInfo {
+  const settings = useSiteSettings();
+  return {
+    ...contactInfo,
+    phone: settings.phone.trim() || contactInfo.phone,
+    zalo: settings.zalo.trim() || contactInfo.zalo,
+    email: settings.email.trim() || contactInfo.email,
+  };
+}
+
+const promoEditSlug: Record<InstallPromoLine, string> = {
+  wifi6: "__promo_wifi6",
+  wifi7: "__promo_wifi7",
+  business: "__promo_business",
+  tv: "__promo_tv",
+  camera: "__promo_camera",
+  smoke: "__promo_smoke",
+};
+
+export type PublicPromo = InstallPromo & {
+  line: InstallPromoLine;
+  updatedAt: string;
+};
+
 export function useInstallPromos(line: InstallPromoLine) {
   const { edits } = useContext(PackageEditsContext);
-  const items = edits[`__promo_${line}`]?.details?.items;
+  const items = edits[promoEditSlug[line]]?.details?.items;
   if (!items?.length) return null;
   return items as InstallPromo[];
+}
+
+export function usePublicPromos(lines?: InstallPromoLine[]) {
+  const { edits, ready } = useContext(PackageEditsContext);
+  const wanted = lines ?? (Object.keys(promoEditSlug) as InstallPromoLine[]);
+  const items: PublicPromo[] = [];
+  for (const line of wanted) {
+    const row = edits[promoEditSlug[line]];
+    const updatedAt = row?.updated_at ?? "";
+    for (const item of row?.details?.items ?? []) {
+      items.push({ ...(item as InstallPromo), line, updatedAt });
+    }
+  }
+  return { ready, items };
 }

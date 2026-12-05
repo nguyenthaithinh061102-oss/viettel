@@ -1,4 +1,11 @@
+"use client";
+
+import { useEffect } from "react";
 import { Check } from "lucide-react";
+import {
+  useInstallPromos,
+  usePackageEditsReady,
+} from "@/components/site/package-edits-provider";
 import {
   getInstallPromosByLine,
   type InstallPromo,
@@ -12,12 +19,31 @@ type InstallPromoGridProps = {
   className?: string;
 };
 
+export function isPromoArticle(promo: InstallPromo) {
+  return Boolean(promo.imageUrl?.trim() || promo.content?.trim());
+}
+
 export function InstallPromoGrid({
   line = "wifi6",
   items,
   className,
 }: InstallPromoGridProps) {
-  const promos = items ?? getInstallPromosByLine(line);
+  const ready = usePackageEditsReady();
+  const saved = useInstallPromos(line);
+  const source =
+    items ?? (saved?.length ? saved : ready ? getInstallPromosByLine(line) : []);
+  const promos = source.filter((promo) => !isPromoArticle(promo));
+
+  const promoKey = promos.map((promo) => promo.id).join("|");
+
+  useEffect(() => {
+    if (!promoKey) return;
+    const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+    if (!id.startsWith("uu-dai-item-")) return;
+    document.getElementById(id)?.scrollIntoView({ block: "start" });
+  }, [promoKey]);
+
+  if (promos.length === 0) return null;
 
   return (
     <div
@@ -26,17 +52,15 @@ export function InstallPromoGrid({
         className
       )}
     >
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
         {promos.map((promo) => (
           <div
             key={promo.id}
-            className="flex gap-2.5 rounded-2xl border border-[#ee0033]/10 bg-white px-3.5 py-3 shadow-[0_8px_20px_-16px_rgba(238,0,51,0.35)]"
+            id={`uu-dai-item-${promo.id}`}
+            className="flex scroll-mt-24 gap-2.5 rounded-2xl border border-[#ee0033]/10 bg-white px-3.5 py-3 shadow-[0_8px_20px_-16px_rgba(238,0,51,0.35)] target:ring-2 target:ring-[#ee0033]"
           >
             <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#fff0f3]">
-              <Check
-                className="size-3.5 text-[#ee0033]"
-                strokeWidth={3}
-              />
+              <Check className="size-3.5 text-[#ee0033]" strokeWidth={3} />
             </span>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-[#111]">{promo.title}</p>

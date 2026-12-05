@@ -148,7 +148,8 @@ export function getInstallPromosByLine(
 ): InstallPromo[] {
   if (line === "wifi7") return wifi7InstallPromos;
   if (line === "business") return businessInstallPromos;
-  return wifi6InstallPromos;
+  if (line === "wifi6") return wifi6InstallPromos;
+  return [];
 }
 
 export function getPackagesByCategory(category: PackageCategory) {
@@ -183,14 +184,19 @@ export function getLandingPackages(
   return getPackagesByCategory(category).slice(0, limit);
 }
 
-export function getInternetPackageGroups(): PackageGroup[] {
-  const internet = getPackagesByCategory("internet");
+export function groupInternetPackages(items: ServicePackage[]): PackageGroup[] {
   return INTERNET_SERIES_ORDER.map((group) => ({
     ...group,
-    items: internet.filter(
-      (item) => item.internetPricing?.series === group.title
-    ),
+    items: items.filter((item) => item.internetPricing?.series === group.title),
   })).filter((group) => group.items.length > 0);
+}
+
+export function getInternetPackageGroups(): PackageGroup[] {
+  return groupInternetPackages(getPackagesByCategory("internet"));
+}
+
+export function getInternetSeriesTitles() {
+  return INTERNET_SERIES_ORDER.map((group) => group.title);
 }
 
 export function getFeaturedPackages() {

@@ -5,7 +5,7 @@ export const contactInfo: ContactInfo = {
   role: "Đơn vị tư vấn lắp đặt Viettel (không phải tổng đài Viettel Group)",
   phone: "0979 243 365",
   zalo: "0979243365",
-  email: "tuvan@lapdatwifiviettelgiare.com",
+  email: "nguyenthanhtam2607@gmail.com",
   areas: [
     "Toàn quốc - kiểm tra phủ sóng theo địa chỉ lắp đặt",
     "Hà Nội, Hải Phòng, Đà Nẵng, TP. Hồ Chí Minh, Cần Thơ và các tỉnh/thành khác",

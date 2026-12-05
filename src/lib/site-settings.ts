@@ -25,7 +25,7 @@ export const defaultSiteSettings: SiteSettings = {
   logoUrl: "",
   phone: contactInfo.phone,
   zalo: contactInfo.zalo,
-  email: "",
+  email: contactInfo.email,
   address: "TP. Hồ Chí Minh",
 };
 
@@ -62,10 +62,10 @@ export function settingsFromEdit(edit: PackageEdit | null | undefined): SiteSett
 export function settingsError(values: SiteSettings) {
   if (!values.siteName.trim()) return "Nhập tên website.";
   if (!isValidPhone(values.phone)) {
-    return "Số điện thoại chưa đúng. Ví dụ: 0978 040 606.";
+    return "Số điện thoại chưa đúng. Ví dụ: 0979 243 365.";
   }
   if (values.zalo.trim() && !isValidPhone(values.zalo)) {
-    return "Số Zalo chưa đúng. Ví dụ: 0978 040 606.";
+    return "Số Zalo chưa đúng. Ví dụ: 0979 243 365.";
   }
   if (values.email.trim() && !isValidEmail(values.email)) {
     return "Email chưa đúng.";
