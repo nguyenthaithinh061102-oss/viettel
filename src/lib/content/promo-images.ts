@@ -19,6 +19,8 @@ export const seedImages = {
   cameraLanding: "/seed/camera-landing.png",
   cameraOutdoor: "/seed/camera-outdoor.jpg",
   homeInternet: "/seed/home-internet.jpg",
+  /** Landing hero - tốc độ vượt trội banner */
+  landingHeroWifi6: "/seed/landing-hero-speed.jpg",
   /** Internet page split hero - lifestyle / promo cover */
   internetHeroCover: "/seed/internet-hero-cover.jpg",
   /** Internet page illustration hero - family + Wi‑Fi art (right column) */

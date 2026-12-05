@@ -101,15 +101,15 @@ export function Hero() {
           </BlurFade>
         </div>
 
-        <BlurFade delay={0.12} className="relative">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface">
+        <BlurFade delay={0.12} className="relative max-md:order-first">
+          <div className="relative aspect-[700/427] overflow-hidden rounded-2xl bg-surface">
             <Image
-              src={seedImages.homeInternet}
-              alt="Internet Fiber Viettel lắp đặt tại nhà"
+              src={seedImages.landingHeroWifi6}
+              alt="Tốc độ vượt trội, trải nghiệm tối ưu - băng thông 300Mbps trở lên"
               fill
               priority
               sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover object-center"
+              className="object-contain object-center"
             />
           </div>
         </BlurFade>
