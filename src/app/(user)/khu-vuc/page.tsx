@@ -5,8 +5,8 @@ import { areas } from "@/lib/content";
 import { buildMetadata, keywordMap } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Khu vực lắp mạng Viettel",
-  description: `${keywordMap.areas.primary}: ${areas.map((a) => a.name).join(", ")}. Kiểm tra phủ sóng và đăng ký tư vấn.`,
+  title: "Khu vực lắp mạng Viettel toàn quốc",
+  description: `${keywordMap.areas.primary}: ${areas.map((a) => a.name).join(", ")} và các tỉnh/thành khác. Kiểm tra phủ sóng theo địa chỉ.`,
   path: "/khu-vuc",
 });
 
@@ -14,8 +14,8 @@ export default function AreasPage() {
   return (
     <>
       <PageHero
-        title="Dịch vụ theo khu vực"
-        description="Chọn địa bàn bạn đang ở để xem thông tin lắp đặt, phường/xã hỗ trợ và liên hệ người phụ trách."
+        title="Lắp đặt trên toàn quốc"
+        description="Chọn khu vực gần bạn hoặc gửi địa chỉ để kiểm tra phủ sóng Viettel Fiber, xếp lịch khảo sát và nhận báo giá."
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Khu vực" },

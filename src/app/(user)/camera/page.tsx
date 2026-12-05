@@ -9,12 +9,14 @@ import {
   getPackagesByCategory,
   getPostsByCategory,
 } from "@/lib/content";
+import { contactInfo } from "@/lib/content/contact";
 import { seedImages } from "@/lib/content/promo-images";
-import { buildMetadata, keywordMap, serviceJsonLd } from "@/lib/seo";
+import { buildMetadata, serviceJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Lắp camera Viettel",
-  description: `${keywordMap.camera.primary}: Cloud, xem từ điện thoại, khảo sát và lắp tận nơi. Hotline 0979.243.365.`,
+  title: "Lắp camera Viettel từ 99.000đ/tháng – Khảo sát tận nơi",
+  description:
+    "Lắp camera Viettel Full HD, Cloud 7/15/30 ngày, xem từ điện thoại. Khảo sát và báo giá trước khi thi công tại TP.HCM. Số tư vấn viên: 0979.243.365.",
   path: "/camera",
   imagePath: "/seed/camera-outdoor.jpg",
 });
@@ -22,34 +24,39 @@ export const metadata = buildMetadata({
 export default function CameraPage() {
   const items = getPackagesByCategory("camera");
   const faqs = getFaqsByCategory("camera");
-  const promoPosts = getPostsByCategory("uu-dai");
+  const promoPosts = getPostsByCategory("uu-dai").filter(
+    (post) => !post.title.startsWith("[Đã kết thúc]")
+  );
 
   return (
     <>
       <JsonLd
         data={serviceJsonLd({
-          name: "Camera Viettel",
+          name: "Lắp camera Viettel",
           description: metadata.description as string,
           path: "/camera",
           serviceType: "Security Camera",
         })}
       />
       <PageHero
-        title="Camera giám sát Viettel"
+        title="Lắp camera Viettel"
         priceFrom="Từ 99.000đ/tháng"
-        description="Full HD, xem từ điện thoại, lưu Cloud. Khảo sát vị trí và báo giá lắp đặt trước khi thi công."
         benefits={[
-          "Camera Full HD, cảnh báo chuyển động",
-          "Lưu Cloud 7 / 15 / 30 ngày tùy gói",
-          "Phí lắp theo khảo sát — báo trước khi làm",
+          "Full HD, cảnh báo chuyển động",
+          "Cloud 7 / 15 / 30 ngày tùy gói",
+          "Khảo sát vị trí và báo giá trước khi thi công",
         ]}
-        imageSrc={seedImages.cameraOutdoor}
+        imageSrc={seedImages.cameraLanding}
         imageAlt="Camera giám sát Viettel"
-        imageLayout="split"
+        imageLayout="illustration"
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Camera" },
         ]}
+        secondaryCta={{
+          label: "Kiểm tra địa chỉ lắp đặt",
+          href: "/khu-vuc",
+        }}
       />
       <section className="bg-[#fff7f8]/60 py-10 sm:py-12">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
@@ -62,7 +69,8 @@ export default function CameraPage() {
               Gói dịch vụ Camera
             </h2>
             <p className="mt-2 text-sm text-[#666]">
-              Chọn số mắt và dung lượng Cloud — tư vấn lắp tận nơi.
+              Giá theo tháng là phí dịch vụ/Cloud. Thiết bị, phí lắp và phụ kiện
+              báo sau khảo sát. Khu vực: {contactInfo.areas.join("; ")}.
             </p>
           </div>
           <PackageGrid items={items} />
@@ -71,7 +79,7 @@ export default function CameraPage() {
 
       <PromoPostsSection
         posts={promoPosts}
-        description="Khuyến mãi Camera Cloud và chương trình lắp mới đang áp dụng."
+        description="Bài viết ưu đãi còn hiệu lực hoặc điều kiện đóng trước - luôn xác nhận lại với tư vấn viên trước khi đăng ký."
       />
 
       <section className="border-t border-[#ee0033]/10 bg-[#fff7f8] py-10 sm:py-12">
@@ -86,7 +94,7 @@ export default function CameraPage() {
           <FaqAccordion items={faqs} />
         </div>
       </section>
-      <ContactCta title="Đăng ký lắp Camera — 0979.243.365" />
+      <ContactCta title={`Đăng ký lắp Camera - ${contactInfo.phone}`} />
     </>
   );
 }

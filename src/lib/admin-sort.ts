@@ -31,7 +31,7 @@ export function priceSortValue(value: string) {
 function asSortable(value: string | number | boolean) {
   if (typeof value === "number" || typeof value === "boolean") return value;
   const text = value.trim();
-  if (!text || text === "—") return "";
+  if (!text || text === "-") return "";
   const date = text.match(
     /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[,\s]+(\d{1,2}):(\d{2}))?/
   );

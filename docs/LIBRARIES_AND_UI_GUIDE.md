@@ -2,7 +2,7 @@
 
 Tài liệu này mô tả các thư viện đã tích hợp trong repo và cách dùng chúng để dựng **page**, **panel**, **form**, **dashboard**.
 
-Mục tiêu: khi cần làm tính năng UI mới, mở file này và chọn đúng thư viện / component / pattern có sẵn — tránh thêm stack trùng lặp.
+Mục tiêu: khi cần làm tính năng UI mới, mở file này và chọn đúng thư viện / component / pattern có sẵn - tránh thêm stack trùng lặp.
 
 ---
 
@@ -27,7 +27,7 @@ Mục tiêu: khi cần làm tính năng UI mới, mở file này và chọn đú
 - Project dùng **Static Export**: `output: "export"` trong `next.config.ts`.
 - **Không dùng**: Middleware auth, Server Actions, Route Handlers động, server-only session.
 - Auth UI chạy **client-side** với Supabase SDK.
-- `AuthGuard` chỉ bảo vệ UI — **không** thay bảo mật server. Dữ liệu nhạy cảm cần **RLS** trên Supabase.
+- `AuthGuard` chỉ bảo vệ UI - **không** thay bảo mật server. Dữ liệu nhạy cảm cần **RLS** trên Supabase.
 
 ---
 
@@ -71,7 +71,7 @@ src/
 ### Thêm gói cước / khu vực mới
 
 1. Sửa file tương ứng trong `src/lib/content/` (`packages.ts`, `areas.ts`, `posts.ts`, `faqs.ts`, `contact.ts`).
-2. Route động (`/goi-cuoc/[slug]`, `/khu-vuc/[slug]`, `/tin-tuc/[slug]`) dùng `generateStaticParams` — chỉ cần thêm object mới vào mảng, rồi `npm run build`.
+2. Route động (`/goi-cuoc/[slug]`, `/khu-vuc/[slug]`, `/tin-tuc/[slug]`) dùng `generateStaticParams` - chỉ cần thêm object mới vào mảng, rồi `npm run build`.
 3. Không cần tạo file page mới cho từng slug.
 
 ---
@@ -119,7 +119,7 @@ export default function BaoCaoPage() {
 1. Không dùng dynamic server features.
 2. Không cần `generateStaticParams` nếu không có dynamic segment `[id]`.
 3. Nếu dùng `useSearchParams`, bọc `Suspense`.
-4. Chạy `npm run build` — route phải xuất hiện trong danh sách static.
+4. Chạy `npm run build` - route phải xuất hiện trong danh sách static.
 
 ---
 
@@ -185,7 +185,7 @@ export default function BaoCaoPage() {
 npx shadcn@latest add dialog select dropdown-menu checkbox switch tabs -y
 ```
 
-File sẽ xuất hiện trong `src/components/ui/`. Không copy tay từ docs cũ (Radix) — repo này dùng **Base UI** primitives.
+File sẽ xuất hiện trong `src/components/ui/`. Không copy tay từ docs cũ (Radix) - repo này dùng **Base UI** primitives.
 
 #### Button đặc biệt (quan trọng)
 

@@ -31,7 +31,7 @@ const initialSettings = {
   address: "TP. Hồ Chí Minh",
   seoTitle: "%s | Viettel",
   seoDescription:
-    "Đăng ký Internet, truyền hình và camera Viettel — tư vấn lắp đặt khu vực của bạn.",
+    "Đăng ký Internet, truyền hình và camera Viettel - tư vấn lắp đặt khu vực của bạn.",
   ogImageUrl: "/og-default.jpg",
   leadNotifyEmail: contactInfo.email,
   notifyLeads: "true",
@@ -98,7 +98,7 @@ export function SettingsForm() {
     <form onSubmit={handleSubmit} className="space-y-6">
       <AdminListHeader
         title="Cài đặt"
-        description="Cấu hình website — xem trước ảnh rồi mới lưu."
+        description="Cấu hình website - xem trước ảnh rồi mới lưu."
         action={
           <AdminPreviewButton
             dirty={dirty}
@@ -295,7 +295,7 @@ export function SettingsForm() {
           <CardHeader>
             <CardTitle>Tài khoản quản trị</CardTitle>
             <CardDescription>
-              Tên hiển thị và đổi mật khẩu giả lập — không kết nối đăng nhập thật.
+              Tên hiển thị và đổi mật khẩu giả lập - không kết nối đăng nhập thật.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-3">

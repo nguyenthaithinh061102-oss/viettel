@@ -4,8 +4,10 @@ import { cn } from "@/lib/utils";
 type SectionShellProps = {
   id?: string;
   tone?: "white" | "muted" | "ink";
-  band?: "main" | "support";
-  bandLabel?: string;
+  title?: string;
+  description?: string;
+  /** Optional controls next to the heading (e.g. “Xem tất cả”) */
+  actions?: ReactNode;
   children: ReactNode;
   className?: string;
   contentClassName?: string;
@@ -13,15 +15,16 @@ type SectionShellProps = {
 
 const toneClass = {
   white: "bg-white",
-  muted: "bg-[#fff7f8]",
-  ink: "bg-gradient-to-br from-[#fff7f8] via-white to-[#ffe9ef] text-[#111]",
+  muted: "bg-surface",
+  ink: "bg-ink text-white",
 } as const;
 
 export function SectionShell({
   id,
   tone = "white",
-  band,
-  bandLabel,
+  title,
+  description,
+  actions,
   children,
   className,
   contentClassName,
@@ -30,30 +33,49 @@ export function SectionShell({
     <section
       id={id}
       className={cn(
-        "border-t border-[#ee0033]/10 py-10 sm:py-14",
+        "border-t border-line py-12 sm:py-16",
         toneClass[tone],
         className
       )}
     >
       <div
         className={cn(
-          "mx-auto w-full max-w-6xl px-4 sm:px-6",
+          "mx-auto w-full max-w-[1264px] px-5 md:px-12",
           contentClassName
         )}
       >
-        {band ? (
-          <div className="mb-5 flex items-center gap-3 sm:mb-6">
-            <span
-              className={cn(
-                "inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide uppercase",
-                band === "main"
-                  ? "bg-[#ee0033] text-white"
-                  : "bg-[#fff0f3] text-[#ee0033]"
-              )}
-            >
-              {bandLabel ?? (band === "main" ? "Dịch vụ chính" : "Hỗ trợ")}
-            </span>
-            <span aria-hidden className="h-px flex-1 bg-[#ee0033]/15" />
+        {title ? (
+          <div
+            className={cn(
+              "mb-6 flex flex-col gap-4 sm:mb-8",
+              actions
+                ? "sm:flex-row sm:items-end sm:justify-between"
+                : undefined
+            )}
+          >
+            <div className="min-w-0 max-w-2xl">
+              <h2
+                className={cn(
+                  "text-xl font-semibold tracking-tight sm:text-3xl",
+                  tone === "ink" ? "text-white" : "text-ink"
+                )}
+              >
+                {title}
+              </h2>
+              {description ? (
+                <p
+                  className={cn(
+                    "mt-1.5 text-sm leading-relaxed sm:mt-2 sm:text-base",
+                    tone === "ink" ? "text-white/80" : "text-body"
+                  )}
+                >
+                  {description}
+                </p>
+              ) : null}
+            </div>
+            {actions ? (
+              <div className="flex shrink-0 flex-wrap gap-2.5">{actions}</div>
+            ) : null}
           </div>
         ) : null}
         {children}

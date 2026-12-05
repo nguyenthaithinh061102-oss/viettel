@@ -1,32 +1,34 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { DiscoverStrip } from "@/components/landing/discover-strip";
 import { Hero } from "@/components/landing/hero";
 import { HomeAreas } from "@/components/landing/home-areas";
 import { HomeNews } from "@/components/landing/home-news";
 import { HomePackageTabs } from "@/components/landing/home-package-tabs";
-import { ServiceChooser } from "@/components/landing/service-chooser";
+import { ProcessSteps } from "@/components/landing/process-steps";
 import { RegisterSuccessBanner } from "@/components/landing/register-success-banner";
-import { JsonLd } from "@/components/seo/json-ld";
-import { FaqAccordion } from "@/components/site/faq-accordion";
-import { PromoBanner } from "@/components/site/promo-banner";
-import { BlurFade } from "@/components/landing/blur-fade";
+import { ServiceChooser } from "@/components/landing/service-chooser";
+import { TrustInternet } from "@/components/landing/trust-internet";
+import { WhyUs } from "@/components/landing/why-us";
 import { SectionShell } from "@/components/landing/section-shell";
+import { JsonLd } from "@/components/seo/json-ld";
+import { ContactCta } from "@/components/site/contact-cta";
+import { FaqAccordion } from "@/components/site/faq-accordion";
 import { Button } from "@/components/ui/button";
+import { getLandingPackages } from "@/lib/content";
 import {
-  getFaqsByCategory,
-  getLandingPackages,
-  posts,
-} from "@/lib/content";
+  getActiveHomePosts,
+  getHomeFaqs,
+} from "@/lib/content/landing";
 import {
   buildMetadata,
+  faqPageJsonLd,
   keywordMap,
   localBusinessJsonLd,
   webSiteJsonLd,
 } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Lắp mạng Viettel — Internet, Truyền hình, Camera",
+  title: "Lắp mạng Viettel - Internet, Truyền hình, Camera",
   description: `Tư vấn ${keywordMap.home.primary}, Fiber Wi-Fi 6/7, truyền hình và camera theo địa bàn. Hotline 0979.243.365.`,
   path: "/",
   absoluteTitle: true,
@@ -36,8 +38,8 @@ export default function HomePage() {
   const internetPackages = getLandingPackages("internet", 3);
   const tvPackages = getLandingPackages("truyen-hinh", 3);
   const cameraPackages = getLandingPackages("camera", 3);
-  const homeFaqs = getFaqsByCategory("chung").slice(0, 3);
-  const latestPosts = posts.slice(0, 4);
+  const homeFaqs = getHomeFaqs(7);
+  const latestPosts = getActiveHomePosts(3);
 
   const packageTabs = [
     {
@@ -62,39 +64,50 @@ export default function HomePage() {
 
   return (
     <>
-      <JsonLd data={[localBusinessJsonLd(), webSiteJsonLd()]} />
+      <JsonLd
+        data={[
+          localBusinessJsonLd(),
+          webSiteJsonLd(),
+          faqPageJsonLd(homeFaqs),
+        ]}
+      />
       <Suspense fallback={null}>
         <RegisterSuccessBanner />
       </Suspense>
 
       <Hero />
-      <DiscoverStrip />
       <ServiceChooser />
       <HomePackageTabs tabs={packageTabs} />
-      <PromoBanner />
+      <TrustInternet />
+      <WhyUs />
+      <ProcessSteps />
       <HomeAreas />
       <HomeNews posts={latestPosts} />
 
-      <SectionShell tone="muted" band="support">
-        <BlurFade>
-          <h2 className="text-xl font-semibold tracking-tight text-[#0b1220] sm:text-3xl">
-            Câu hỏi thường gặp
-          </h2>
-          <p className="mt-1 mb-6 text-sm text-muted-foreground sm:mt-2 sm:mb-8 sm:text-base">
-            Thắc mắc phổ biến trước khi đăng ký lắp đặt.
-          </p>
-        </BlurFade>
+      <SectionShell
+        id="faq"
+        tone="muted"
+        title="Câu hỏi thường gặp"
+        description="Phủ sóng, phí hòa mạng, thời gian lắp và hỗ trợ sau bàn giao."
+      >
         <FaqAccordion items={homeFaqs} />
         <div className="mt-6">
           <Button
             nativeButton={false}
-            render={<Link href="/tin-tuc" />}
+            render={<Link href="/lien-he" />}
             variant="outline"
+            className="border-line text-ink hover:border-brand/40 hover:bg-brand-soft hover:text-brand"
           >
-            Xem tin tức & hỏi đáp
+            Còn thắc mắc? Liên hệ tư vấn
           </Button>
         </div>
       </SectionShell>
+
+      <ContactCta
+        variant="brand"
+        title="Sẵn sàng lắp đặt?"
+        description="Gọi hoặc nhắn Zalo, gửi địa chỉ để kiểm tra phủ sóng và nhận báo giá trong ngày."
+      />
     </>
   );
 }

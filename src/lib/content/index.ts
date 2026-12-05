@@ -48,7 +48,7 @@ function withPackageImage(item: ServicePackage): ServicePackage {
 }
 
 /**
- * Landing signatures: one distinctive pack per service line —
+ * Landing signatures: one distinctive pack per service line -
  * Internet shows Wi‑Fi 6 + Wi‑Fi 7 + Doanh nghiệp (not three of the same type).
  */
 const LANDING_PACKAGE_SLUGS: Partial<Record<PackageCategory, string[]>> = {
@@ -103,7 +103,7 @@ const INTERNET_SERIES_ORDER: Omit<PackageGroup, "items">[] = [
     title: "Doanh nghiệp nhỏ · IP động",
     bannerLabel: "Doanh nghiệp nhỏ · IP động",
     description:
-      "PRO / MESHPRO — băng thông trong nước + quốc tế cam kết · giá đã gồm VAT · phí hòa mạng 300.000đ.",
+      "PRO / MESHPRO - băng thông trong nước + quốc tế cam kết · giá đã gồm VAT · phí hòa mạng 300.000đ.",
     promoLine: "business",
     showPromos: true,
   },
@@ -112,7 +112,7 @@ const INTERNET_SERIES_ORDER: Omit<PackageGroup, "items">[] = [
     title: "Doanh nghiệp vừa & lớn · IP tĩnh",
     bannerLabel: "Doanh nghiệp vừa & lớn · IP tĩnh",
     description:
-      "VIP / F-series — IP WAN tĩnh, Block IP · giá đã gồm VAT · phí hòa mạng 300.000đ.",
+      "VIP / F-series - IP WAN tĩnh, Block IP · giá đã gồm VAT · phí hòa mạng 300.000đ.",
     promoLine: "business",
     showPromos: false,
   },

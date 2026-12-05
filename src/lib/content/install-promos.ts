@@ -1,6 +1,6 @@
 import type { InstallPromo } from "@/lib/content/types";
 
-/** Ưu đãi lắp đặt — bảng giá Wi-Fi 6 khu vực xã / ngoại thành */
+/** Ưu đãi lắp đặt - bảng giá Wi-Fi 6 khu vực xã / ngoại thành */
 export const wifi6InstallPromos: InstallPromo[] = [
   {
     id: "prepaid-6",
@@ -29,7 +29,7 @@ export const wifi6InstallPromos: InstallPromo[] = [
   },
 ];
 
-/** Ưu đãi / điểm nổi bật — gói Modem Wi-Fi 7 (không đóng trước) */
+/** Ưu đãi / điểm nổi bật - gói Modem Wi-Fi 7 (không đóng trước) */
 export const wifi7InstallPromos: InstallPromo[] = [
   {
     id: "no-prepaid",
@@ -73,17 +73,17 @@ export const businessInstallPromos: InstallPromo[] = [
   {
     id: "dn-nho",
     title: "DN nhỏ · IP động",
-    description: "PRO / MESHPRO — băng thông trong nước + quốc tế cam kết",
+    description: "PRO / MESHPRO - băng thông trong nước + quốc tế cam kết",
   },
   {
     id: "dn-lon",
     title: "DN vừa & lớn · IP tĩnh",
-    description: "VIP / F-series — IP WAN tĩnh, có gói kèm Block IP",
+    description: "VIP / F-series - IP WAN tĩnh, có gói kèm Block IP",
   },
   {
     id: "care-dn",
     title: "Tư vấn doanh nghiệp",
-    description: "Hotline 0979.243.365 — khảo sát và báo giá theo nhu cầu",
+    description: "Hotline 0979.243.365 - khảo sát và báo giá theo nhu cầu",
   },
 ];
 

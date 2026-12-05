@@ -228,7 +228,7 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
                       </TableCell>
                       <TableCell>{categoryLabel[item.category]}</TableCell>
                       <TableCell>{item.price}</TableCell>
-                      <TableCell>{item.promo || "—"}</TableCell>
+                      <TableCell>{item.promo || "-"}</TableCell>
                       <TableCell>
                         <AdminStatusSelect
                           value={item.highlight ? "1" : "0"}

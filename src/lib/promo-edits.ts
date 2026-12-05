@@ -88,7 +88,7 @@ export async function loadAdminPromos() {
     const row = rows.find((item) => item.slug === meta.slug);
     const updatedAt = row?.updated_at
       ? new Date(row.updated_at).toLocaleString("vi-VN")
-      : "—";
+      : "-";
     for (const item of row?.details?.items ?? []) {
       items.push(toAdminPromo(item, group, updatedAt));
     }
