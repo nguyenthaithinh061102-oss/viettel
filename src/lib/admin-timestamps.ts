@@ -1,13 +1,33 @@
+import { seedImages, servicePromoImage } from "@/lib/content/promo-images";
+
 /** Demo cover image by category / seed (local public asset). */
 export function demoImageUrl(seed: string) {
   const key = seed.toLowerCase();
   if (key.includes("camera") || key.includes("iot")) {
-    return "/hero-mascot.png";
+    return seedImages.cameraIndoor;
   }
   if (key.includes("tv") || key.includes("truyen") || key.includes("uu-dai")) {
-    return "/hero-mascot.png";
+    return seedImages.tv360;
   }
-  return "/hero-mascot.png";
+  if (key.includes("mesh")) return seedImages.meshNodes;
+  if (key.includes("wifi7") || key.includes("giga")) {
+    return seedImages.wifi7Modem;
+  }
+  if (
+    key.includes("wifi") ||
+    key.includes("internet") ||
+    key.includes("fiber") ||
+    key.includes("netvt")
+  ) {
+    return seedImages.wifi6Modem;
+  }
+  if (key.includes("dn") || key.includes("pro") || key.includes("vip")) {
+    return seedImages.businessRouter;
+  }
+  if (key.includes("og") || key.includes("hero") || key.includes("register")) {
+    return seedImages.og;
+  }
+  return servicePromoImage(key);
 }
 
 /** Today's date as YYYY-MM-DD (local). */

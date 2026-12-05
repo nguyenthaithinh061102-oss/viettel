@@ -39,7 +39,7 @@ export function PromoForm({ open, onOpenChange, item, onSave }: PromoFormProps) 
       title: item?.title ?? "",
       group: item?.group ?? "wifi-6",
       description: item?.description ?? "",
-      imageUrl: item?.imageUrl ?? "/hero-mascot.png",
+      imageUrl: item?.imageUrl ?? "/seed/wifi6-modem.jpg",
     }),
     [item]
   );

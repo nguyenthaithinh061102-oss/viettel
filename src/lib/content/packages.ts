@@ -20,7 +20,7 @@ const businessConditions = [
   "Bảng báo giá Internet cáp quang FTTH dành cho doanh nghiệp",
   "Giá trên đã bao gồm thuế VAT",
   "Phí hòa mạng: 300.000đ",
-  "Liên hệ 0978.04.0606 để khảo sát và chốt cấu hình phù hợp",
+  "Liên hệ 0979.243.365 để khảo sát và chốt cấu hình phù hợp",
 ];
 
 export const packages: ServicePackage[] = [

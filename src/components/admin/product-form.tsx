@@ -47,7 +47,7 @@ export function ProductForm({
       price: item?.price ?? "",
       category: item?.category ?? "Internet",
       status: item?.status ?? "dang-ban",
-      imageUrl: item?.imageUrl ?? "/hero-mascot.png",
+      imageUrl: item?.imageUrl ?? "/seed/wifi6-modem.jpg",
     }),
     [item]
   );

@@ -1,27 +1,28 @@
-import { BlurFade } from "@/components/landing/blur-fade";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
 import { PackageGrid } from "@/components/site/package-grid";
 import { PageHero } from "@/components/site/page-hero";
+import { PromoPostsSection } from "@/components/site/promo-posts-section";
 import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { getFaqsByCategory, getPackagesByCategory } from "@/lib/content";
+  getFaqsByCategory,
+  getPackagesByCategory,
+  getPostsByCategory,
+} from "@/lib/content";
+import { seedImages } from "@/lib/content/promo-images";
 import { buildMetadata, keywordMap, serviceJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "Gói truyền hình Viettel",
-  description: `${keywordMap.tv.primary}: kênh giải trí, thể thao, thiếu nhi và combo Internet. Tư vấn 0978.04.0606.`,
+  description: `${keywordMap.tv.primary}: kênh giải trí, thể thao, thiếu nhi và combo Internet. Tư vấn 0979.243.365.`,
   path: "/truyen-hinh",
+  imagePath: "/seed/tv360.jpg",
 });
 
 export default function TvPage() {
   const items = getPackagesByCategory("truyen-hinh");
   const faqs = getFaqsByCategory("tv");
+  const promoPosts = getPostsByCategory("uu-dai");
 
   return (
     <>
@@ -35,56 +36,59 @@ export default function TvPage() {
       />
       <PageHero
         title="Truyền hình số Viettel"
+        priceFrom="Từ 80.000đ/tháng"
         description="Hàng trăm kênh giải trí, thể thao và thiếu nhi. Xem trên TV Box, hỗ trợ xem lại."
+        benefits={[
+          "Kênh giải trí & thiếu nhi",
+          "Gói thể thao chọn lọc",
+          "Combo tiết kiệm kèm Fiber",
+        ]}
+        imageSrc={seedImages.tv360}
+        imageAlt="Truyền hình số Viettel TV360"
+        imageLayout="split"
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Truyền hình" },
         ]}
       />
-      <section className="py-14">
-        <div className="mx-auto grid w-full max-w-6xl gap-4 px-4 sm:px-6 md:grid-cols-3">
-          {[
-            {
-              title: "Giải trí",
-              description: "Phim truyện, show thực tế, kênh thiếu nhi.",
-            },
-            {
-              title: "Thể thao",
-              description: "Trận đấu nóng, kênh thể thao quốc tế chọn lọc.",
-            },
-            {
-              title: "Combo tiết kiệm",
-              description: "Đăng ký kèm Fiber giảm thêm trên tổng gói.",
-            },
-          ].map((item, index) => (
-            <BlurFade key={item.title} delay={0.08 * (index + 1)}>
-              <Card className="h-full">
-                <CardHeader>
-                  <CardTitle>{item.title}</CardTitle>
-                  <CardDescription>{item.description}</CardDescription>
-                </CardHeader>
-              </Card>
-            </BlurFade>
-          ))}
-        </div>
-      </section>
-      <section className="border-t py-14">
+      <section className="bg-[#fff7f8]/60 py-10 sm:py-12">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <h2 className="mb-6 text-2xl font-semibold tracking-tight">
-            Danh sách gói truyền hình
-          </h2>
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="flex items-center gap-3 text-xl font-bold tracking-tight text-[#111] sm:text-2xl">
+                <span
+                  aria-hidden
+                  className="h-6 w-1 shrink-0 rounded-full bg-[#ee0033]"
+                />
+                Danh sách gói truyền hình
+              </h2>
+              <p className="mt-2 text-sm text-[#666]">
+                Chọn gói phù hợp — đăng ký tư vấn để kích hoạt.
+              </p>
+            </div>
+          </div>
           <PackageGrid items={items} />
         </div>
       </section>
-      <section className="border-t bg-muted/30 py-14">
+
+      <PromoPostsSection
+        posts={promoPosts}
+        description="Khuyến mãi combo Internet + Truyền hình và chương trình lắp mới đang áp dụng."
+      />
+
+      <section className="border-t border-[#ee0033]/10 bg-[#fff7f8] py-10 sm:py-12">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <h2 className="mb-6 text-2xl font-semibold tracking-tight">
+          <h2 className="mb-5 flex items-center gap-3 text-xl font-bold tracking-tight text-[#111] sm:mb-6 sm:text-2xl">
+            <span
+              aria-hidden
+              className="h-6 w-1 shrink-0 rounded-full bg-[#ee0033]"
+            />
             Câu hỏi về truyền hình
           </h2>
           <FaqAccordion items={faqs} />
         </div>
       </section>
-      <ContactCta title="Đăng ký truyền hình" />
+      <ContactCta title="Đăng ký truyền hình — 0979.243.365" />
     </>
   );
 }

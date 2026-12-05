@@ -45,7 +45,7 @@ export function PackageForm({ item }: PackageFormProps) {
       installFee: item?.installFee ?? "",
       promo: item?.promo ?? "",
       description: item?.description ?? "",
-      imageUrl: item?.imageUrl ?? "/hero-mascot.png",
+      imageUrl: item?.imageUrl ?? "/seed/wifi6-modem.jpg",
     }),
     [item]
   );

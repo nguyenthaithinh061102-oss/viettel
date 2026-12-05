@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import {
   getInstallPromosByLine,
   type InstallPromo,
@@ -21,19 +22,31 @@ export function InstallPromoGrid({
   return (
     <div
       className={cn(
-        "grid gap-3 sm:grid-cols-2 lg:grid-cols-5",
+        "rounded-[24px] border border-[#ee0033]/15 bg-gradient-to-br from-[#fff7f8] via-white to-[#ffe9ef] p-3 sm:p-4",
         className
       )}
     >
-      {promos.map((promo) => (
-        <div
-          key={promo.id}
-          className="rounded-xl border bg-background px-4 py-4 text-sm shadow-sm"
-        >
-          <p className="font-semibold text-[#ee0033]">{promo.title}</p>
-          <p className="mt-1 text-muted-foreground">{promo.description}</p>
-        </div>
-      ))}
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {promos.map((promo) => (
+          <div
+            key={promo.id}
+            className="flex gap-2.5 rounded-2xl border border-[#ee0033]/10 bg-white px-3.5 py-3 shadow-[0_8px_20px_-16px_rgba(238,0,51,0.35)]"
+          >
+            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#fff0f3]">
+              <Check
+                className="size-3.5 text-[#ee0033]"
+                strokeWidth={3}
+              />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-[#111]">{promo.title}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-[#666]">
+                {promo.description}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
