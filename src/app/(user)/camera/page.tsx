@@ -73,10 +73,7 @@ export default function CameraPage() {
 
       <LivePromoSection line="camera" title="Ưu đãi combo Internet + camera" />
 
-      <PromoPostsSection
-        lines={["camera"]}
-        description="Bài viết ưu đãi còn hiệu lực hoặc điều kiện đóng trước - luôn xác nhận lại với tư vấn viên trước khi đăng ký."
-      />
+      <PromoPostsSection />
 
       <section className="border-t border-[#ee0033]/10 bg-[#fff7f8] py-10 sm:py-12">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">

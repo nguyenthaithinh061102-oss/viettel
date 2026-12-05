@@ -172,8 +172,8 @@ export function PromosTable({ title, description }: PromosTableProps) {
       ) : null}
 
       <div className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2 lg:max-w-xl">
-          <div className="space-y-2">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="w-full space-y-2 sm:w-72">
             <Label htmlFor="promo-search">Tìm kiếm</Label>
             <Input
               id="promo-search"
@@ -182,7 +182,7 @@ export function PromosTable({ title, description }: PromosTableProps) {
               placeholder="Tiêu đề hoặc mô tả…"
             />
           </div>
-          <div className="space-y-2">
+          <div className="w-full space-y-2 sm:w-44">
             <Label htmlFor="promo-group-filter">Nhóm</Label>
             <AdminSelect
               id="promo-group-filter"

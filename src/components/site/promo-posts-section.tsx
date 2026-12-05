@@ -19,7 +19,7 @@ import {
 import type { InstallPromo, InstallPromoLine } from "@/lib/content";
 
 type PromoPostsSectionProps = {
-  lines: InstallPromoLine[];
+  lines?: InstallPromoLine[];
   description?: string;
 };
 
@@ -99,7 +99,12 @@ export function PromoPostsSection({
   description = "Bài viết khuyến mãi và chương trình lắp mới đang áp dụng.",
 }: PromoPostsSectionProps) {
   const { ready, items } = usePublicPromos(lines);
-  const visible = items.filter(isPromoArticle);
+  const seen = new Set<string>();
+  const visible = items.filter((item) => {
+    if (!isPromoArticle(item) || seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
   const promoKey = visible.map((item) => item.id).join("|");
 
   useEffect(() => {

@@ -16,7 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { todayDate } from "@/lib/admin-timestamps";
 import { getAdminTypeOptions } from "@/lib/data";
-import { markdownToHtml, sanitizePostHtml, textToHtml } from "@/lib/post-body";
+import { markdownToHtml, postTableClass, sanitizePostHtml, textToHtml } from "@/lib/post-body";
 import { loadAdminPromos, saveAdminPromo } from "@/lib/promo-edits";
 import type { AdminPromo, AdminPromoGroup } from "@/types";
 
@@ -284,7 +284,7 @@ export function PromoEditor({ promoId }: { promoId?: string }) {
               <h1 className="text-2xl font-semibold">{draft.title || "Chưa có tiêu đề"}</h1>
               {draft.excerpt ? <p className="mt-2 text-sm text-muted-foreground">{draft.excerpt}</p> : null}
               <div
-                className="mt-4 text-sm leading-7 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_img]:my-3 [&_img]:max-w-full [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-3 [&_ul]:list-disc"
+                className={`mt-4 text-sm leading-7 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-semibold [&_img]:my-3 [&_img]:max-w-full [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-3 [&_ul]:list-disc ${postTableClass}`}
                 dangerouslySetInnerHTML={{
                   __html: previewHtml || "<p>Chưa có nội dung.</p>",
                 }}

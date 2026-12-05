@@ -167,7 +167,8 @@ function CardShell({
   mediaVariant = "icon",
   detailHref,
   preview = false,
-}: CardShellProps) {
+  priceHint,
+}: CardShellProps & { priceHint?: string | null }) {
   const { amount, unit } = splitPrice(item.price);
 
   return (
@@ -232,6 +233,9 @@ function CardShell({
           </span>
           <span className="text-[14px] font-medium text-[#8a8a8a] max-md:text-[11px]">{unit}</span>
         </p>
+        {priceHint ? (
+          <p className="mt-1 text-[13px] leading-snug text-[#666]">{priceHint}</p>
+        ) : null}
 
         <div
           className={cn(
@@ -286,6 +290,15 @@ function InternetCatalogCard({
   const area = pricing?.areaZone?.trim() || "Xã / Ngoại thành";
 
   const uploaded = uploadedPackageImage(item);
+  const innerCity = item.priceNote?.match(/nội thành\s+([\d.]+đ)/i);
+  const smokeBySlug: Record<string, string> = {
+    "netvt2-t": "Tặng 1 cảm biến khói · Hà Nội và TP. Hồ Chí Minh",
+    "meshvt2-t": "Tặng 2 cảm biến khói · Hà Nội và TP. Hồ Chí Minh",
+    "meshvt3-t": "Tặng 4 cảm biến khói · Hà Nội và TP. Hồ Chí Minh",
+  };
+  const smokeGift =
+    item.features.find((line) => line.toLowerCase().includes("cảm biến khói")) ??
+    smokeBySlug[item.slug];
 
   return (
     <CardShell
@@ -294,8 +307,12 @@ function InternetCatalogCard({
       imageAlt={`Gói Internet ${displayName}`}
       code={code}
       title={spaceSpeed(item.headline)}
+      priceHint={
+        innerCity ? `Ngoại thành ${item.price.replace("/tháng", "")} · Nội thành ${innerCity[1]}` : null
+      }
       rows={[
         { kind: "check", text: equipment },
+        ...(smokeGift ? [{ kind: "check" as const, text: smokeGift }] : []),
         { kind: "pin", text: area },
       ]}
       mediaVariant={uploaded ? "product" : "wave"}

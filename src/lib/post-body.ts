@@ -32,6 +32,9 @@ export function textToHtml(value: string) {
     .join("");
 }
 
+export const postTableClass =
+  "overflow-x-auto [&_table]:my-4 [&_table]:w-full [&_table]:min-w-[28rem] [&_table]:border-collapse [&_table]:text-sm [&_th]:min-w-24 [&_th]:border [&_th]:border-[#e5e5e5] [&_th]:bg-[#f7f7f8] [&_th]:px-2.5 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-semibold [&_td]:min-w-24 [&_td]:border [&_td]:border-[#e5e5e5] [&_td]:px-2.5 [&_td]:py-1.5 [&_td]:align-top";
+
 export function sanitizePostHtml(html: string) {
   return html
     .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
@@ -59,13 +62,48 @@ export function markdownToHtml(markdown: string) {
     blocks.push(`<ul>${list.join("")}</ul>`);
     list = [];
   }
-  for (const line of lines) {
+  function cellsOf(line: string) {
+    return line
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((cell) => cell.trim());
+  }
+  function isTableSeparator(line: string) {
+    const cells = cellsOf(line);
+    return cells.length > 0 && cells.every((cell) => /^:?-{3,}:?$/.test(cell));
+  }
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
     const item = line.match(/^- (.+)$/);
     if (item) {
       list.push(`<li>${item[1]}</li>`);
       continue;
     }
     flushList();
+    if (line.trim().startsWith("|")) {
+      const tableLines = [line];
+      while (lines[index + 1]?.trim().startsWith("|")) {
+        index += 1;
+        tableLines.push(lines[index]);
+      }
+      const rows = tableLines.filter((row) => !isTableSeparator(row)).map(cellsOf);
+      if (rows.length > 0) {
+        const head = rows[0]
+          .map((cell) => `<th>${cell || "<br>"}</th>`)
+          .join("");
+        const body = rows
+          .slice(1)
+          .map(
+            (row) =>
+              `<tr>${row.map((cell) => `<td>${cell || "<br>"}</td>`).join("")}</tr>`
+          )
+          .join("");
+        blocks.push(`<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`);
+      }
+      continue;
+    }
     if (!line.trim()) continue;
     if (line.startsWith("### ")) blocks.push(`<h3>${line.slice(4)}</h3>`);
     else if (line.startsWith("## ")) blocks.push(`<h2>${line.slice(3)}</h2>`);
@@ -83,6 +121,7 @@ export function htmlToMarkdown(html: string) {
     if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? "";
     if (!(node instanceof HTMLElement)) return "";
     const inner = Array.from(node.childNodes).map(walk).join("");
+    if (node.tagName === "TABLE") return markdownTable(node);
     switch (node.tagName) {
       case "H1":
         return `# ${inner}\n\n`;
@@ -116,4 +155,21 @@ export function htmlToMarkdown(html: string) {
     }
   }
   return walk(doc.body).replace(/\n{3,}/g, "\n\n").trim();
+}
+
+function markdownTable(table: HTMLElement) {
+  const rows = Array.from(table.querySelectorAll("tr")).map((row) =>
+    Array.from(row.children).map(
+      (cell) => (cell.textContent ?? "").replace(/\|/g, "\\|").trim() || " "
+    )
+  );
+  if (rows.length === 0) return "";
+  const width = Math.max(...rows.map((row) => row.length));
+  const line = (row: string[]) => {
+    const cells = row.slice();
+    while (cells.length < width) cells.push(" ");
+    return `| ${cells.join(" | ")} |`;
+  };
+  const separator = `| ${Array.from({ length: width }, () => "---").join(" | ")} |`;
+  return `${[line(rows[0]), separator, ...rows.slice(1).map(line)].join("\n")}\n\n`;
 }

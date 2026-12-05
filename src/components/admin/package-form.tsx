@@ -22,7 +22,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { getPackageDisplayName } from "@/lib/content";
+import { getInternetSeriesTitles, getPackageDisplayName } from "@/lib/content";
 import {
   isUploadedPackageImage,
   packageSignatureUrl,
@@ -39,6 +39,7 @@ import {
 } from "@/lib/package-edits";
 
 const categoryOptions = getAdminTypeOptions("package-category");
+const seriesTitles = getInternetSeriesTitles();
 
 type PackageFormProps = {
   item?: ServicePackage | null;
@@ -62,6 +63,7 @@ export function PackageForm({ item }: PackageFormProps) {
       priceNote: source?.priceNote ?? "",
       headline: source?.headline ?? "",
       equipment: source?.internetPricing?.equipment ?? "",
+      series: source?.internetPricing?.series?.trim() || seriesTitles[0],
       description: source?.description ?? "",
       imageUrl: isUploadedPackageImage(source?.imageUrl)
         ? source!.imageUrl!.trim()
@@ -81,9 +83,14 @@ export function PackageForm({ item }: PackageFormProps) {
         name: values.name || source?.name || "",
         headline: values.headline || source?.headline || "",
         features: source?.features,
-        internetPricing: source?.internetPricing,
+        internetPricing: {
+          ...source?.internetPricing,
+          equipment: source?.internetPricing?.equipment ?? "",
+          series:
+            values.category === "internet" ? values.series : source?.internetPricing?.series,
+        },
       }),
-    [source, values.category, values.name, values.headline]
+    [source, values.category, values.name, values.headline, values.series]
   );
 
   useEffect(() => {
@@ -148,7 +155,10 @@ export function PackageForm({ item }: PackageFormProps) {
         internationalBandwidth: source?.internetPricing?.internationalBandwidth,
         domesticBandwidth: source?.internetPricing?.domesticBandwidth,
         deviceCount: source?.internetPricing?.deviceCount,
-        series: source?.internetPricing?.series,
+        series:
+          category === "internet"
+            ? values.series
+            : source?.internetPricing?.series,
       },
     };
   }
@@ -273,10 +283,30 @@ export function PackageForm({ item }: PackageFormProps) {
                 <AdminSelect
                   id="pkg-category"
                   value={values.category}
-                  onValueChange={(value) => setField("category", value)}
+                  onValueChange={(value) => {
+                    setField("category", value);
+                    if (value === "internet" && !seriesTitles.includes(values.series)) {
+                      setField("series", seriesTitles[0]);
+                    }
+                  }}
                   options={categoryOptions}
                 />
               </div>
+              {values.category === "internet" ? (
+                <div className="space-y-2">
+                  <Label htmlFor="pkg-series">Nhóm trên trang Internet</Label>
+                  <AdminSelect
+                    id="pkg-series"
+                    value={values.series || seriesTitles[0]}
+                    onValueChange={(value) => setField("series", value)}
+                    options={(source?.internetPricing?.series &&
+                    !seriesTitles.includes(source.internetPricing.series)
+                      ? [source.internetPricing.series, ...seriesTitles]
+                      : seriesTitles
+                    ).map((title) => ({ value: title, label: title }))}
+                  />
+                </div>
+              ) : null}
               <div className="space-y-2">
                 <Label htmlFor="pkg-name">Mã gói</Label>
                 <Input

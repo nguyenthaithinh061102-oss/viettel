@@ -36,7 +36,7 @@ export default function InternetPage() {
       />
       <InternetCatalog />
 
-      <PromoPostsSection lines={["wifi6", "wifi7", "business"]} />
+      <PromoPostsSection />
 
       <section className="border-t border-[#ee0033]/10 bg-[#fff7f8] py-10 sm:py-12">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">

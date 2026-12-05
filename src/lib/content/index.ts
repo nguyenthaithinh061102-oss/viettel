@@ -195,6 +195,10 @@ export function getInternetPackageGroups(): PackageGroup[] {
   return groupInternetPackages(getPackagesByCategory("internet"));
 }
 
+export function getInternetSeriesTitles() {
+  return INTERNET_SERIES_ORDER.map((group) => group.title);
+}
+
 export function getFeaturedPackages() {
   return packages.filter((item) => item.highlight).map(withPackageImage);
 }

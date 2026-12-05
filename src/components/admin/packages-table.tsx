@@ -217,8 +217,8 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
       />
 
       <div className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2 lg:max-w-xl">
-          <div className="space-y-2">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="w-full space-y-2 sm:w-72">
             <Label htmlFor="pkg-search">Tìm kiếm</Label>
             <Input
               id="pkg-search"
@@ -227,7 +227,7 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
               placeholder="Tên gói, giá, ưu đãi…"
             />
           </div>
-          <div className="space-y-2">
+          <div className="w-full space-y-2 sm:w-44">
             <Label htmlFor="pkg-cat">Danh mục</Label>
             <AdminSelect
               id="pkg-cat"

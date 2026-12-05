@@ -7,7 +7,7 @@ import { usePublicPromos } from "@/components/site/package-edits-provider";
 import { PageHero } from "@/components/site/page-hero";
 import { findPublicPromo } from "@/components/site/promo-posts-section";
 import { Badge } from "@/components/ui/badge";
-import { looksLikeHtml, sanitizePostHtml } from "@/lib/post-body";
+import { looksLikeHtml, postTableClass, sanitizePostHtml } from "@/lib/post-body";
 
 const backHref = {
   wifi6: "/internet#uu-dai",
@@ -79,7 +79,7 @@ function PromoView() {
           </div>
           {html ? (
             <div
-              className="text-base leading-relaxed text-foreground/90 [&_a]:underline [&_h2]:mt-6 [&_h2]:text-2xl [&_h2]:font-semibold [&_img]:my-4 [&_img]:max-w-full [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-4 [&_ul]:list-disc"
+              className={`text-base leading-relaxed text-foreground/90 [&_a]:underline [&_h2]:mt-6 [&_h2]:text-2xl [&_h2]:font-semibold [&_img]:my-4 [&_img]:max-w-full [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-4 [&_ul]:list-disc ${postTableClass}`}
               dangerouslySetInnerHTML={{ __html: sanitizePostHtml(promo.content ?? "") }}
             />
           ) : promo.content?.trim() ? (

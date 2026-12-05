@@ -233,8 +233,8 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
       <AdminListHeader title={title} description={description} />
 
       <div className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2 lg:max-w-xl">
-          <div className="space-y-2 sm:col-span-2 lg:col-span-1">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="w-full space-y-2 sm:w-72">
             <Label htmlFor="lead-search">Tìm kiếm</Label>
             <Input
               id="lead-search"
@@ -243,7 +243,7 @@ export function LeadsTable({ title, description }: LeadsTableProps) {
               placeholder="Tên, SĐT, gói, khu vực…"
             />
           </div>
-          <div className="space-y-2">
+          <div className="w-full space-y-2 sm:w-44">
             <Label htmlFor="lead-status">Trạng thái</Label>
             <AdminSelect
               id="lead-status"
