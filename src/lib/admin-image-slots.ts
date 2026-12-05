@@ -3,6 +3,12 @@ export type AdminImageSlot = "card" | "hero" | "logo" | "og";
 export type AdminImageSlotConfig = {
   /** Max upload size in bytes */
   maxBytes: number;
+  /** Soft warn below this width */
+  minWidth: number;
+  /** Soft warn below this height */
+  minHeight: number;
+  /** Reject upload if below min (OG only) */
+  strictMin: boolean;
   /** How preview / public UI should fit */
   objectFit: "cover" | "contain";
   /** Tailwind classes for preview frame */
@@ -12,37 +18,46 @@ export type AdminImageSlotConfig = {
   hint: string;
 };
 
-/** Mỗi lần chọn ảnh. Bucket Storage phải cho phép cùng mức này. */
-export const MAX_IMAGE_BYTES = 100 * 1024 * 1024;
-
 export const ADMIN_IMAGE_SLOTS: Record<AdminImageSlot, AdminImageSlotConfig> = {
   card: {
-    maxBytes: MAX_IMAGE_BYTES,
-    objectFit: "contain",
-    previewClassName: "h-28 w-40",
+    maxBytes: 2 * 1024 * 1024,
+    minWidth: 800,
+    minHeight: 600,
+    strictMin: false,
+    objectFit: "cover",
+    previewClassName: "size-24",
     accept: "image/jpeg,image/png,image/webp",
-    hint: "JPEG, PNG hoặc WebP, tối đa 100MB. Không giới hạn chiều rộng và chiều cao. Ảnh gốc giữ nguyên, khung chỉ để xem trước.",
+    hint: "Khuyến nghị ≥800×600 (JPEG/PNG/WebP), tối đa 2MB. Ảnh lớn sẽ được cắt vừa khung.",
   },
   hero: {
-    maxBytes: MAX_IMAGE_BYTES,
+    maxBytes: 3 * 1024 * 1024,
+    minWidth: 800,
+    minHeight: 800,
+    strictMin: false,
     objectFit: "contain",
-    previewClassName: "h-28 w-44",
+    previewClassName: "size-28",
     accept: "image/jpeg,image/png,image/webp",
-    hint: "JPEG, PNG hoặc WebP, tối đa 100MB. Không giới hạn chiều rộng và chiều cao. Ảnh gốc giữ nguyên, khung chỉ để xem trước.",
+    hint: "Khuyến nghị ≥800×800, nền trong suốt (PNG/WebP), tối đa 3MB. Giữ tỷ lệ — không cắt.",
   },
   logo: {
-    maxBytes: MAX_IMAGE_BYTES,
+    maxBytes: 1 * 1024 * 1024,
+    minWidth: 128,
+    minHeight: 128,
+    strictMin: false,
     objectFit: "contain",
-    previewClassName: "h-28 w-40",
+    previewClassName: "size-24",
     accept: "image/jpeg,image/png,image/webp,image/svg+xml",
-    hint: "SVG, JPEG, PNG hoặc WebP, tối đa 100MB. Không giới hạn chiều rộng và chiều cao. Ảnh gốc giữ nguyên, khung chỉ để xem trước.",
+    hint: "Khuyến nghị SVG hoặc PNG ≥128px, tối đa 1MB.",
   },
   og: {
-    maxBytes: MAX_IMAGE_BYTES,
-    objectFit: "contain",
-    previewClassName: "h-28 w-44",
+    maxBytes: 2 * 1024 * 1024,
+    minWidth: 1200,
+    minHeight: 630,
+    strictMin: true,
+    objectFit: "cover",
+    previewClassName: "h-24 w-44",
     accept: "image/jpeg,image/png,image/webp",
-    hint: "JPEG, PNG hoặc WebP, tối đa 100MB. Không giới hạn chiều rộng và chiều cao. Ảnh gốc giữ nguyên, khung chỉ để xem trước.",
+    hint: "Bắt buộc ≥1200×630 (tỷ lệ ~1.91:1), JPEG/PNG/WebP, tối đa 2MB.",
   },
 };
 

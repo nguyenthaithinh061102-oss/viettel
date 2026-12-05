@@ -1,13 +1,9 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BlurFade } from "@/components/landing/blur-fade";
 import { SectionShell } from "@/components/landing/section-shell";
 import { Button } from "@/components/ui/button";
 import type { Post } from "@/lib/content";
-import { fetchPublishedPosts, sitePostAsCard, type SitePost } from "@/lib/site-posts";
 
 const categoryLabel = {
   "tu-van": "Tư vấn",
@@ -15,29 +11,20 @@ const categoryLabel = {
   "uu-dai": "Ưu đãi",
 } as const;
 
+type HomeNewsProps = {
+  posts: Post[];
+};
+
 function formatDate(date: string) {
-  if (!date) return "";
   return new Date(date).toLocaleDateString("vi-VN", {
     day: "numeric",
     month: "short",
     year: "numeric",
   });
 }
-export function HomeNews() {
-  const [livePosts, setLivePosts] = useState<Post[]>([]);
 
-  useEffect(() => {
-    let mounted = true;
-    fetchPublishedPosts().then(({ data, error }) => {
-      if (!mounted || error || !data) return;
-      setLivePosts((data as SitePost[]).map(sitePostAsCard).slice(0, 4));
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const [featured, ...rest] = livePosts;
+export function HomeNews({ posts }: HomeNewsProps) {
+  const [featured, ...rest] = posts;
   if (!featured) return null;
 
   return (

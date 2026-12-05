@@ -7,7 +7,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useAdminAccess } from "@/components/admin/admin-access";
 import type { AdminSelectOption } from "@/components/admin/admin-select";
 import { cn } from "@/lib/utils";
 
@@ -29,27 +28,10 @@ export function AdminStatusSelect({
   "aria-label": ariaLabel = "Đổi trạng thái",
   className,
 }: AdminStatusSelectProps) {
-  const { canEdit } = useAdminAccess();
   const items = Object.fromEntries(
     options.map((option) => [option.value, option.label])
   );
   const isActive = activeValue ? value === activeValue : false;
-
-  if (!canEdit) {
-    return (
-      <span
-        className={cn(
-          "inline-flex h-6 items-center rounded-md px-1.5 text-[11px] font-medium",
-          isActive
-            ? "bg-primary text-primary-foreground"
-            : "bg-secondary text-secondary-foreground",
-          className
-        )}
-      >
-        {items[value] ?? value}
-      </span>
-    );
-  }
 
   return (
     <Select

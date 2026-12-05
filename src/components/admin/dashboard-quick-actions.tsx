@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { useAdminAccess } from "@/components/admin/admin-access";
 import { ClipboardList, FileText, Wifi } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +18,7 @@ const actions = [
   },
   {
     title: "Thêm bài viết",
-    description: "Đăng hướng dẫn hoặc tin ưu đãi",
+    description: "Đăng tin tư vấn hoặc ưu đãi",
     href: "/admin/posts/new",
     icon: FileText,
   },
@@ -34,11 +31,6 @@ const actions = [
 ];
 
 export function DashboardQuickActions() {
-  const { canEdit } = useAdminAccess();
-  const visible = canEdit
-    ? actions
-    : actions.filter((action) => action.href === "/admin/leads");
-
   return (
     <Card className="border-transparent bg-white/80 ring-[#ee0033]/10">
       <CardHeader>
@@ -48,7 +40,7 @@ export function DashboardQuickActions() {
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3 sm:grid-cols-3">
-        {visible.map((action) => (
+        {actions.map((action) => (
           <Button
             key={action.href}
             variant="outline"

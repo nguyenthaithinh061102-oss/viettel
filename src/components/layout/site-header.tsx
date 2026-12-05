@@ -2,14 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { CircleUser, LogOut, Menu, Shield } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Menu } from "lucide-react";
+import { useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { LogoutButton } from "@/components/auth/logout-button";
-import { useSiteSettings } from "@/components/site/package-edits-provider";
-import { canViewAdmin } from "@/lib/admin-role";
-import { fetchOwnRole } from "@/lib/profiles";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -21,123 +18,10 @@ import {
 import { primaryNav, supportNav } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
-function AccountMenu({ isAdmin }: { isAdmin: boolean }) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const { user, signOut } = useAuth();
-  const [open, setOpen] = useState(false);
-  const [pending, setPending] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const email = user?.email ?? "";
-  const metaName = user?.user_metadata?.name;
-  const name = typeof metaName === "string" ? metaName.trim() : "";
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!open) return;
-
-    function onPointerDown(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  return (
-    <div className="relative" ref={rootRef}>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        className="size-10 rounded-md border-2 border-[#0b1220] bg-white text-[#0b1220] shadow-[0_0_0_1px_#fff] hover:bg-white hover:text-[#0b1220] aria-expanded:bg-white"
-        aria-expanded={open}
-        aria-haspopup="menu"
-        aria-label="Tài khoản"
-        onClick={() => setOpen((value) => !value)}
-      >
-        <CircleUser className="size-5" />
-      </Button>
-      {open ? (
-        <div
-          role="menu"
-          className="absolute right-0 top-full z-50 mt-2 w-60 rounded-lg border bg-white p-1 text-sm text-[#0b1220] shadow-lg"
-        >
-          <div className="px-3 py-2">
-            {name ? <p className="truncate font-medium">{name}</p> : null}
-            <p className="truncate text-xs text-muted-foreground">{email}</p>
-          </div>
-          <div className="my-1 h-px bg-border" />
-          {isAdmin ? (
-            <Link
-              href="/admin"
-              role="menuitem"
-              className="flex items-center gap-2 rounded-md px-3 py-2 font-medium text-[#ee0033] hover:bg-muted"
-              onClick={() => setOpen(false)}
-            >
-              <Shield className="size-4" />
-              Quản trị
-            </Link>
-          ) : null}
-          <button
-            type="button"
-            role="menuitem"
-            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left hover:bg-muted disabled:opacity-50"
-            disabled={pending}
-            onClick={async () => {
-              setPending(true);
-              try {
-                await signOut();
-                setOpen(false);
-                router.replace("/login");
-              } finally {
-                setPending(false);
-              }
-            }}
-          >
-            <LogOut className="size-4" />
-            {pending ? "Đang thoát..." : "Đăng xuất"}
-          </button>
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const { user, loading } = useAuth();
-  const settings = useSiteSettings();
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  useEffect(() => {
-    if (!user) {
-      setIsAdmin(false);
-      return;
-    }
-
-    let mounted = true;
-    fetchOwnRole(user.id).then(({ data }) => {
-      if (!mounted) return;
-      setIsAdmin(canViewAdmin(data?.role));
-    });
-
-    return () => {
-      mounted = false;
-    };
-  }, [user]);
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#ee0033]/10 bg-white/95 shadow-[0_4px_18px_-12px_rgba(238,0,51,0.28)] backdrop-blur-md">
@@ -145,7 +29,7 @@ export function SiteHeader() {
         <Link href="/" className="mr-2 flex shrink-0 items-center lg:mr-4">
           <Image
             src="/brand/viettel-wordmark.png"
-            alt={settings.siteName || "Viettel"}
+            alt="Viettel"
             width={150}
             height={32}
             className="h-8 w-auto"
@@ -207,7 +91,20 @@ export function SiteHeader() {
 
         <div className="hidden items-center gap-2 md:flex">
           {!loading && user ? (
-            <AccountMenu isAdmin={isAdmin} />
+            <>
+              <Button
+                nativeButton={false}
+                render={<Link href="/dashboard" />}
+                variant="outline"
+                className="border-[#ee0033]/25 bg-white text-[#333] hover:border-[#ee0033]/40 hover:bg-[#fff7f8] hover:text-[#ee0033]"
+              >
+                Tài khoản
+              </Button>
+              <LogoutButton
+                className="border-[#ee0033]/25 bg-white text-[#333] hover:border-[#ee0033]/40 hover:bg-[#fff7f8] hover:text-[#ee0033]"
+                redirectTo="/login"
+              />
+            </>
           ) : (
             <>
               <Button
@@ -296,15 +193,6 @@ export function SiteHeader() {
                   >
                     Dashboard
                   </Link>
-                  {isAdmin ? (
-                    <Link
-                      href="/admin"
-                      onClick={() => setOpen(false)}
-                      className="rounded-md px-3 py-2 text-sm font-medium text-[#ee0033] hover:bg-muted"
-                    >
-                      Admin
-                    </Link>
-                  ) : null}
                   <div className="px-3 pt-1">
                     <LogoutButton className="w-full" redirectTo="/login" />
                   </div>

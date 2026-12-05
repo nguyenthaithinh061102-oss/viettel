@@ -60,6 +60,7 @@ export type Area = {
 };
 
 export const postCategoryLabel = {
+  "tu-van": "Tư vấn",
   "huong-dan": "Hướng dẫn",
   "uu-dai": "Ưu đãi",
 } as const;
@@ -67,7 +68,11 @@ export const postCategoryLabel = {
 export type PostCategory = keyof typeof postCategoryLabel;
 
 export function asPostCategory(value: string | null | undefined): PostCategory {
-  if (value === "guides" || value === "guide" || value === "news" || value === "tu-van") {
+  if (
+    value === "guides" ||
+    value === "guide" ||
+    value === "news"
+  ) {
     return "huong-dan";
   }
   if (value === "update") return "uu-dai";

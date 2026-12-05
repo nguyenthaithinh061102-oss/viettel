@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,11 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  fetchContactMessages,
-  type ContactMessage,
-} from "@/lib/contact-messages";
-import { getAdminTypeOptions } from "@/lib/data";
+import { getAdminTypeOptions, leads } from "@/lib/data";
 import type { LeadStatus } from "@/types";
 
 const statusLabel = Object.fromEntries(
@@ -23,38 +16,9 @@ const statusLabel = Object.fromEntries(
 ) as Record<LeadStatus, string>;
 
 export function DashboardRecentLeads() {
-  const [recent, setRecent] = useState<
-    {
-      id: string;
-      name: string;
-      phone: string;
-      packageName: string;
-      areaName: string;
-      status: LeadStatus;
-      submittedAt: string;
-    }[]
-  >([]);
-
-  useEffect(() => {
-    let mounted = true;
-    fetchContactMessages().then(({ data, error }) => {
-      if (!mounted || error || !data) return;
-      setRecent(
-        (data as ContactMessage[]).slice(0, 5).map((row) => ({
-          id: row.id,
-          name: row.name,
-          phone: row.phone,
-          packageName: row.package_name || "—",
-          areaName: row.area_name || "—",
-          status: row.status === "new" ? "moi" : "da-lien-he",
-          submittedAt: new Date(row.created_at).toLocaleString("vi-VN"),
-        }))
-      );
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
+  const recent = [...leads]
+    .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))
+    .slice(0, 5);
 
   return (
     <Card className="border-transparent bg-white/80 ring-[#ee0033]/10">
@@ -75,11 +39,6 @@ export function DashboardRecentLeads() {
         </Button>
       </CardHeader>
       <CardContent className="space-y-3">
-        {recent.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Chưa có tin nhắn từ form liên hệ.
-          </p>
-        ) : null}
         {recent.map((lead) => (
           <Link
             key={lead.id}

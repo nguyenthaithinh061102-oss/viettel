@@ -1,12 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
-import { useAdminAccess } from "@/components/admin/admin-access";
 import { AdminImageField } from "@/components/admin/admin-image-field";
 import { AdminPreviewButton } from "@/components/admin/admin-preview-button";
 import { showSavePreview } from "@/components/admin/admin-save-preview";
 import { AdminSelect } from "@/components/admin/admin-select";
-import { toast, toastSaved } from "@/components/admin/admin-toast";
+import { toastSaved } from "@/components/admin/admin-toast";
 import { useAdminFormState } from "@/components/admin/use-admin-form-state";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,7 +30,7 @@ type ProductFormProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   item?: Product | null;
-  onSave: (item: Product) => Promise<string | null>;
+  onSave: (item: Product) => void;
 };
 
 export function ProductForm({
@@ -40,16 +39,15 @@ export function ProductForm({
   item,
   onSave,
 }: ProductFormProps) {
-  const { canEdit } = useAdminAccess();
   const isEdit = Boolean(item);
   const initial = useMemo(
     () => ({
       name: item?.name ?? "",
       description: item?.description ?? "",
       price: item?.price ?? "",
-      category: item?.category ?? "Camera",
+      category: item?.category ?? "Internet",
       status: item?.status ?? "dang-ban",
-      imageUrl: item?.imageUrl ?? "",
+      imageUrl: item?.imageUrl ?? "/seed/wifi6-modem.jpg",
     }),
     [item]
   );
@@ -86,8 +84,8 @@ export function ProductForm({
       onConfirm: dirty
         ? () => {
             const now = todayDate();
-            void onSave({
-              id: item?.id ?? "",
+            onSave({
+              id: item?.id ?? `product-${Date.now()}`,
               name: values.name.trim(),
               description: values.description.trim(),
               price: values.price.trim(),
@@ -96,18 +94,9 @@ export function ProductForm({
               imageUrl: values.imageUrl.trim(),
               createdAt: item?.createdAt ?? now,
               updatedAt: now,
-            }).then((error) => {
-              if (error) {
-                toast({
-                  title: "Chưa lưu được sản phẩm",
-                  description: error,
-                  tone: "destructive",
-                });
-                return;
-              }
-              toastSaved(isEdit, "sản phẩm");
-              onOpenChange(false);
             });
+            toastSaved(isEdit, "sản phẩm");
+            onOpenChange(false);
           }
         : undefined,
     });
@@ -126,13 +115,11 @@ export function ProductForm({
             {isEdit ? "Sửa sản phẩm" : "Thêm sản phẩm"}
           </DialogTitle>
           <DialogDescription>
-            Chỉ thêm thiết bị đã có giá bán, ví dụ camera khi có mã và giá.
-            Gói Internet, truyền hình và combo thêm ở mục Gói cước.
+            Kiểm tra ảnh bằng Xem trước, rồi mới lưu.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <fieldset disabled={!canEdit} className="min-w-0 space-y-4 border-0 p-0">
           <AdminImageField
             id="product-image"
             label="Ảnh sản phẩm"
@@ -192,23 +179,20 @@ export function ProductForm({
             />
           </div>
 
-          </fieldset>
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Quay lại
+              Hủy
             </Button>
-            {canEdit ? (
-              <AdminPreviewButton
-                dirty={dirty}
-                saved={saved}
-                allowWhenClean
-                onClick={openPreview}
-              />
-            ) : null}
+            <AdminPreviewButton
+              dirty={dirty}
+              saved={saved}
+              allowWhenClean
+              onClick={openPreview}
+            />
           </DialogFooter>
         </form>
       </DialogContent>

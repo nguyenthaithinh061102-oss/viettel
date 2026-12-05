@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminSubmitButton } from "@/components/admin/admin-submit-button";
 import { toastSaved } from "@/components/admin/admin-toast";
@@ -27,7 +27,7 @@ type LeadFormProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   item?: Lead | null;
-  onSave: (item: Lead) => Promise<string | null>;
+  onSave: (item: Lead) => void;
 };
 
 export function LeadForm({ open, onOpenChange, item, onSave }: LeadFormProps) {
@@ -49,17 +49,13 @@ export function LeadForm({ open, onOpenChange, item, onSave }: LeadFormProps) {
     initial,
     `${open}-${item?.id ?? "new-lead"}`
   );
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!dirty || pending) return;
+    if (!dirty) return;
     const now = todayDate();
-    setPending(true);
-    setError(null);
-    const saveError = await onSave({
-      id: item?.id ?? "",
+    onSave({
+      id: item?.id ?? `lead-${Date.now()}`,
       name: values.name.trim(),
       phone: values.phone.trim(),
       email: values.email.trim(),
@@ -71,11 +67,6 @@ export function LeadForm({ open, onOpenChange, item, onSave }: LeadFormProps) {
       createdAt: item?.createdAt ?? now,
       updatedAt: now,
     });
-    setPending(false);
-    if (saveError) {
-      setError(saveError);
-      return;
-    }
     toastSaved(isEdit, "khách đăng ký");
     onOpenChange(false);
   }
@@ -93,11 +84,6 @@ export function LeadForm({ open, onOpenChange, item, onSave }: LeadFormProps) {
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {error ? (
-            <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-              {error}
-            </p>
-          ) : null}
           <div className="space-y-2">
             <Label htmlFor="lead-name">Họ tên</Label>
             <Input
@@ -188,13 +174,13 @@ export function LeadForm({ open, onOpenChange, item, onSave }: LeadFormProps) {
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Quay lại
+              Hủy
             </Button>
             <AdminSubmitButton
-              dirty={dirty && !pending}
+              dirty={dirty}
               saved={saved}
               isEdit={isEdit}
-              createLabel={pending ? "Đang lưu..." : "Thêm khách"}
+              createLabel="Thêm khách"
             />
           </DialogFooter>
         </form>

@@ -12,7 +12,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { NewLeadCount } from "@/components/admin/new-lead-count";
 import { adminNav } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
@@ -50,14 +49,13 @@ export function AdminMobileNav() {
                   href={item.href}
                   onClick={() => setOpen(false)}
                   className={cn(
-                    "flex items-center gap-2 rounded-md px-3 py-2 text-sm",
+                    "rounded-md px-3 py-2 text-sm",
                     active
                       ? "bg-[#ee0033]/10 font-medium text-[#c4002a]"
                       : "hover:bg-[#ee0033]/6"
                   )}
                 >
-                  <span className="truncate">{item.title}</span>
-                  {item.href === "/admin/leads" ? <NewLeadCount /> : null}
+                  {item.title}
                 </Link>
               );
             })}

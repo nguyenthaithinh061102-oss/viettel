@@ -2,15 +2,14 @@ import { contactInfo } from "@/lib/content/contact";
 
 /**
  * Site-wide SEO defaults.
- * Production: set NEXT_PUBLIC_SITE_URL to https://www.lapdatwifiviettelgiare.com on Vercel.
- * TODO: thêm ảnh OG 1200×630 tại /public/og-default.png khi có.
+ * TODO: đặt NEXT_PUBLIC_SITE_URL = domain production (hiện .env.local đang localhost).
  */
 export const siteConfig = {
   name: "Viettel địa bàn",
   titleDefault: "Viettel — Internet, Truyền hình, Camera",
   titleTemplate: "%s | Viettel",
   description:
-    "Tư vấn lắp đặt Internet Fiber Viettel, Truyền hình và Camera theo địa bàn. Bảng giá Wi-Fi 6, Wi-Fi 7, gói doanh nghiệp. Hotline 0978.040.606.",
+    "Tư vấn lắp đặt Internet Fiber Viettel, Truyền hình và Camera theo địa bàn. Bảng giá Wi-Fi 6, Wi-Fi 7, gói doanh nghiệp. Hotline 0979.243.365.",
   locale: "vi_VN",
   language: "vi",
   /** Public OG — đăng ký Internet / Truyền hình / Camera */
@@ -23,6 +22,7 @@ export const siteConfig = {
 } as const;
 
 export function getSiteUrl() {
+  // TODO: production domain via NEXT_PUBLIC_SITE_URL
   return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 }
 

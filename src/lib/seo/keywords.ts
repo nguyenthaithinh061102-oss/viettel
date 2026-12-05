@@ -49,7 +49,7 @@ export const keywordMap = {
   contact: {
     path: "/lien-he",
     primary: "đăng ký lắp mạng Viettel",
-    secondary: ["tư vấn Viettel 0978.040.606", "liên hệ lắp Internet"],
+    secondary: ["tư vấn Viettel 0979.243.365", "liên hệ lắp Internet"],
     intent: "transactional",
     schema: ["ContactPage", "LocalBusiness"],
   },
