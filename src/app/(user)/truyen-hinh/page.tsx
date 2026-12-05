@@ -37,19 +37,22 @@ export default function TvPage() {
       <PageHero
         title="Truyền hình số Viettel"
         priceFrom="Từ 80.000đ/tháng"
-        description="Hàng trăm kênh giải trí, thể thao và thiếu nhi. Xem trên TV Box, hỗ trợ xem lại."
         benefits={[
-          "Kênh giải trí & thiếu nhi",
-          "Gói thể thao chọn lọc",
+          "Kênh giải trí, thể thao và thiếu nhi",
+          "Xem trên TV Box, hỗ trợ xem lại",
           "Combo tiết kiệm kèm Fiber",
         ]}
-        imageSrc={seedImages.tv360}
+        imageSrc={seedImages.tv360SmartTv}
         imageAlt="Truyền hình số Viettel TV360"
-        imageLayout="split"
+        imageLayout="illustration"
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Truyền hình" },
         ]}
+        secondaryCta={{
+          label: "Xem bảng giá Internet",
+          href: "/internet",
+        }}
       />
       <section className="bg-[#fff7f8]/60 py-10 sm:py-12">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">

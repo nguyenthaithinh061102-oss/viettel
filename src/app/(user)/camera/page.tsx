@@ -41,19 +41,22 @@ export default function CameraPage() {
       <PageHero
         title="Lắp camera Viettel"
         priceFrom="Từ 99.000đ/tháng"
-        description="Camera giám sát Full HD, xem từ điện thoại, lưu Cloud theo gói. Khảo sát vị trí và báo giá lắp đặt trước khi thi công."
         benefits={[
           "Full HD, cảnh báo chuyển động",
-          "Cloud 7 / 15 / 30 ngày tùy gói - ghi rõ trên từng gói",
-          "Phí lắp theo khảo sát; miễn phí lắp tiêu chuẩn chỉ khi đủ điều kiện chương trình",
+          "Cloud 7 / 15 / 30 ngày tùy gói",
+          "Khảo sát vị trí và báo giá trước khi thi công",
         ]}
-        imageSrc={seedImages.cameraOutdoor}
-        imageAlt="Camera giám sát Viettel lắp ngoài trời"
-        imageLayout="split"
+        imageSrc={seedImages.cameraLanding}
+        imageAlt="Camera giám sát Viettel"
+        imageLayout="illustration"
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Camera" },
         ]}
+        secondaryCta={{
+          label: "Kiểm tra địa chỉ lắp đặt",
+          href: "/khu-vuc",
+        }}
       />
       <section className="bg-[#fff7f8]/60 py-10 sm:py-12">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">

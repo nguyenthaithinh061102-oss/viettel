@@ -123,7 +123,7 @@ function CardShell({
   return (
     <article
       className={cn(
-        "flex h-full min-w-0 flex-col rounded-[28px] border-2 border-solid border-brand bg-white p-3 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-18px_rgba(200,16,27,0.55)]"
+        "flex h-full min-w-0 flex-col rounded-[28px] border-2 border-solid border-[#ee0033] bg-white p-3 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-18px_rgba(238,0,51,0.55)]"
       )}
     >
       {isWave ? (
@@ -134,7 +134,7 @@ function CardShell({
             "relative shrink-0 overflow-hidden rounded-[22px]",
             isProduct
               ? "flex h-[168px] items-center justify-center bg-[#f7f7f8]"
-              : "flex h-[132px] items-center justify-center bg-brand-soft"
+              : "flex h-[132px] items-center justify-center bg-[#fff5f5]"
           )}
         >
           {isProduct ? (
@@ -151,7 +151,7 @@ function CardShell({
               alt={imageAlt}
               width={96}
               height={96}
-              className="size-[88px] object-contain"
+              className="pkg-card-icon-wobble size-[88px] object-contain"
             />
           )}
         </div>
@@ -173,7 +173,7 @@ function CardShell({
             >
               {row.kind === "check" ? (
                 <CircleCheck
-                  className="size-5 shrink-0 text-brand"
+                  className="size-5 shrink-0 text-[#ee0033]"
                   strokeWidth={2}
                   aria-hidden
                 />
@@ -190,7 +190,7 @@ function CardShell({
         </ul>
 
         <p className="mt-4 flex flex-wrap items-baseline gap-x-1.5">
-          <span className="text-[30px] leading-none font-extrabold tracking-tight text-brand">
+          <span className="text-[30px] leading-none font-extrabold tracking-tight text-[#ee0033]">
             {amount}
           </span>
           <span className="text-[14px] font-medium text-[#8a8a8a]">{unit}</span>
@@ -200,13 +200,13 @@ function CardShell({
           <Button
             nativeButton={false}
             render={<Link href={`/lien-he?goi=${item.slug}`} />}
-            className="h-12 w-full rounded-2xl bg-brand text-[16px] font-bold text-white hover:bg-brand-hover"
+            className="h-12 w-full rounded-2xl bg-[#ee0033] text-[16px] font-bold text-white shadow-[0_10px_22px_-12px_rgba(238,0,51,0.65)] transition hover:bg-[#c8101b] hover:brightness-[1.03] active:translate-y-px"
           >
             Đăng ký
           </Button>
           <Link
             href={`/goi-cuoc/${item.slug}`}
-            className="mt-3 text-[14px] font-semibold text-[#555] transition hover:text-brand"
+            className="mt-3 text-[14px] font-semibold text-[#555] transition hover:text-[#ee0033]"
           >
             Xem chi tiết
           </Link>

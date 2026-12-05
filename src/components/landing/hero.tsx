@@ -19,35 +19,46 @@ export function Hero() {
       <div className="mx-auto grid w-full max-w-[1264px] items-center gap-8 px-5 py-10 md:grid-cols-2 md:gap-12 md:px-12 md:py-16 lg:py-20">
         <div className="min-w-0">
           <BlurFade delay={0.05}>
-            <p className="text-sm font-semibold tracking-wide text-brand">
-              Internet từ {fromPrice}/tháng
-            </p>
-          </BlurFade>
-
-          <BlurFade delay={0.1}>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
+            <h1 className="text-3xl font-bold tracking-tight text-[#14181f] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
               Lắp mạng Viettel{" "}
-              <span className="text-brand">tận nơi</span>
+              <span className="font-bold text-[#ee0033]">tận nơi</span>
             </h1>
           </BlurFade>
 
-          <BlurFade delay={0.16}>
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-body sm:text-base">
-              Internet · Truyền hình · Camera - bảng giá rõ, nhận đăng ký toàn
-              quốc, kiểm tra phủ sóng theo địa chỉ. Số tư vấn viên{" "}
-              {contactInfo.phone}.
+          <BlurFade delay={0.1}>
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#4b5563] sm:text-base">
+              <span className="font-semibold text-[#14181f]">Internet</span>
+              {" · "}
+              <span className="font-semibold text-[#14181f]">Truyền hình</span>
+              {" · "}
+              <span className="font-semibold text-[#14181f]">Camera</span>
+              {" - bảng giá rõ, nhận đăng ký toàn quốc, kiểm tra phủ sóng theo địa chỉ."}
+              <br />
+              Số tư vấn viên{" "}
+              <span className="font-semibold text-[#ee0033]">
+                {contactInfo.phone}
+              </span>
+              .
             </p>
-            <p className="mt-3 max-w-lg text-sm font-medium text-ink/80 sm:text-[15px]">
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#4b5563] sm:text-[15px]">
               {trustPoints.map((point, index) => (
                 <span key={point.title}>
                   {index > 0 ? (
-                    <span className="mx-1.5 text-brand/50" aria-hidden>
+                    <span className="mx-1.5 text-[#4b5563]/40" aria-hidden>
                       ·
                     </span>
                   ) : null}
-                  {point.title}
+                  <span className="font-semibold text-[#14181f]">
+                    {point.title}
+                  </span>
                 </span>
               ))}
+            </p>
+            <p className="mt-3 text-sm font-semibold tracking-wide text-[#14181f] sm:text-[15px]">
+              Internet{" "}
+              <span className="font-bold text-[#ee0033]">
+                từ {fromPrice}/tháng
+              </span>
             </p>
           </BlurFade>
 
@@ -57,7 +68,7 @@ export function Hero() {
                 nativeButton={false}
                 render={<Link href={`tel:${tel}`} />}
                 size="lg"
-                className="bg-brand px-5 text-white hover:bg-brand-hover"
+                className="bg-[#ee0033] px-5 text-white hover:bg-[#c8101b]"
               >
                 <Phone className="size-4" />
                 Gọi {contactInfo.phone}
@@ -73,7 +84,7 @@ export function Hero() {
                 }
                 size="lg"
                 variant="outline"
-                className="border-line bg-white px-5 text-ink hover:border-brand/40 hover:bg-brand-soft hover:text-brand"
+                className="border-line bg-white px-5 text-[#14181f] hover:border-[#ee0033]/40 hover:bg-[#fff5f5] hover:text-[#ee0033]"
               >
                 Chat Zalo
               </Button>
@@ -82,7 +93,7 @@ export function Hero() {
                 render={<Link href="/internet" />}
                 size="lg"
                 variant="outline"
-                className="border-line bg-white px-5 text-ink hover:border-brand/40 hover:bg-brand-soft hover:text-brand"
+                className="border-line bg-white px-5 text-[#14181f] hover:border-[#ee0033]/40 hover:bg-[#fff5f5] hover:text-[#ee0033]"
               >
                 Xem bảng giá
               </Button>

@@ -5,8 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-brand: #c8101b;
-  --color-brand-hover: #8f0b13;
+  /* Viettel red - keep in sync with explicit #ee0033 used where tw-merge needs certainty */
+  --color-brand: #ee0033;
+  --color-brand-hover: #c8101b;
   --color-brand-soft: #fff5f5;
   --color-ink: #14181f;
   --color-surface: #f5f6f8;
@@ -321,10 +322,24 @@
     left: 130%;
   }
 }
+.pkg-card-icon-wobble {
+  animation: pkg-card-icon-wobble 2.8s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes pkg-card-icon-wobble {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .pkg-card-wave__ring,
   .pkg-card-wave__tile,
-  .pkg-card-wave::after {
+  .pkg-card-wave::after,
+  .pkg-card-icon-wobble {
     animation: none;
   }
   .pkg-card-wave__ring {

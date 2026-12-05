@@ -42,8 +42,8 @@ export function HomePackageTabs({ tabs }: HomePackageTabsProps) {
               className={cn(
                 "min-h-10 shrink-0 rounded-full px-3.5 text-sm font-semibold transition sm:min-h-11 sm:px-5",
                 active
-                  ? "bg-brand text-white shadow-sm"
-                  : "border border-line bg-white text-ink hover:border-brand/30 hover:bg-brand-soft hover:text-brand"
+                  ? "bg-[#ee0033] text-white shadow-sm"
+                  : "border border-line bg-white text-ink hover:border-[#ee0033]/30 hover:bg-[#fff5f5] hover:text-[#ee0033]"
               )}
             >
               {tab.label}
@@ -61,7 +61,7 @@ export function HomePackageTabs({ tabs }: HomePackageTabsProps) {
       <div className="mt-5 sm:mt-6">
         <Link
           href={activeTab.href}
-          className="text-sm font-semibold text-brand transition hover:text-brand-hover"
+          className="text-sm font-semibold text-[#ee0033] transition hover:text-[#c8101b]"
         >
           Xem tất cả gói {activeTab.label}
         </Link>
