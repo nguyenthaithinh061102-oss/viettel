@@ -86,8 +86,11 @@ export function PackageForm({ item }: PackageFormProps) {
         internetPricing: {
           ...source?.internetPricing,
           equipment: source?.internetPricing?.equipment ?? "",
+          standalone: source?.internetPricing?.standalone ?? "",
           series:
-            values.category === "internet" ? values.series : source?.internetPricing?.series,
+            values.category === "internet"
+              ? values.series
+              : (source?.internetPricing?.series ?? ""),
         },
       }),
     [source, values.category, values.name, values.headline, values.series]
