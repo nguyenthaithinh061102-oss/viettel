@@ -39,7 +39,7 @@ export function ContactForm() {
 
       <div className="space-y-2">
         <Label htmlFor="name">Họ và tên</Label>
-        <Input id="name" name="name" placeholder="Nguyễn Văn A" required />
+        <Input id="name" name="name" autoComplete="name" placeholder="Nguyễn Văn A" required />
       </div>
       <div className="space-y-2">
         <Label htmlFor="phone">Số điện thoại</Label>
@@ -47,6 +47,8 @@ export function ContactForm() {
           id="phone"
           name="phone"
           type="tel"
+          inputMode="tel"
+          autoComplete="tel"
           placeholder="09xx xxx xxx"
           required
         />
@@ -57,6 +59,8 @@ export function ContactForm() {
           id="email"
           name="email"
           type="email"
+          inputMode="email"
+          autoComplete="email"
           placeholder="ban@email.com"
         />
       </div>
@@ -67,7 +71,7 @@ export function ContactForm() {
           name="package"
           value={packageSlug}
           onChange={(event) => setPackageSlug(event.target.value)}
-          className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 max-md:min-h-11 max-md:text-base"
         >
           <option value="">Chưa chọn</option>
           {packages.map((item) => (
@@ -84,7 +88,7 @@ export function ContactForm() {
           name="area"
           value={areaSlug}
           onChange={(event) => setAreaSlug(event.target.value)}
-          className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 max-md:min-h-11 max-md:text-base"
         >
           <option value="">Chưa chọn</option>
           {areas.map((area) => (

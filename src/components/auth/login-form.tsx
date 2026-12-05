@@ -71,6 +71,7 @@ export function LoginForm() {
           id="login-email"
           name="email"
           type="email"
+          inputMode="email"
           autoComplete="email"
           required
           value={email}
@@ -85,7 +86,7 @@ export function LoginForm() {
           <Label htmlFor="login-password">Mật khẩu</Label>
           <Link
             href="/forgot-password"
-            className="text-xs text-muted-foreground hover:text-foreground"
+            className="text-xs text-muted-foreground hover:text-foreground max-md:inline-flex max-md:min-h-11 max-md:items-center"
           >
             Quên mật khẩu?
           </Link>
