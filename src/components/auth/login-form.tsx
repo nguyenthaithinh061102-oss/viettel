@@ -6,9 +6,14 @@ import { FormEvent, useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getAuthErrorMessage, isValidEmail } from "@/lib/auth/errors";
+import {
+  readRememberLogin,
+  writeRememberLogin,
+} from "@/lib/auth/remember-login";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -26,8 +31,13 @@ export function LoginForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    setRemember(readRememberLogin() === true);
+  }, []);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,6 +54,8 @@ export function LoginForm() {
     }
 
     setPending(true);
+    const previousRemember = readRememberLogin();
+    writeRememberLogin(remember);
 
     try {
       const supabase = createSupabaseBrowserClient();
@@ -53,12 +65,14 @@ export function LoginForm() {
       });
 
       if (signInError) {
+        writeRememberLogin(previousRemember);
         setError(getAuthErrorMessage(signInError, "Đăng nhập thất bại."));
         return;
       }
 
       router.replace(nextPath);
     } catch (err) {
+      writeRememberLogin(previousRemember);
       setError(getAuthErrorMessage(err, "Đăng nhập thất bại."));
     } finally {
       setPending(false);
@@ -91,15 +105,7 @@ export function LoginForm() {
       </div>
 
       <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="login-password">Mật khẩu</Label>
-          <Link
-            href="/forgot-password"
-            className="text-xs text-muted-foreground hover:text-foreground max-md:inline-flex max-md:min-h-11 max-md:items-center"
-          >
-            Quên mật khẩu?
-          </Link>
-        </div>
+        <Label htmlFor="login-password">Mật khẩu</Label>
         <Input
           id="login-password"
           name="password"
@@ -111,6 +117,24 @@ export function LoginForm() {
           disabled={pending}
           placeholder="••••••••"
         />
+      </div>
+
+      <div className="flex items-center justify-between gap-3">
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+          <Checkbox
+            id="login-remember"
+            checked={remember}
+            onCheckedChange={(checked) => setRemember(checked === true)}
+            disabled={pending}
+          />
+          Ghi nhớ mật khẩu
+        </label>
+        <Link
+          href="/forgot-password"
+          className="text-xs text-muted-foreground hover:text-foreground max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
+          Quên mật khẩu?
+        </Link>
       </div>
 
       <Button
