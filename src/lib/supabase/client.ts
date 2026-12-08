@@ -1,5 +1,10 @@
 import { createBrowserClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { parse, serialize, type SerializeOptions } from "cookie";
+import {
+  cookieOptionsForRemember,
+  shouldPersistLogin,
+} from "@/lib/auth/remember-login";
 
 let client: SupabaseClient | null = null;
 
@@ -31,6 +36,29 @@ export function createSupabaseBrowserClient() {
       autoRefreshToken: true,
       detectSessionInUrl: false,
       flowType: "pkce",
+    },
+    cookies: {
+      getAll() {
+        if (typeof document === "undefined") return [];
+
+        const parsed = parse(document.cookie);
+        return Object.keys(parsed).map((name) => ({
+          name,
+          value: parsed[name] ?? "",
+        }));
+      },
+      setAll(cookiesToSet) {
+        if (typeof document === "undefined") return;
+
+        const remember = shouldPersistLogin();
+        cookiesToSet.forEach(({ name, value, options }) => {
+          document.cookie = serialize(
+            name,
+            value,
+            cookieOptionsForRemember(options, remember) as SerializeOptions
+          );
+        });
+      },
     },
   });
 
