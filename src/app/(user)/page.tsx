@@ -13,6 +13,7 @@ import { SectionShell } from "@/components/landing/section-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
+import { WifiCostCalculator } from "@/components/site/wifi-cost-calculator";
 import { Button } from "@/components/ui/button";
 import { getLandingPackages } from "@/lib/content";
 import {
@@ -78,6 +79,7 @@ export default function HomePage() {
       <Hero />
       <ServiceChooser />
       <HomePackageTabs tabs={packageTabs} />
+      <WifiCostCalculator />
       <TrustInternet />
       <WhyUs />
       <ProcessSteps />
