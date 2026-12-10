@@ -10,6 +10,7 @@ import {
 import { PackageGrid } from "@/components/site/package-grid";
 import { PackageSeriesBanner } from "@/components/site/package-series-banner";
 import { PageHero } from "@/components/site/page-hero";
+import { WifiCostCalculator } from "@/components/site/wifi-cost-calculator";
 import {
   getInstallPromosByLine,
   getInternetPackageGroups,
@@ -106,6 +107,8 @@ export function InternetCatalog() {
           href: "/khu-vuc",
         }}
       />
+
+      <WifiCostCalculator />
 
       {groups.map((group, index) => (
         <section

@@ -152,6 +152,127 @@ export function getHomeFaqs(limit = 7): Faq[] {
   return unique;
 }
 
+export type RegionId = "mien-bac" | "mien-trung" | "mien-nam";
+
+export type RegionProvince = {
+  name: string;
+  slug: string;
+  href: string;
+};
+
+export type VietnamRegion = {
+  id: RegionId;
+  name: string;
+  summary: string;
+  provinces: RegionProvince[];
+};
+
+function toProvinceSlug(name: string) {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "d")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function buildProvinces(names: string[]): RegionProvince[] {
+  return names.map((name) => {
+    const slug = toProvinceSlug(name);
+    const href = `/lien-he?khu-vuc=${encodeURIComponent(name)}`;
+    return { name, slug, href };
+  });
+}
+
+export const vietnamRegions: VietnamRegion[] = [
+  {
+    id: "mien-bac",
+    name: "Miền Bắc",
+    summary: "Hà Nội, Hải Phòng, Quảng Ninh và các tỉnh phía Bắc",
+    provinces: buildProvinces([
+      "Hà Nội",
+      "Hải Phòng",
+      "Quảng Ninh",
+      "Bắc Ninh",
+      "Bắc Giang",
+      "Hải Dương",
+      "Hưng Yên",
+      "Vĩnh Phúc",
+      "Thái Nguyên",
+      "Phú Thọ",
+      "Nam Định",
+      "Thái Bình",
+      "Ninh Bình",
+      "Hà Nam",
+      "Hòa Bình",
+      "Sơn La",
+      "Điện Biên",
+      "Lai Châu",
+      "Lào Cai",
+      "Yên Bái",
+      "Tuyên Quang",
+      "Hà Giang",
+      "Cao Bằng",
+      "Bắc Kạn",
+      "Lạng Sơn",
+    ]),
+  },
+  {
+    id: "mien-trung",
+    name: "Miền Trung",
+    summary: "Đà Nẵng, Huế, Thanh Hóa, Nghệ An, Khánh Hòa và Tây Nguyên",
+    provinces: buildProvinces([
+      "Đà Nẵng",
+      "Thừa Thiên Huế",
+      "Thanh Hóa",
+      "Nghệ An",
+      "Hà Tĩnh",
+      "Quảng Bình",
+      "Quảng Trị",
+      "Quảng Nam",
+      "Quảng Ngãi",
+      "Bình Định",
+      "Phú Yên",
+      "Khánh Hòa",
+      "Ninh Thuận",
+      "Bình Thuận",
+      "Kon Tum",
+      "Gia Lai",
+      "Đắk Lắk",
+      "Đắk Nông",
+      "Lâm Đồng",
+    ]),
+  },
+  {
+    id: "mien-nam",
+    name: "Miền Nam",
+    summary: "TP. Hồ Chí Minh, Cần Thơ, Bình Dương, Đồng Nai và miền Tây",
+    provinces: buildProvinces([
+      "TP. Hồ Chí Minh",
+      "Cần Thơ",
+      "Bình Dương",
+      "Đồng Nai",
+      "Bà Rịa – Vũng Tàu",
+      "Tây Ninh",
+      "Bình Phước",
+      "Long An",
+      "Tiền Giang",
+      "Bến Tre",
+      "Trà Vinh",
+      "Vĩnh Long",
+      "Đồng Tháp",
+      "An Giang",
+      "Kiên Giang",
+      "Hậu Giang",
+      "Sóc Trăng",
+      "Bạc Liêu",
+      "Cà Mau",
+    ]),
+  },
+];
+
 /** Hub phủ sóng trên trang chủ - nhận đăng ký toàn quốc, kiểm tra theo địa chỉ. */
 export const homeCoverageHubs = [
   {
