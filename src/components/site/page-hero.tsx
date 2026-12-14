@@ -187,7 +187,10 @@ export function PageHero({
       <section className="relative overflow-hidden border-b border-line bg-white text-[#1c1c1e]">
         <div className="relative mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-10 max-md:grid-cols-[minmax(0,1fr)_minmax(7.25rem,42%)] max-md:items-center max-md:gap-x-3 max-md:gap-y-4 max-md:py-6 sm:px-6 sm:py-12 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-10 md:py-14 lg:gap-12">
           <div className="max-md:contents">
-          <BlurFade className="relative z-[1] min-w-0 max-w-xl max-md:col-start-1 max-md:row-start-1 md:max-w-none">
+          <BlurFade
+            eager
+            className="relative z-[1] min-w-0 max-w-xl max-md:col-start-1 max-md:row-start-1 md:max-w-none"
+          >
             {crumbs && crumbs.length > 0 ? (
               <Crumbs crumbs={crumbs} tone="dark" />
             ) : null}
@@ -319,7 +322,8 @@ export function PageHero({
                 src={imageSrc!}
                 alt={imageAlt}
                 fill
-                priority
+                preload
+                fetchPriority="high"
                 sizes="(max-width: 767px) 42vw, 520px"
                 className="object-contain object-center"
               />
@@ -348,7 +352,8 @@ export function PageHero({
               src={imageSrc!}
               alt={imageAlt}
               fill
-              priority
+              preload
+              fetchPriority="high"
               sizes="100vw"
               className="object-cover object-[70%_center]"
             />
@@ -374,7 +379,8 @@ export function PageHero({
             src={imageSrc!}
             alt={imageAlt}
             fill
-            priority
+            preload
+            fetchPriority="high"
             sizes="100vw"
             className="object-cover object-[70%_center]"
           />
@@ -414,7 +420,10 @@ export function PageHero({
               : ""
         )}
       >
-        <BlurFade className={cn(conversionLayout && "max-w-xl md:max-w-[36rem]")}>
+        <BlurFade
+          eager
+          className={cn(conversionLayout && "max-w-xl md:max-w-[36rem]")}
+        >
           {crumbs && crumbs.length > 0 ? (
             <Crumbs crumbs={crumbs} tone="dark" />
           ) : null}

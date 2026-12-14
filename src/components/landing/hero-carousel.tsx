@@ -105,7 +105,7 @@ export function HeroCarousel() {
                 alt=""
                 width={480}
                 height={480}
-                priority
+                loading="lazy"
                 className="h-auto w-full object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.35)]"
               />
             </div>
