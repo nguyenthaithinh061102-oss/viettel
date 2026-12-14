@@ -65,7 +65,7 @@ export function Hero() {
               nativeButton={false}
               render={<Link href={`tel:${tel}`} />}
               size="lg"
-              className="bg-[#ee0033] px-5 text-white hover:bg-brand-hover max-md:w-full"
+              className="bg-brand px-5 text-white hover:bg-brand-hover max-md:w-full"
             >
               <Phone className="size-4" />
               Gọi {contactInfo.phone}

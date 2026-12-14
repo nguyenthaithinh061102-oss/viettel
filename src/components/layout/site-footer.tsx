@@ -23,11 +23,11 @@ export function SiteFooter() {
               className="h-8 w-auto"
             />
           </div>
-          <p className="text-sm leading-relaxed text-white/70">
+          <p className="text-sm leading-relaxed text-white/85">
             Internet, Truyền hình, Camera - nhận đăng ký lắp đặt trên toàn quốc,
             kiểm tra phủ sóng theo địa chỉ.
           </p>
-          <p className="mt-3 text-xs leading-relaxed text-white/50">
+          <p className="mt-3 text-xs leading-relaxed text-white/75">
             {siteConfig.legalNote}
           </p>
         </div>
@@ -41,7 +41,7 @@ export function SiteFooter() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-sm text-white/70 transition-colors hover:text-white max-lg:inline-flex max-lg:min-h-11 max-lg:items-center max-lg:active:text-white"
+                  className="text-sm text-white/85 transition-colors hover:text-white max-lg:inline-flex max-lg:min-h-11 max-lg:items-center max-lg:active:text-white"
                 >
                   {item.title}
                 </Link>
@@ -59,7 +59,7 @@ export function SiteFooter() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-sm text-white/70 transition-colors hover:text-white max-lg:inline-flex max-lg:min-h-11 max-lg:items-center max-lg:active:text-white"
+                  className="text-sm text-white/85 transition-colors hover:text-white max-lg:inline-flex max-lg:min-h-11 max-lg:items-center max-lg:active:text-white"
                 >
                   {item.title}
                 </Link>
@@ -72,7 +72,7 @@ export function SiteFooter() {
           <h3 className="mb-3 text-sm font-semibold tracking-wider text-white uppercase">
             Liên hệ
           </h3>
-          <ul className="space-y-2 text-sm text-white/70">
+          <ul className="space-y-2 text-sm text-white/85">
             <li>{contactInfo.name}</li>
             <li>
               <a
@@ -104,7 +104,7 @@ export function SiteFooter() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/10 px-5 py-4 text-center text-xs text-white/45 md:px-12">
+      <div className="border-t border-white/10 px-5 py-4 text-center text-xs text-white/75 md:px-12">
         © {new Date().getFullYear()} {siteConfig.name}. {siteConfig.legalNote}
       </div>
     </footer>

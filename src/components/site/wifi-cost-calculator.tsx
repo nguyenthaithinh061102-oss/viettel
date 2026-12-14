@@ -223,7 +223,7 @@ function ProvinceDropdown({
         <span
           className={cn(
             "truncate",
-            selected ? "font-medium text-ink" : "text-body/70"
+            selected ? "font-medium text-ink" : "text-body"
           )}
         >
           {selected ? selected.name : "Chọn Tỉnh / TP..."}
@@ -244,7 +244,7 @@ function ProvinceDropdown({
                   onChange("");
                 }
               }}
-              className="rounded-full p-0.5 text-body/70 transition hover:bg-[#f3f1ee] hover:text-ink"
+              className="rounded-full p-0.5 text-body transition hover:bg-[#f3f1ee] hover:text-ink"
             >
               <X className="size-3.5" aria-hidden />
             </span>
@@ -252,7 +252,7 @@ function ProvinceDropdown({
           <ChevronDown
             aria-hidden
             className={cn(
-              "size-4 text-body/70 transition-transform duration-200",
+              "size-4 text-body transition-transform duration-200",
               open && "rotate-180 text-brand"
             )}
           />
@@ -295,7 +295,7 @@ function ProvinceDropdown({
                       className={cn(
                         "rounded-full px-2.5 py-1 text-[11px] font-medium transition",
                         active
-                          ? "bg-[#ee0033] text-white"
+                          ? "bg-brand text-white"
                           : "bg-[#f5f3f0] text-ink hover:bg-[#ffe4ea] hover:text-brand"
                       )}
                     >
@@ -504,8 +504,8 @@ export function WifiCostCalculator({
                       className={cn(
                         "rounded-full px-2.5 py-1 font-medium transition",
                         verifiedZone === "ngoai-thanh"
-                          ? "bg-[#ee0033] text-white shadow-xs"
-                          : "text-body/70"
+                          ? "bg-brand text-white shadow-xs"
+                          : "text-body"
                       )}
                     >
                       Ngoại thành / Tỉnh
@@ -514,8 +514,8 @@ export function WifiCostCalculator({
                       className={cn(
                         "rounded-full px-2.5 py-1 font-medium transition",
                         verifiedZone === "noi-thanh"
-                          ? "bg-[#ee0033] text-white shadow-xs"
-                          : "text-body/70"
+                          ? "bg-brand text-white shadow-xs"
+                          : "text-body"
                       )}
                     >
                       Nội thành (HN & HCM)
@@ -612,7 +612,7 @@ export function WifiCostCalculator({
                           className={cn(
                             "flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition",
                             active
-                              ? "border-[#ee0033] bg-[#ee0033]"
+                              ? "border-[#ee0033] bg-brand"
                               : "border-gray-300 bg-gray-200/70"
                           )}
                         >
@@ -652,7 +652,7 @@ export function WifiCostCalculator({
                             className={cn(
                               "rounded-full px-1.5 py-0.5 text-[10px] font-semibold sm:text-[11px]",
                               active
-                                ? "bg-[#ee0033] text-white"
+                                ? "bg-brand text-white"
                                 : "bg-[#ffe4ea] text-brand"
                             )}
                           >
@@ -669,7 +669,7 @@ export function WifiCostCalculator({
               <div className="pt-1">
                 <button
                   type="submit"
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#ee0033] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d4002d] active:scale-[0.99] sm:text-base"
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-hover active:scale-[0.99] sm:text-base"
                 >
                   <Sparkles className="size-4" aria-hidden />
                   Tính chi phí lắp đặt ngay
@@ -709,7 +709,7 @@ export function WifiCostCalculator({
                 />
               </div>
               <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 sm:mt-3 sm:gap-2">
-                <span className="inline-block rounded-full bg-[#ee0033] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                <span className="inline-block rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-white">
                   {selectedNeed.title}
                 </span>
                 <p className="text-xs font-medium text-body">
@@ -795,7 +795,7 @@ export function WifiCostCalculator({
                         >
                           <div className="flex items-start justify-between gap-4">
                             <div className="min-w-0 space-y-1.5">
-                              <span className="inline-flex items-center rounded-md bg-[#ee0033] px-2 py-0.5 text-xs font-bold text-white">
+                              <span className="inline-flex items-center rounded-md bg-brand px-2 py-0.5 text-xs font-bold text-white">
                                 {plan.code}
                               </span>
                               <p className="text-base font-bold text-ink sm:text-lg">
@@ -882,7 +882,7 @@ export function WifiCostCalculator({
                           <div className="flex flex-wrap items-center gap-2.5 pt-1">
                             <a
                               href={`tel:${tel}`}
-                              className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#ee0033] px-3 text-sm font-semibold text-white transition hover:bg-[#d4002d]"
+                              className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand px-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
                             >
                               <Phone className="size-3.5" aria-hidden />
                               Gọi đăng ký

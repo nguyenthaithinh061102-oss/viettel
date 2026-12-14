@@ -207,7 +207,7 @@ function CardShell({
           {rows.map((row) => (
             <li
               key={`${row.kind}-${row.text}`}
-              className="flex items-center gap-2.5 text-[14px] text-[#444] max-md:gap-1.5 max-md:text-[11px] max-md:leading-snug"
+              className="flex items-center gap-2.5 text-[14px] text-body max-md:gap-1.5 max-md:text-xs max-md:leading-snug"
             >
               {row.kind === "check" ? (
                 <CircleCheck
@@ -217,7 +217,7 @@ function CardShell({
                 />
               ) : (
                 <MapPin
-                  className="size-5 shrink-0 text-[#a0a0a0] max-md:size-3.5"
+                  className="size-5 shrink-0 text-body max-md:size-3.5"
                   strokeWidth={2}
                   aria-hidden
                 />
@@ -231,10 +231,12 @@ function CardShell({
           <span className="text-[30px] leading-none font-extrabold tracking-tight text-brand max-md:text-lg">
             {amount}
           </span>
-          <span className="text-[14px] font-medium text-[#8a8a8a] max-md:text-[11px]">{unit}</span>
+          <span className="text-[14px] font-medium text-body max-md:text-xs">
+            {unit}
+          </span>
         </p>
         {priceHint ? (
-          <p className="mt-1 text-[13px] leading-snug text-[#666]">{priceHint}</p>
+          <p className="mt-1 text-[13px] leading-snug text-body">{priceHint}</p>
         ) : null}
 
         <div
@@ -245,25 +247,27 @@ function CardShell({
           )}
         >
           {preview ? (
-            <div className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-[linear-gradient(180deg,#ee2a3a_0%,#ee0033_48%,#c8101e_100%)] text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(238,0,51,0.65)]">
-              Đăng ký
+            <div className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-brand text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(200,16,27,0.65)]">
+              Đăng ký {code}
             </div>
           ) : (
             <Link
               href={`/lien-he?goi=${item.slug}`}
-              className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-[linear-gradient(180deg,#ee2a3a_0%,#ee0033_48%,#c8101e_100%)] text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(238,0,51,0.65)] transition hover:brightness-[1.03] active:translate-y-px max-md:h-9 max-md:min-w-0 max-md:flex-1 max-md:rounded-lg max-md:px-1 max-md:text-xs"
+              aria-label={`Đăng ký gói ${title}`}
+              className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-brand text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(200,16,27,0.65)] transition hover:bg-brand-hover active:translate-y-px max-md:h-9 max-md:min-w-0 max-md:flex-1 max-md:rounded-lg max-md:px-1 max-md:text-xs"
             >
-              Đăng ký
+              Đăng ký {code}
             </Link>
           )}
           {preview ? (
-            <div className="mt-3 text-[14px] font-semibold text-[#555]">
+            <div className="mt-3 text-[14px] font-semibold text-body">
               Xem chi tiết
             </div>
           ) : (
             <Link
               href={packageDetailHref(item, detailHref)}
-              className="mt-3 text-[14px] font-semibold text-[#555] transition hover:text-brand max-md:mt-0 max-md:inline-flex max-md:h-9 max-md:min-w-0 max-md:flex-1 max-md:items-center max-md:justify-center max-md:rounded-lg max-md:border max-md:border-[#e3dede] max-md:px-1 max-md:text-[11px]"
+              aria-label={`Xem chi tiết gói ${title}`}
+              className="mt-3 text-[14px] font-semibold text-body transition hover:text-brand max-md:mt-0 max-md:inline-flex max-md:h-9 max-md:min-w-0 max-md:flex-1 max-md:items-center max-md:justify-center max-md:rounded-lg max-md:border max-md:border-[#e3dede] max-md:px-1 max-md:text-xs"
             >
               Xem chi tiết
             </Link>

@@ -29,7 +29,7 @@ export function StickyContactBar() {
         </Link>
         <Link
           href="/lien-he"
-          className="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg bg-[#ee0033] px-1 text-white hover:bg-brand-hover active:bg-brand-hover"
+          className="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg bg-brand px-1 text-white hover:bg-brand-hover active:bg-brand-hover"
         >
           <span className="text-xs font-semibold">Tư vấn</span>
         </Link>
