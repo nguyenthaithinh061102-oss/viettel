@@ -21,7 +21,16 @@ import {
 } from "@/lib/content/landing";
 import { cn } from "@/lib/utils";
 
-export function HomeAreas() {
+type HomeAreasProps = {
+  id?: string;
+  /** Hide “Xem danh sách khu vực chi tiết” when already on /khu-vuc */
+  showDetailLink?: boolean;
+};
+
+export function HomeAreas({
+  id = "khu-vuc",
+  showDetailLink = true,
+}: HomeAreasProps) {
   const contactInfo = usePublicContact();
   const tel = contactInfo.phone.replace(/\s/g, "");
   const [selectedRegionId, setSelectedRegionId] = useState<RegionId | null>(
@@ -40,7 +49,7 @@ export function HomeAreas() {
 
   return (
     <SectionShell
-      id="khu-vuc"
+      id={id}
       tone="muted"
       title="Lắp đặt trên toàn quốc"
       description="Chọn khu vực để xem danh sách tỉnh/thành hỗ trợ lắp đặt Viettel Fiber, kiểm tra phủ sóng và xếp lịch khảo sát."
@@ -235,14 +244,16 @@ export function HomeAreas() {
         </div>
       ) : null}
 
-      <div className="mt-5 sm:mt-6">
-        <Link
-          href="/khu-vuc"
-          className="text-sm font-semibold text-brand transition hover:text-brand-hover"
-        >
-          Xem danh sách khu vực chi tiết
-        </Link>
-      </div>
+      {showDetailLink ? (
+        <div className="mt-5 sm:mt-6">
+          <Link
+            href="/khu-vuc"
+            className="text-sm font-semibold text-brand transition hover:text-brand-hover"
+          >
+            Xem danh sách khu vực chi tiết
+          </Link>
+        </div>
+      ) : null}
     </SectionShell>
   );
 }
