@@ -21,6 +21,8 @@ type AuthContextValue = {
   loading: boolean;
   signOut: () => Promise<void>;
   configError: string | null;
+  /** Start Supabase auth (on demand). Safe to call repeatedly. */
+  ensureAuth: () => void;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -36,72 +38,63 @@ function readConfigError() {
   }
 }
 
-function scheduleIdle(task: () => void) {
-  if (typeof window === "undefined") return () => {};
-
-  const ric = window.requestIdleCallback?.bind(window);
-  if (ric) {
-    const id = ric(task, { timeout: 1800 });
-    return () => window.cancelIdleCallback?.(id);
-  }
-
-  const timer = window.setTimeout(task, 1);
-  return () => window.clearTimeout(timer);
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [configError] = useState(readConfigError);
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
-  // Start false so marketing chrome paints without waiting on Supabase.
   const [loading, setLoading] = useState(false);
+  const [booted, setBooted] = useState(false);
+
+  const ensureAuth = useCallback(() => {
+    setBooted(true);
+  }, []);
+
+  // Late fallback so returning logged-in users still resolve without clicking.
+  useEffect(() => {
+    if (configError || booted) return;
+    const timer = window.setTimeout(() => setBooted(true), 6000);
+    return () => window.clearTimeout(timer);
+  }, [configError, booted]);
 
   useEffect(() => {
-    if (configError) return;
+    if (configError || !booted) return;
 
     let mounted = true;
-    let unsubscribe = () => {};
+    setLoading(true);
 
-    const cancelIdle = scheduleIdle(() => {
+    const supabase = createSupabaseBrowserClient();
+
+    supabase.auth.getSession().then(({ data, error }) => {
       if (!mounted) return;
-      setLoading(true);
 
-      const supabase = createSupabaseBrowserClient();
+      if (error) {
+        setSession(null);
+        setUser(null);
+      } else {
+        setSession(data.session);
+        setUser(data.session?.user ?? null);
+      }
 
-      supabase.auth.getSession().then(({ data, error }) => {
-        if (!mounted) return;
+      setLoading(false);
+    });
 
-        if (error) {
-          setSession(null);
-          setUser(null);
-        } else {
-          setSession(data.session);
-          setUser(data.session?.user ?? null);
-        }
-
-        setLoading(false);
-      });
-
-      const {
-        data: { subscription },
-      } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-        if (!mounted) return;
-        setSession(nextSession);
-        setUser(nextSession?.user ?? null);
-        setLoading(false);
-      });
-
-      unsubscribe = () => subscription.unsubscribe();
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!mounted) return;
+      setSession(nextSession);
+      setUser(nextSession?.user ?? null);
+      setLoading(false);
     });
 
     return () => {
       mounted = false;
-      cancelIdle();
-      unsubscribe();
+      subscription.unsubscribe();
     };
-  }, [configError]);
+  }, [configError, booted]);
 
   const signOut = useCallback(async () => {
+    setBooted(true);
     const supabase = createSupabaseBrowserClient();
     await supabase.auth.signOut();
     setSession(null);
@@ -115,8 +108,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       signOut,
       configError,
+      ensureAuth,
     }),
-    [user, session, loading, signOut, configError]
+    [user, session, loading, signOut, configError, ensureAuth]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

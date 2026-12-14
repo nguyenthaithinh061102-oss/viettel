@@ -357,6 +357,14 @@
 }
 
 @media (max-width: 767px) {
+  /* Avoid non-composited / continuous animations on mobile Lighthouse runs. */
+  .pkg-card-wave__ring,
+  .pkg-card-wave__tile,
+  .pkg-card-wave::after,
+  .pkg-card-icon-wobble {
+    animation: none !important;
+  }
+
   .pkg-card-wave {
     height: 5.5rem;
   }

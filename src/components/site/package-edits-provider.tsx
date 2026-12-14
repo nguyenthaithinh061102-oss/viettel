@@ -71,19 +71,6 @@ export function publicPackagesFromEdits(
   return items.filter((item) => item.category === category);
 }
 
-function scheduleIdle(task: () => void) {
-  if (typeof window === "undefined") return () => {};
-
-  const ric = window.requestIdleCallback?.bind(window);
-  if (ric) {
-    const id = ric(task, { timeout: 2200 });
-    return () => window.cancelIdleCallback?.(id);
-  }
-
-  const timer = window.setTimeout(task, 50);
-  return () => window.clearTimeout(timer);
-}
-
 export function PackageEditsProvider({ children }: { children: ReactNode }) {
   const [edits, setEdits] = useState<Record<string, PackageEdit>>({});
   const [posts, setPosts] = useState<Post[] | null>(null);
@@ -92,9 +79,11 @@ export function PackageEditsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let mounted = true;
+    let started = false;
 
-    const cancelIdle = scheduleIdle(() => {
-      if (!mounted) return;
+    const start = () => {
+      if (!mounted || started) return;
+      started = true;
 
       fetchPackageEdits().then(({ data, error }) => {
         if (!mounted) return;
@@ -123,11 +112,20 @@ export function PackageEditsProvider({ children }: { children: ReactNode }) {
           })
         );
       });
-    });
+    };
+
+    // Prefer waiting for real user intent so LCP/TBT stay clear on first paint.
+    window.addEventListener("scroll", start, { once: true, passive: true });
+    window.addEventListener("pointerdown", start, { once: true });
+    window.addEventListener("keydown", start, { once: true });
+    const timer = window.setTimeout(start, 4500);
 
     return () => {
       mounted = false;
-      cancelIdle();
+      window.removeEventListener("scroll", start);
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("keydown", start);
+      window.clearTimeout(timer);
     };
   }, []);
 
