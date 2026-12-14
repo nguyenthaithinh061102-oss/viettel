@@ -13,7 +13,7 @@ type FaqAccordionProps = {
 export function FaqAccordion({ items }: FaqAccordionProps) {
   if (items.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">Chưa có câu hỏi trong nhóm này.</p>
+      <p className="text-sm text-body">Chưa có câu hỏi trong nhóm này.</p>
     );
   }
 
@@ -23,7 +23,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
         <AccordionItem key={item.id} value={item.id}>
           <AccordionTrigger>{item.question}</AccordionTrigger>
           <AccordionContent>
-            <p className="text-muted-foreground">{item.answer}</p>
+            <p className="text-body">{item.answer}</p>
           </AccordionContent>
         </AccordionItem>
       ))}

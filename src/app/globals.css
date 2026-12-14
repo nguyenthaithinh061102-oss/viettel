@@ -7,13 +7,14 @@
 /* Site tokens as real theme vars (utilities: bg-brand, text-ink, …).
    Kept outside @theme inline so Turbopack reliably emits the classes. */
 @theme {
-  --color-brand: #ee0033;
-  --color-brand-hover: #c8101b;
+  /* Darker than marketing #ee0033 so text-brand / links pass WCAG AA on white. */
+  --color-brand: #c8101b;
+  --color-brand-hover: #a50d16;
   --color-brand-soft: #fff5f5;
   --color-ink: #14181f;
   --color-surface: #f5f6f8;
   --color-line: #e3e5e9;
-  --color-body: #4b5563;
+  --color-body: #3f4653;
 }
 
 @theme inline {
@@ -72,7 +73,7 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.42 0.01 260);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);

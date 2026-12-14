@@ -253,7 +253,7 @@ function ProvinceDropdown({
             aria-hidden
             className={cn(
               "size-4 text-body/70 transition-transform duration-200",
-              open && "rotate-180 text-[#ee0033]"
+              open && "rotate-180 text-brand"
             )}
           />
         </span>
@@ -296,7 +296,7 @@ function ProvinceDropdown({
                         "rounded-full px-2.5 py-1 text-[11px] font-medium transition",
                         active
                           ? "bg-[#ee0033] text-white"
-                          : "bg-[#f5f3f0] text-ink hover:bg-[#ffe4ea] hover:text-[#ee0033]"
+                          : "bg-[#f5f3f0] text-ink hover:bg-[#ffe4ea] hover:text-brand"
                       )}
                     >
                       {item.name}
@@ -321,14 +321,14 @@ function ProvinceDropdown({
                     className={cn(
                       "flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition",
                       active
-                        ? "bg-[#fff1f4] font-semibold text-[#ee0033]"
+                        ? "bg-[#fff1f4] font-semibold text-brand"
                         : "text-ink hover:bg-[#f7f5f2]"
                     )}
                   >
                     <span className="truncate">{item.name}</span>
                     {active ? (
                       <Check
-                        className="size-4 shrink-0 text-[#ee0033]"
+                        className="size-4 shrink-0 text-brand"
                         aria-hidden
                       />
                     ) : null}
@@ -464,7 +464,7 @@ export function WifiCostCalculator({
       <div className="mx-auto w-full max-w-[1264px] px-4 md:px-12">
         <div className="mb-5 flex flex-col gap-1.5 sm:mb-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-[#ee0033] sm:text-3xl">
+            <h2 className="text-xl font-bold tracking-tight text-brand sm:text-3xl">
               Tính chi phí lắp WiFi Viettel
             </h2>
             <p className="mt-1 text-sm text-body sm:text-base">
@@ -472,7 +472,7 @@ export function WifiCostCalculator({
             </p>
           </div>
           <p className="inline-flex items-center gap-1.5 text-xs font-medium text-body sm:text-sm">
-            <Lock className="size-3.5 shrink-0 text-[#ee0033]" aria-hidden />
+            <Lock className="size-3.5 shrink-0 text-brand" aria-hidden />
             Không cần cung cấp số điện thoại để xem giá
           </p>
         </div>
@@ -531,7 +531,7 @@ export function WifiCostCalculator({
                   <div className="relative sm:col-span-7">
                     <MapPin
                       aria-hidden
-                      className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#ee0033]"
+                      className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-brand"
                     />
                     <input
                       id={`${id}-address`}
@@ -593,8 +593,8 @@ export function WifiCostCalculator({
                           className={cn(
                             "flex size-9 shrink-0 items-center justify-center rounded-xl transition sm:size-10",
                             active
-                              ? "bg-[#ffe4ea] text-[#ee0033]"
-                              : "bg-[#fff1f4] text-[#ee0033]/80"
+                              ? "bg-[#ffe4ea] text-brand"
+                              : "bg-[#fff1f4] text-brand/80"
                           )}
                         >
                           <Icon className="size-4 sm:size-5" aria-hidden />
@@ -653,7 +653,7 @@ export function WifiCostCalculator({
                               "rounded-full px-1.5 py-0.5 text-[10px] font-semibold sm:text-[11px]",
                               active
                                 ? "bg-[#ee0033] text-white"
-                                : "bg-[#ffe4ea] text-[#ee0033]"
+                                : "bg-[#ffe4ea] text-brand"
                             )}
                           >
                             +1T
@@ -725,7 +725,7 @@ export function WifiCostCalculator({
                     <button
                       type="button"
                       onClick={handleBackToForm}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#fff1f4] px-2.5 py-1.5 text-xs font-semibold text-[#ee0033] transition hover:bg-[#ffe4ea]"
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#fff1f4] px-2.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-[#ffe4ea]"
                     >
                       ← Sửa thông tin
                     </button>
@@ -734,7 +734,7 @@ export function WifiCostCalculator({
                   <div className="space-y-3 border-b border-line pb-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 space-y-1.5">
-                        <p className="text-xs font-semibold tracking-wide text-[#ee0033] uppercase">
+                        <p className="text-xs font-semibold tracking-wide text-brand uppercase">
                           Báo giá dự kiến
                         </p>
                         <p className="text-sm font-semibold text-ink">
@@ -749,7 +749,7 @@ export function WifiCostCalculator({
                           </p>
                         ) : null}
                       </div>
-                      <span className="shrink-0 rounded-full bg-[#fff1f4] px-3 py-1.5 text-xs font-semibold text-[#ee0033]">
+                      <span className="shrink-0 rounded-full bg-[#fff1f4] px-3 py-1.5 text-xs font-semibold text-brand">
                         {cycle === 1
                           ? "Hàng tháng"
                           : cycle === 6
@@ -805,13 +805,13 @@ export function WifiCostCalculator({
                                 {plan.equipment}
                               </p>
                               {plan.note ? (
-                                <p className="text-xs font-medium text-[#ee0033]">
+                                <p className="text-xs font-medium text-brand">
                                   {plan.note}
                                 </p>
                               ) : null}
                             </div>
                             <div className="shrink-0 text-right">
-                              <p className="text-xl font-bold text-[#ee0033]">
+                              <p className="text-xl font-bold text-brand">
                                 {formatVnd(monthly)}
                               </p>
                               <p className="mt-0.5 text-[11px] text-body">
@@ -857,7 +857,7 @@ export function WifiCostCalculator({
                               <span className="text-sm font-semibold text-ink">
                                 {firstPaymentLabel}
                               </span>
-                              <span className="shrink-0 text-lg font-bold text-[#ee0033]">
+                              <span className="shrink-0 text-lg font-bold text-brand">
                                 {formatVnd(firstPayment)}
                               </span>
                             </div>
@@ -916,7 +916,7 @@ export function WifiCostCalculator({
                       <strong className="text-ink">Nội thành / Quận</strong> và{" "}
                       <strong className="text-ink">Ngoại thành / Xã</strong>.
                       Hãy nhập địa chỉ lắp đặt ở cột bên trái và bấm{" "}
-                      <strong className="text-[#ee0033]">
+                      <strong className="text-brand">
                         Tính chi phí lắp đặt ngay
                       </strong>
                       .
@@ -926,7 +926,7 @@ export function WifiCostCalculator({
                   <ul className="space-y-2 text-xs text-body sm:text-sm">
                     <li className="flex items-start gap-2">
                       <CheckCircle2
-                        className="mt-0.5 size-4 shrink-0 text-[#ee0033]"
+                        className="mt-0.5 size-4 shrink-0 text-brand"
                         aria-hidden
                       />
                       <span>
@@ -939,7 +939,7 @@ export function WifiCostCalculator({
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle2
-                        className="mt-0.5 size-4 shrink-0 text-[#ee0033]"
+                        className="mt-0.5 size-4 shrink-0 text-brand"
                         aria-hidden
                       />
                       <span>
@@ -949,7 +949,7 @@ export function WifiCostCalculator({
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle2
-                        className="mt-0.5 size-4 shrink-0 text-[#ee0033]"
+                        className="mt-0.5 size-4 shrink-0 text-brand"
                         aria-hidden
                       />
                       <span>

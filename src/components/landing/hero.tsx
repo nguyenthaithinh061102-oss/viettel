@@ -22,7 +22,7 @@ export function Hero() {
         <div className="min-w-0">
           <h1 className="text-3xl font-bold tracking-tight text-[#14181f] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
             Lắp mạng Viettel{" "}
-            <span className="font-bold text-[#ee0033]">tận nơi</span>
+            <span className="font-bold text-brand">tận nơi</span>
           </h1>
 
           <p className="mt-4 max-w-lg text-base leading-relaxed text-[#4b5563]">
@@ -34,7 +34,7 @@ export function Hero() {
             {" - bảng giá rõ, nhận đăng ký toàn quốc, kiểm tra phủ sóng theo địa chỉ."}
             <br />
             Số tư vấn viên{" "}
-            <span className="font-semibold text-[#ee0033]">
+            <span className="font-semibold text-brand">
               {contactInfo.phone}
             </span>
             .
@@ -55,7 +55,7 @@ export function Hero() {
           </p>
           <p className="mt-3 text-sm font-semibold tracking-wide text-[#14181f] sm:text-[15px] max-md:text-base">
             Internet{" "}
-            <span className="font-bold text-[#ee0033]">
+            <span className="font-bold text-brand">
               từ {fromPrice}/tháng
             </span>
           </p>
@@ -65,7 +65,7 @@ export function Hero() {
               nativeButton={false}
               render={<Link href={`tel:${tel}`} />}
               size="lg"
-              className="bg-[#ee0033] px-5 text-white hover:bg-[#c8101b] max-md:w-full"
+              className="bg-[#ee0033] px-5 text-white hover:bg-brand-hover max-md:w-full"
             >
               <Phone className="size-4" />
               Gọi {contactInfo.phone}
@@ -81,7 +81,7 @@ export function Hero() {
               }
               size="lg"
               variant="outline"
-              className="border-line bg-white px-5 text-[#14181f] hover:border-[#ee0033]/40 hover:bg-[#fff5f5] hover:text-[#ee0033] max-md:w-full"
+              className="border-line bg-white px-5 text-[#14181f] hover:border-brand/40 hover:bg-brand-soft hover:text-brand max-md:w-full"
             >
               Chat Zalo
             </Button>
@@ -90,7 +90,7 @@ export function Hero() {
               render={<Link href="/internet" />}
               size="lg"
               variant="outline"
-              className="border-line bg-white px-5 text-[#14181f] hover:border-[#ee0033]/40 hover:bg-[#fff5f5] hover:text-[#ee0033] max-md:w-full"
+              className="border-line bg-white px-5 text-[#14181f] hover:border-brand/40 hover:bg-brand-soft hover:text-brand max-md:w-full"
             >
               Xem bảng giá
             </Button>
@@ -105,7 +105,8 @@ export function Hero() {
               fill
               preload
               fetchPriority="high"
-              sizes="(max-width: 768px) 100vw, 50vw"
+              quality={65}
+              sizes="(max-width: 768px) 100vw, 640px"
               className="object-contain object-center"
             />
           </div>
