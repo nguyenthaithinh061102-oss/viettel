@@ -12,8 +12,8 @@ export function ProcessSteps() {
     >
       <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {processSteps.map((step, index) => (
-          <BlurFade key={step.step} delay={0.06 * (index + 1)}>
-            <li className="h-full border-t-2 border-brand pt-4">
+          <li key={step.step} className="h-full border-t-2 border-brand pt-4">
+            <BlurFade delay={0.06 * (index + 1)}>
               <p className="text-xs font-semibold tracking-wider text-brand uppercase">
                 Bước {step.step}
               </p>
@@ -23,8 +23,8 @@ export function ProcessSteps() {
               <p className="mt-2 text-sm leading-relaxed text-body">
                 {step.description}
               </p>
-            </li>
-          </BlurFade>
+            </BlurFade>
+          </li>
         ))}
       </ol>
     </SectionShell>
