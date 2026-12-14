@@ -1,6 +1,5 @@
 "use client";
 
-import { BlurFade } from "@/components/landing/blur-fade";
 import { InstallPromoGrid } from "@/components/site/install-promo-grid";
 import {
   useDbPackages,
@@ -8,9 +7,9 @@ import {
   usePackageEditsReady,
 } from "@/components/site/package-edits-provider";
 import { PackageGrid } from "@/components/site/package-grid";
+import dynamic from "next/dynamic";
 import { PackageSeriesBanner } from "@/components/site/package-series-banner";
 import { PageHero } from "@/components/site/page-hero";
-import { WifiCostCalculator } from "@/components/site/wifi-cost-calculator";
 import {
   getInstallPromosByLine,
   getInternetPackageGroups,
@@ -22,6 +21,23 @@ import {
 } from "@/lib/content";
 import { seedImages } from "@/lib/content/promo-images";
 import { cn } from "@/lib/utils";
+
+const WifiCostCalculator = dynamic(
+  () =>
+    import("@/components/site/wifi-cost-calculator").then((mod) => ({
+      default: mod.WifiCostCalculator,
+    })),
+  {
+    loading: () => (
+      <div
+        id="tinh-chi-phi"
+        className="mx-auto min-h-[28rem] w-full max-w-[1264px]"
+        aria-hidden
+      />
+    ),
+    ssr: false,
+  }
+);
 
 export function LivePackageGrid({
   category,
@@ -120,13 +136,11 @@ export function InternetCatalog() {
           )}
         >
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-            <BlurFade>
-              <PackageSeriesBanner
-                title={group.title}
-                description={group.description}
-                promoLine={group.promoLine}
-              />
-            </BlurFade>
+            <PackageSeriesBanner
+              title={group.title}
+              description={group.description}
+              promoLine={group.promoLine}
+            />
             {group.showPromos ? (
               <GroupPromoNotes line={group.promoLine} />
             ) : null}

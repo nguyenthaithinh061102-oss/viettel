@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { PageHero } from "@/components/site/page-hero";
+import { SimplePageHero } from "@/components/site/simple-page-hero";
 import { Badge } from "@/components/ui/badge";
 import { postCategoryLabel, type Post } from "@/lib/content/types";
 import { looksLikeHtml, postTableClass, sanitizePostHtml } from "@/lib/post-body";
 import { postSlugMatches } from "@/lib/post-href";
-import { fetchPublishedPosts, type SitePost } from "@/lib/site-posts";
+import type { SitePost } from "@/lib/site-posts";
 
 type PostArticleProps = {
   slug: string;
@@ -20,16 +20,18 @@ export function PostArticle({ slug, fallback = null }: PostArticleProps) {
 
   useEffect(() => {
     let mounted = true;
-    fetchPublishedPosts().then(({ data, error }) => {
-      if (!mounted) return;
-      if (!error && data) {
-        const row =
-          (data as SitePost[]).find(
-            (post) => post.id === slug || postSlugMatches(post.slug, slug)
-          ) ?? null;
-        setLive(row);
-      }
-      setChecked(true);
+    void import("@/lib/site-posts").then(({ fetchPublishedPosts }) => {
+      fetchPublishedPosts().then(({ data, error }) => {
+        if (!mounted) return;
+        if (!error && data) {
+          const row =
+            (data as SitePost[]).find(
+              (post) => post.id === slug || postSlugMatches(post.slug, slug)
+            ) ?? null;
+          setLive(row);
+        }
+        setChecked(true);
+      });
     });
     return () => {
       mounted = false;
@@ -65,7 +67,7 @@ export function PostArticle({ slug, fallback = null }: PostArticleProps) {
 
   return (
     <>
-      <PageHero
+      <SimplePageHero
         title={title}
         description={excerpt}
         crumbs={[

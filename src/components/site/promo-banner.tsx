@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowRight, Building2, Check, Router, Wifi } from "lucide-react";
-import { BlurFade } from "@/components/landing/blur-fade";
 import { SectionShell } from "@/components/landing/section-shell";
 
 const promoItems = [
@@ -48,9 +47,8 @@ export function PromoBanner() {
     >
 
       <div className="grid gap-3 sm:gap-4 md:grid-cols-3">
-        {promoItems.map((item, index) => (
-          <BlurFade key={item.href} delay={0.06 * (index + 1)}>
-            <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#ee0033]/15 bg-white shadow-sm transition hover:border-[#ee0033]/35 hover:shadow-[0_14px_36px_-24px_rgba(238,0,51,0.45)]">
+        {promoItems.map((item) => (
+            <article key={item.href} className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#ee0033]/15 bg-white shadow-sm transition hover:border-[#ee0033]/35 hover:shadow-[0_14px_36px_-24px_rgba(238,0,51,0.45)]">
               <div
                 className={`flex items-center justify-between gap-3 border-b border-[#ee0033]/10 px-4 py-3.5 sm:px-5 ${toneHeader[item.tone]}`}
               >
@@ -106,7 +104,6 @@ export function PromoBanner() {
                 </Link>
               </div>
             </article>
-          </BlurFade>
         ))}
       </div>
     </SectionShell>

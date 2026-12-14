@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { PackageDetail } from "@/components/site/package-detail";
-import { PageHero } from "@/components/site/page-hero";
+import { SimplePageHero } from "@/components/site/simple-page-hero";
 import {
   usePackageEdit,
   usePackageEditsReady,
@@ -45,7 +45,7 @@ function PackageView() {
 
   return (
     <>
-      <PageHero
+      <SimplePageHero
         title={displayName}
         description={item.description}
         crumbs={[
