@@ -1,4 +1,5 @@
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Suspense } from "react";
 import { Hero } from "@/components/landing/hero";
 import { HomeAreas } from "@/components/landing/home-areas";
@@ -13,8 +14,22 @@ import { SectionShell } from "@/components/landing/section-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
-import { WifiCostCalculator } from "@/components/site/wifi-cost-calculator";
 import { Button } from "@/components/ui/button";
+
+const WifiCostCalculator = dynamic(
+  () =>
+    import("@/components/site/wifi-cost-calculator").then((mod) => ({
+      default: mod.WifiCostCalculator,
+    })),
+  {
+    loading: () => (
+      <div
+        className="mx-auto min-h-[28rem] w-full max-w-[1264px] px-5 md:px-12"
+        aria-hidden
+      />
+    ),
+  }
+);
 import { getLandingPackages } from "@/lib/content";
 import {
   getActiveHomePosts,

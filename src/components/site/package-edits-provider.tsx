@@ -71,6 +71,19 @@ export function publicPackagesFromEdits(
   return items.filter((item) => item.category === category);
 }
 
+function scheduleIdle(task: () => void) {
+  if (typeof window === "undefined") return () => {};
+
+  const ric = window.requestIdleCallback?.bind(window);
+  if (ric) {
+    const id = ric(task, { timeout: 2200 });
+    return () => window.cancelIdleCallback?.(id);
+  }
+
+  const timer = window.setTimeout(task, 50);
+  return () => window.clearTimeout(timer);
+}
+
 export function PackageEditsProvider({ children }: { children: ReactNode }) {
   const [edits, setEdits] = useState<Record<string, PackageEdit>>({});
   const [posts, setPosts] = useState<Post[] | null>(null);
@@ -80,36 +93,41 @@ export function PackageEditsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true;
 
-    fetchPackageEdits().then(({ data, error }) => {
+    const cancelIdle = scheduleIdle(() => {
       if (!mounted) return;
-      if (!error && data) {
-        const next: Record<string, PackageEdit> = {};
-        for (const row of data as PackageEdit[]) {
-          next[row.slug] = row;
+
+      fetchPackageEdits().then(({ data, error }) => {
+        if (!mounted) return;
+        if (!error && data) {
+          const next: Record<string, PackageEdit> = {};
+          for (const row of data as PackageEdit[]) {
+            next[row.slug] = row;
+          }
+          setEdits(next);
         }
-        setEdits(next);
-      }
-      setReady(true);
-    });
+        setReady(true);
+      });
 
-    fetchPublishedProducts().then(({ data, error }) => {
-      if (!mounted || error) return;
-      setProducts(((data ?? []) as ProductRow[]).map(productAsPackage));
-    });
+      fetchPublishedProducts().then(({ data, error }) => {
+        if (!mounted || error) return;
+        setProducts(((data ?? []) as ProductRow[]).map(productAsPackage));
+      });
 
-    fetchPublishedPosts().then(({ data, error }) => {
-      if (!mounted || error || !data?.length) return;
-      setPosts(
-        data.map((row) => {
-          const post = sitePostAsCard(row);
-          if (!post.imageUrl) post.imageUrl = getPostImageUrl(post.slug);
-          return post;
-        })
-      );
+      fetchPublishedPosts().then(({ data, error }) => {
+        if (!mounted || error || !data?.length) return;
+        setPosts(
+          data.map((row) => {
+            const post = sitePostAsCard(row);
+            if (!post.imageUrl) post.imageUrl = getPostImageUrl(post.slug);
+            return post;
+          })
+        );
+      });
     });
 
     return () => {
       mounted = false;
+      cancelIdle();
     };
   }, []);
 
