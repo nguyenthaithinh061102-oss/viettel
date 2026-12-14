@@ -28,7 +28,7 @@ export function QuickActions() {
               href={action.href}
               className="group flex flex-col items-center gap-2 rounded-xl px-2 py-3 text-center transition hover:bg-[#ee0033]/5"
             >
-              <span className="flex size-11 items-center justify-center rounded-full bg-[#ee0033]/10 text-[#ee0033] transition group-hover:bg-[#ee0033] group-hover:text-white">
+              <span className="flex size-11 items-center justify-center rounded-full bg-[#ee0033]/10 text-brand transition group-hover:bg-[#ee0033] group-hover:text-white">
                 <action.icon className="size-5" />
               </span>
               <span className="text-xs font-medium text-[#0b1220] sm:text-sm">

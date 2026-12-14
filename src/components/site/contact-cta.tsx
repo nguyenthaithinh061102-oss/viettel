@@ -48,7 +48,7 @@ export function ContactCta({
           <p
             className={cn(
               "mb-2 text-base font-semibold tracking-wide uppercase",
-              isBrand ? "text-white/80" : "text-[#ee0033]"
+              isBrand ? "text-white/80" : "text-brand"
             )}
           >
             Hỗ trợ
@@ -94,7 +94,7 @@ export function ContactCta({
             className={cn(
               "inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition",
               isBrand
-                ? "bg-white text-[#ee0033] shadow-sm hover:bg-white/90"
+                ? "bg-white text-brand shadow-sm hover:bg-white/90"
                 : "bg-[linear-gradient(180deg,#ee2a3a_0%,#ee0033_48%,#c8101e_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(238,0,51,0.55)] hover:brightness-[1.03]"
             )}
           >
@@ -109,7 +109,7 @@ export function ContactCta({
               "inline-flex h-10 items-center justify-center rounded-lg border px-4 text-sm font-semibold transition",
               isBrand
                 ? "border-white/40 bg-transparent text-white hover:bg-white/10"
-                : "border-[#e3e5e9] bg-white text-[#14181f] hover:border-[#ee0033]/40 hover:bg-[#fff5f5] hover:text-[#ee0033]"
+                : "border-[#e3e5e9] bg-white text-[#14181f] hover:border-[#ee0033]/40 hover:bg-[#fff5f5] hover:text-brand"
             )}
           >
             Chat Zalo

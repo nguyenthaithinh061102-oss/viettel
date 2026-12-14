@@ -83,7 +83,7 @@ export function HeroCarousel() {
                   nativeButton={false}
                   render={<Link href={slide.href} />}
                   size="lg"
-                  className="bg-white px-5 text-[#ee0033] hover:bg-white/90"
+                  className="bg-white px-5 text-brand hover:bg-white/90"
                 >
                   {slide.cta}
                 </Button>

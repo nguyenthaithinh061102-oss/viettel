@@ -15,8 +15,8 @@ export function StickyContactBar() {
           href={`tel:${tel}`}
           className="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-[#0b1220] hover:bg-muted active:bg-muted"
         >
-          <Phone className="size-4 text-[#ee0033]" />
-          <span className="text-[11px] font-medium">Gọi</span>
+          <Phone className="size-4 text-brand" aria-hidden />
+          <span className="text-xs font-medium">Gọi</span>
         </Link>
         <Link
           href={`https://zalo.me/${contactInfo.zalo}`}
@@ -24,14 +24,14 @@ export function StickyContactBar() {
           rel="noreferrer"
           className="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-[#0b1220] hover:bg-muted active:bg-muted"
         >
-          <MessageCircle className="size-4 text-[#ee0033]" />
-          <span className="text-[11px] font-medium">Zalo</span>
+          <MessageCircle className="size-4 text-brand" aria-hidden />
+          <span className="text-xs font-medium">Zalo</span>
         </Link>
         <Link
           href="/lien-he"
-          className="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg bg-[#ee0033] px-1 text-white hover:bg-[#d4002d] active:bg-[#d4002d]"
+          className="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg bg-[#ee0033] px-1 text-white hover:bg-brand-hover active:bg-brand-hover"
         >
-          <span className="text-[11px] font-semibold">Tư vấn</span>
+          <span className="text-xs font-semibold">Tư vấn</span>
         </Link>
       </div>
     </div>

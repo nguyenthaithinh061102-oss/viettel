@@ -59,7 +59,7 @@ export function PromoBanner() {
                     className={
                       item.tone === "red"
                         ? "text-[11px] font-medium tracking-wide text-white/75 uppercase"
-                        : "text-[11px] font-medium tracking-wide text-[#ee0033] uppercase"
+                        : "text-[11px] font-medium tracking-wide text-brand uppercase"
                     }
                   >
                     {item.audience}
@@ -72,7 +72,7 @@ export function PromoBanner() {
                   className={
                     item.tone === "red"
                       ? "flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15"
-                      : "flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-[#ee0033] shadow-sm"
+                      : "flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-brand shadow-sm"
                   }
                 >
                   <item.icon className="size-4" />
@@ -90,7 +90,7 @@ export function PromoBanner() {
                       className="flex items-start gap-2 text-sm text-[#0b1220]"
                     >
                       <Check
-                        className="mt-0.5 size-3.5 shrink-0 text-[#ee0033]"
+                        className="mt-0.5 size-3.5 shrink-0 text-brand"
                         strokeWidth={3}
                       />
                       {point}
@@ -99,7 +99,7 @@ export function PromoBanner() {
                 </ul>
                 <Link
                   href={item.href}
-                  className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-[#ee0033] transition hover:text-[#d4002d]"
+                  className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-brand transition hover:text-brand-hover"
                 >
                   Xem bảng giá
                   <ArrowRight className="size-4" />
