@@ -36,7 +36,7 @@ const promoItems = [
 const toneHeader = {
   warm: "bg-gradient-to-r from-[#fff0f3] to-[#ffe9ef] text-[#111]",
   dark: "bg-gradient-to-r from-[#fff7f8] to-white text-[#111]",
-  red: "bg-[#ee0033] text-white",
+  red: "bg-brand text-white",
 } as const;
 
 export function PromoBanner() {

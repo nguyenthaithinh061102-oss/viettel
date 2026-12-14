@@ -63,7 +63,7 @@ export function HomePackageTabs({ tabs }: HomePackageTabsProps) {
               className={cn(
                 "min-h-11 shrink-0 rounded-full px-3.5 text-sm font-semibold transition active:brightness-95 sm:px-5",
                 active
-                  ? "bg-[#ee0033] text-white shadow-sm"
+                  ? "bg-brand text-white shadow-sm"
                   : "border border-line bg-white text-ink hover:border-brand/30 hover:bg-brand-soft hover:text-brand"
               )}
             >
