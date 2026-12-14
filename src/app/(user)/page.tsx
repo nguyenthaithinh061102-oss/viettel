@@ -2,13 +2,9 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
 import { Hero } from "@/components/landing/hero";
-import { HomeAreas } from "@/components/landing/home-areas";
-import { HomeNews } from "@/components/landing/home-news";
-import { HomePackageTabs } from "@/components/landing/home-package-tabs";
 import { ProcessSteps } from "@/components/landing/process-steps";
 import { RegisterSuccessBanner } from "@/components/landing/register-success-banner";
 import { ServiceChooser } from "@/components/landing/service-chooser";
-import { TrustInternet } from "@/components/landing/trust-internet";
 import { WhyUs } from "@/components/landing/why-us";
 import { SectionShell } from "@/components/landing/section-shell";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -28,6 +24,18 @@ import {
   webSiteJsonLd,
 } from "@/lib/seo";
 
+const HomePackageTabs = dynamic(
+  () =>
+    import("@/components/landing/home-package-tabs").then((mod) => ({
+      default: mod.HomePackageTabs,
+    })),
+  {
+    loading: () => (
+      <div className="mx-auto min-h-[22rem] w-full max-w-[1264px]" aria-hidden />
+    ),
+  }
+);
+
 const WifiCostCalculator = dynamic(
   () =>
     import("@/components/site/wifi-cost-calculator").then((mod) => ({
@@ -39,6 +47,42 @@ const WifiCostCalculator = dynamic(
         className="mx-auto min-h-[28rem] w-full max-w-[1264px] px-5 md:px-12"
         aria-hidden
       />
+    ),
+  }
+);
+
+const HomeAreas = dynamic(
+  () =>
+    import("@/components/landing/home-areas").then((mod) => ({
+      default: mod.HomeAreas,
+    })),
+  {
+    loading: () => (
+      <div className="mx-auto min-h-[20rem] w-full max-w-[1264px]" aria-hidden />
+    ),
+  }
+);
+
+const HomeNews = dynamic(
+  () =>
+    import("@/components/landing/home-news").then((mod) => ({
+      default: mod.HomeNews,
+    })),
+  {
+    loading: () => (
+      <div className="mx-auto min-h-[18rem] w-full max-w-[1264px]" aria-hidden />
+    ),
+  }
+);
+
+const TrustInternet = dynamic(
+  () =>
+    import("@/components/landing/trust-internet").then((mod) => ({
+      default: mod.TrustInternet,
+    })),
+  {
+    loading: () => (
+      <div className="mx-auto min-h-[16rem] w-full max-w-[1264px]" aria-hidden />
     ),
   }
 );

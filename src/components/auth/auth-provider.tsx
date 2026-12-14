@@ -10,10 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
-import {
-  createSupabaseBrowserClient,
-  getSupabaseEnv,
-} from "@/lib/supabase/client";
+import { getSupabaseEnv } from "@/lib/supabase/env";
 
 type AuthContextValue = {
   user: User | null;
@@ -60,41 +57,53 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (configError || !booted) return;
 
     let mounted = true;
+    let unsubscribe: (() => void) | undefined;
     setLoading(true);
 
-    const supabase = createSupabaseBrowserClient();
+    void import("@/lib/supabase/client").then(
+      ({ createSupabaseBrowserClient }) => {
+        if (!mounted) return;
 
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!mounted) return;
+        const supabase = createSupabaseBrowserClient();
 
-      if (error) {
-        setSession(null);
-        setUser(null);
-      } else {
-        setSession(data.session);
-        setUser(data.session?.user ?? null);
+        supabase.auth.getSession().then(({ data, error }) => {
+          if (!mounted) return;
+
+          if (error) {
+            setSession(null);
+            setUser(null);
+          } else {
+            setSession(data.session);
+            setUser(data.session?.user ?? null);
+          }
+
+          setLoading(false);
+        });
+
+        const {
+          data: { subscription },
+        } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+          if (!mounted) return;
+          setSession(nextSession);
+          setUser(nextSession?.user ?? null);
+          setLoading(false);
+        });
+
+        unsubscribe = () => subscription.unsubscribe();
       }
-
-      setLoading(false);
-    });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (!mounted) return;
-      setSession(nextSession);
-      setUser(nextSession?.user ?? null);
-      setLoading(false);
-    });
+    );
 
     return () => {
       mounted = false;
-      subscription.unsubscribe();
+      unsubscribe?.();
     };
   }, [configError, booted]);
 
   const signOut = useCallback(async () => {
     setBooted(true);
+    const { createSupabaseBrowserClient } = await import(
+      "@/lib/supabase/client"
+    );
     const supabase = createSupabaseBrowserClient();
     await supabase.auth.signOut();
     setSession(null);

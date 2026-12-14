@@ -6,6 +6,11 @@
 
 /* Site tokens as real theme vars (utilities: bg-brand, text-ink, …).
    Kept outside @theme inline so Turbopack reliably emits the classes. */
+/* Only 400/700 faces are loaded — map Tailwind semibold to 700. */
+@utility font-semibold {
+  font-weight: 700;
+}
+
 @theme {
   /* Darker than marketing #ee0033 so text-brand / links pass WCAG AA on white. */
   --color-brand: #c8101b;

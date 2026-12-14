@@ -20,6 +20,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  experimental: {
+    optimizePackageImports: [
+      "lucide-react",
+      "@base-ui/react",
+      "framer-motion",
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {

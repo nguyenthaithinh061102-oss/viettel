@@ -7,7 +7,11 @@ import type {
 } from "@/lib/content/types";
 import { isAcceptablePrice, priceErrorText } from "@/lib/money";
 import { plainDataError } from "@/lib/plain-error";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+
+async function getClient() {
+  const { createSupabaseBrowserClient } = await import("@/lib/supabase/client");
+  return createSupabaseBrowserClient();
+}
 
 export type PackageEditDetails = {
   promo?: string;
@@ -323,7 +327,7 @@ function storedCategory(
 }
 
 export async function seedCatalogPackageEdits() {
-  const supabase = createSupabaseBrowserClient();
+  const supabase = await getClient();
   const { data, error } = await supabase.from("package_edits").select("slug");
   if (error) return { error, inserted: 0 };
 
@@ -357,7 +361,7 @@ export async function seedCatalogPackageEdits() {
 export async function deletePackageEdits(slugs: string[]) {
   if (slugs.length === 0) return { error: null };
   packageEditCache = null;
-  const supabase = createSupabaseBrowserClient();
+  const supabase = await getClient();
   const deleted = await supabase.from("package_edits").delete().in("slug", slugs);
   return { error: deleted.error };
 }
@@ -405,7 +409,7 @@ export async function clearPackageHideFlags(rows: PackageEdit[]) {
   });
   if (marked.length === 0) return;
 
-  const supabase = createSupabaseBrowserClient();
+  const supabase = await getClient();
   const { data } = await supabase.auth.getSession();
   if (!data.session) return;
 
@@ -422,7 +426,7 @@ export async function clearPackageHideFlags(rows: PackageEdit[]) {
 }
 
 async function loadPackageEdits(): Promise<PackageEditResult> {
-  const supabase = createSupabaseBrowserClient();
+  const supabase = await getClient();
   const result = await supabase.from("package_edits").select(columns);
   if (result.error) return rememberPackageEdits({ data: null, error: result.error });
   const data = ((result.data ?? []) as PackageEdit[]).map((row) =>
@@ -441,7 +445,7 @@ export async function savePackageEdit(edit: PackageEdit) {
     return { data: null, error: { message: priceErrorText } };
   }
 
-  const supabase = createSupabaseBrowserClient();
+  const supabase = await getClient();
   const row = {
     slug: edit.slug,
     display_name: edit.display_name,

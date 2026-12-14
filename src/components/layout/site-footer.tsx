@@ -16,7 +16,7 @@ export function SiteFooter() {
         <div className="col-span-2 md:col-span-1">
           <div className="mb-3">
             <Image
-              src="/brand/viettel-wordmark.png"
+              src="/brand/viettel-wordmark.webp"
               alt="Lắp đặt Viettel địa bàn"
               width={150}
               height={32}
