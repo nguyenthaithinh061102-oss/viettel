@@ -1,6 +1,10 @@
 import type { User } from "@supabase/supabase-js";
 import { plainDataError } from "@/lib/plain-error";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+
+async function getClient() {
+  const { createSupabaseBrowserClient } = await import("@/lib/supabase/client");
+  return createSupabaseBrowserClient();
+}
 
 export type ProfileRow = {
   id: string;
@@ -32,7 +36,7 @@ export function isProfileSessionError(error: { code?: string; message?: string }
 }
 
 async function profileClient() {
-  const supabase = createSupabaseBrowserClient();
+  const supabase = await getClient();
   const { data, error } = await supabase.auth.getSession();
   if (error || !data.session) {
     return { supabase, error: profileSessionError };
@@ -45,7 +49,8 @@ export async function redirectToLoginForProfileSession() {
   const next = encodeURIComponent(
     window.location.pathname + window.location.search
   );
-  await createSupabaseBrowserClient().auth.signOut();
+  const supabase = await getClient();
+  await supabase.auth.signOut();
   window.location.replace(`/login?next=${next}`);
 }
 

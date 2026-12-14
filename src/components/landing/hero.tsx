@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,15 +6,28 @@ import {
   getCategoryStartingPrice,
   trustPoints,
 } from "@/lib/content/landing";
-import { seedImages } from "@/lib/content/promo-images";
 
-/** Server Component — keeps the LCP image off the client bundle. */
+const HERO_SM = "/seed/landing-hero-speed-400.webp";
+const HERO_MD = "/seed/landing-hero-speed.webp";
+const HERO_SRCSET = `${HERO_SM} 384w, ${HERO_MD} 640w`;
+const HERO_SIZES = "(max-width: 768px) 92vw, 560px";
+
+/** Server Component — static WebP LCP sized for mobile display (~372px). */
 export function Hero() {
   const tel = contactInfo.phone.replace(/\s/g, "");
   const fromPrice = getCategoryStartingPrice("internet");
 
   return (
     <section className="border-b border-line bg-white">
+      <link
+        rel="preload"
+        as="image"
+        href={HERO_SM}
+        imageSrcSet={HERO_SRCSET}
+        imageSizes={HERO_SIZES}
+        type="image/webp"
+        fetchPriority="high"
+      />
       <div className="mx-auto grid w-full max-w-[1264px] items-center gap-8 px-5 py-10 md:grid-cols-2 md:gap-12 md:px-12 md:py-16 lg:py-20">
         <div className="min-w-0">
           <h1 className="text-3xl font-bold tracking-tight text-[#14181f] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
@@ -93,15 +105,17 @@ export function Hero() {
 
         <div className="relative max-md:order-first">
           <div className="relative aspect-[700/427] overflow-hidden rounded-2xl bg-surface">
-            <Image
-              src={seedImages.landingHeroWifi6}
+            {/* eslint-disable-next-line @next/next/no-img-element -- static responsive WebP for LCP */}
+            <img
+              src={HERO_SM}
+              srcSet={HERO_SRCSET}
+              sizes={HERO_SIZES}
               alt="Tốc độ vượt trội, trải nghiệm tối ưu - băng thông 300Mbps trở lên"
-              fill
-              preload
+              width={384}
+              height={234}
+              decoding="async"
               fetchPriority="high"
-              quality={65}
-              sizes="(max-width: 768px) 100vw, 640px"
-              className="object-contain object-center"
+              className="absolute inset-0 size-full object-contain object-center"
             />
           </div>
         </div>

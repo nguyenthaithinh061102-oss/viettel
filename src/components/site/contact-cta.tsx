@@ -1,8 +1,7 @@
-"use client";
-
 import Link from "next/link";
 import { Phone } from "lucide-react";
-import { usePublicContact } from "@/components/site/package-edits-provider";
+import { contactInfo as defaultContact } from "@/lib/content/contact";
+import type { ContactInfo } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 
 type ContactCtaProps = {
@@ -10,15 +9,17 @@ type ContactCtaProps = {
   description?: string;
   /** `brand` = solid red band (homepage); `soft` = light gradient (service pages) */
   variant?: "soft" | "brand";
+  contact?: ContactInfo;
 };
 
+/** Server Component — uses seed contact; live overrides still flow via header/sticky. */
 export function ContactCta({
   title = "Cần tư vấn lắp đặt?",
   description = "Gọi hoặc nhắn Zalo để kiểm tra phủ sóng và nhận báo giá trong ngày.",
   variant = "soft",
+  contact = defaultContact,
 }: ContactCtaProps) {
-  const contactInfo = usePublicContact();
-  const tel = contactInfo.phone.replace(/\s/g, "");
+  const tel = contact.phone.replace(/\s/g, "");
   const isBrand = variant === "brand";
 
   return (
@@ -82,10 +83,10 @@ export function ContactCta({
                 isBrand ? "text-white" : "text-[#14181f]"
               )}
             >
-              {contactInfo.name}
+              {contact.name}
             </span>
             {" · Số tư vấn viên: "}
-            {contactInfo.phone}
+            {contact.phone}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -102,7 +103,7 @@ export function ContactCta({
             Gọi ngay
           </Link>
           <Link
-            href={`https://zalo.me/${contactInfo.zalo}`}
+            href={`https://zalo.me/${contact.zalo}`}
             target="_blank"
             rel="noopener noreferrer"
             className={cn(

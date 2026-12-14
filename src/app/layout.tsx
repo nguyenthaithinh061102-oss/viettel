@@ -11,7 +11,8 @@ import "./globals.css";
 const beVietnam = Be_Vietnam_Pro({
   variable: "--font-sans",
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "600", "700"],
+  // 400 + 700 only: cuts one critical font file; semibold maps near 700.
+  weight: ["400", "700"],
   display: "swap",
   preload: true,
 });
@@ -87,7 +88,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <GtmRouteListener />
         </Suspense>
-        <Script id="taste-enter" strategy="afterInteractive">
+        <Script id="taste-enter" strategy="lazyOnload">
           {`document.documentElement.classList.add('m-enter');setTimeout(function(){document.documentElement.classList.add('m-enter-done')},700);document.documentElement.classList.add('mo-js');setTimeout(function(){document.documentElement.classList.add('mo-safe')},2500);if(location.pathname==='/'){var h=document.documentElement;h.setAttribute('data-type','service');h.setAttribute('data-radius','soft');h.setAttribute('data-buttons','tonal');h.setAttribute('data-motion','');}`}
         </Script>
         <Providers>{children}</Providers>

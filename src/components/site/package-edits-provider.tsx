@@ -22,18 +22,13 @@ import type {
 } from "@/lib/content/types";
 import {
   customPackageFromEdit,
-  fetchPackageEdits,
   packageEditSource,
   packageFromStoredEdit,
   type PackageEdit,
 } from "@/lib/package-edits";
 import { settingsFromEdit, siteSettingsSlug } from "@/lib/site-settings";
-import {
-  fetchPublishedProducts,
-  productAsPackage,
-  type ProductRow,
-} from "@/lib/products";
-import { fetchPublishedPosts, sitePostAsCard } from "@/lib/site-posts";
+import { productAsPackage, type ProductRow } from "@/lib/products";
+import { sitePostAsCard } from "@/lib/site-posts";
 
 const PackageEditsContext = createContext<{
   edits: Record<string, PackageEdit>;
@@ -85,33 +80,47 @@ export function PackageEditsProvider({ children }: { children: ReactNode }) {
       if (!mounted || started) return;
       started = true;
 
-      fetchPackageEdits().then(({ data, error }) => {
-        if (!mounted) return;
-        if (!error && data) {
-          const next: Record<string, PackageEdit> = {};
-          for (const row of data as PackageEdit[]) {
-            next[row.slug] = row;
-          }
-          setEdits(next);
+      void Promise.all([
+        import("@/lib/package-edits"),
+        import("@/lib/products"),
+        import("@/lib/site-posts"),
+      ]).then(
+        ([
+          { fetchPackageEdits },
+          { fetchPublishedProducts },
+          { fetchPublishedPosts },
+        ]) => {
+          if (!mounted) return;
+
+          fetchPackageEdits().then(({ data, error }) => {
+            if (!mounted) return;
+            if (!error && data) {
+              const next: Record<string, PackageEdit> = {};
+              for (const row of data as PackageEdit[]) {
+                next[row.slug] = row;
+              }
+              setEdits(next);
+            }
+            setReady(true);
+          });
+
+          fetchPublishedProducts().then(({ data, error }) => {
+            if (!mounted || error) return;
+            setProducts(((data ?? []) as ProductRow[]).map(productAsPackage));
+          });
+
+          fetchPublishedPosts().then(({ data, error }) => {
+            if (!mounted || error || !data?.length) return;
+            setPosts(
+              data.map((row) => {
+                const post = sitePostAsCard(row);
+                if (!post.imageUrl) post.imageUrl = getPostImageUrl(post.slug);
+                return post;
+              })
+            );
+          });
         }
-        setReady(true);
-      });
-
-      fetchPublishedProducts().then(({ data, error }) => {
-        if (!mounted || error) return;
-        setProducts(((data ?? []) as ProductRow[]).map(productAsPackage));
-      });
-
-      fetchPublishedPosts().then(({ data, error }) => {
-        if (!mounted || error || !data?.length) return;
-        setPosts(
-          data.map((row) => {
-            const post = sitePostAsCard(row);
-            if (!post.imageUrl) post.imageUrl = getPostImageUrl(post.slug);
-            return post;
-          })
-        );
-      });
+      );
     };
 
     // Prefer waiting for real user intent so LCP/TBT stay clear on first paint.

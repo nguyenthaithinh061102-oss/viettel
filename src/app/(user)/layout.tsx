@@ -1,9 +1,24 @@
+import dynamic from "next/dynamic";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SkipToContent } from "@/components/layout/skip-to-content";
-import { FloatingContact } from "@/components/site/floating-contact";
 import { PackageEditsProvider } from "@/components/site/package-edits-provider";
-import { StickyContactBar } from "@/components/site/sticky-contact-bar";
+
+const FloatingContact = dynamic(
+  () =>
+    import("@/components/site/floating-contact").then((mod) => ({
+      default: mod.FloatingContact,
+    })),
+  { loading: () => null }
+);
+
+const StickyContactBar = dynamic(
+  () =>
+    import("@/components/site/sticky-contact-bar").then((mod) => ({
+      default: mod.StickyContactBar,
+    })),
+  { loading: () => null }
+);
 
 export default function UserLayout({
   children,
