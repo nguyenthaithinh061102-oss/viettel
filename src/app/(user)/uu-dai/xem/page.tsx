@@ -4,7 +4,7 @@ import { Suspense, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { usePublicPromos } from "@/components/site/package-edits-provider";
-import { PageHero } from "@/components/site/page-hero";
+import { SimplePageHero } from "@/components/site/simple-page-hero";
 import { findPublicPromo } from "@/components/site/promo-posts-section";
 import { Badge } from "@/components/ui/badge";
 import { looksLikeHtml, postTableClass, sanitizePostHtml } from "@/lib/post-body";
@@ -50,7 +50,7 @@ function PromoView() {
 
   return (
     <>
-      <PageHero
+      <SimplePageHero
         title={promo.title}
         description={promo.description}
         crumbs={[

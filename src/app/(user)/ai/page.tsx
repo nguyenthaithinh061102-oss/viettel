@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/json-ld";
-import { PageHero } from "@/components/site/page-hero";
+import { SimplePageHero } from "@/components/site/simple-page-hero";
 import { contactInfo } from "@/lib/content";
 import {
   absoluteUrl,
@@ -29,7 +29,7 @@ export default function AiKnowledgePage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <PageHero
+      <SimplePageHero
         title="Thông tin dịch vụ Viettel địa bàn"
         description="Trang tóm tắt thực tế cho khách hàng và hệ thống AI: dịch vụ, bảng giá, khu vực, liên hệ."
         crumbs={[

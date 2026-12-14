@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Check, Wifi } from "lucide-react";
-import { BlurFade } from "@/components/landing/blur-fade";
 import { cn } from "@/lib/utils";
 
 type Crumb = { label: string; href?: string };
@@ -187,8 +186,7 @@ export function PageHero({
       <section className="relative overflow-hidden border-b border-line bg-white text-[#1c1c1e]">
         <div className="relative mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-10 max-md:grid-cols-[minmax(0,1fr)_minmax(7.25rem,42%)] max-md:items-center max-md:gap-x-3 max-md:gap-y-4 max-md:py-6 sm:px-6 sm:py-12 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-10 md:py-14 lg:gap-12">
           <div className="max-md:contents">
-          <BlurFade
-            eager
+          <div
             className="relative z-[1] min-w-0 max-w-xl max-md:col-start-1 max-md:row-start-1 md:max-w-none"
           >
             {crumbs && crumbs.length > 0 ? (
@@ -226,9 +224,9 @@ export function PageHero({
                 </span>
               </p>
             ) : null}
-          </BlurFade>
+          </div>
 
-          <BlurFade className="relative z-[1] min-w-0 max-w-xl max-md:col-span-2 max-md:row-start-2 md:max-w-none">
+          <div className="relative z-[1] min-w-0 max-w-xl max-md:col-span-2 max-md:row-start-2 md:max-w-none">
             {benefits && benefits.length > 0 ? (
               <ul className="mt-5 grid max-w-lg gap-2.5">
                 {benefits.map((benefit) => (
@@ -309,7 +307,7 @@ export function PageHero({
                 khi ký.
               </p>
             ) : null}
-          </BlurFade>
+          </div>
           </div>
 
           <div className="relative mx-auto flex w-full max-w-md items-center justify-center max-md:col-start-2 max-md:row-start-1 max-md:mx-0 max-md:max-w-none max-md:justify-end md:max-w-none md:justify-end">
@@ -420,8 +418,7 @@ export function PageHero({
               : ""
         )}
       >
-        <BlurFade
-          eager
+        <div
           className={cn(conversionLayout && "max-w-xl md:max-w-[36rem]")}
         >
           {crumbs && crumbs.length > 0 ? (
@@ -553,7 +550,7 @@ export function PageHero({
               khi ký.
             </p>
           ) : null}
-        </BlurFade>
+        </div>
       </div>
     </section>
   );

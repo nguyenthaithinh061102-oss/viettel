@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PackageCard } from "@/components/site/package-card";
 import { PackageDetail } from "@/components/site/package-detail";
-import { PageHero } from "@/components/site/page-hero";
+import { SimplePageHero } from "@/components/site/simple-page-hero";
 import { ContactCta } from "@/components/site/contact-cta";
 import {
   getPackageBySlug,
@@ -71,7 +71,7 @@ export default async function PackageDetailPage({ params }: PageProps) {
           ]),
         ]}
       />
-      <PageHero
+      <SimplePageHero
         title={item.name}
         description={item.description}
         crumbs={[

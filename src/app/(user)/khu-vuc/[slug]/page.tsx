@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { PackageGrid } from "@/components/site/package-grid";
-import { PageHero } from "@/components/site/page-hero";
+import { SimplePageHero } from "@/components/site/simple-page-hero";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -66,7 +66,7 @@ export default async function AreaDetailPage({ params }: PageProps) {
           ]),
         ]}
       />
-      <PageHero
+      <SimplePageHero
         title={`Lắp mạng Viettel tại ${area.name}`}
         description={area.intro}
         crumbs={[

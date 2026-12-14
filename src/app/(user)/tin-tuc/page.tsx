@@ -1,7 +1,7 @@
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { NewsTabs } from "@/components/site/news-tabs";
-import { PageHero } from "@/components/site/page-hero";
+import { SimplePageHero } from "@/components/site/simple-page-hero";
 import { faqs, posts } from "@/lib/content";
 import { buildMetadata, faqPageJsonLd, keywordMap } from "@/lib/seo";
 
@@ -15,7 +15,7 @@ export default function NewsPage() {
   return (
     <>
       <JsonLd data={faqPageJsonLd(faqs)} />
-      <PageHero
+      <SimplePageHero
         title="Tin tức – Hỏi đáp"
         description="Tư vấn chọn gói, hướng dẫn sử dụng và giải đáp thắc mắc lắp đặt."
         crumbs={[

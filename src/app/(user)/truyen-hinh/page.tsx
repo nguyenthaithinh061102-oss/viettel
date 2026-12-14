@@ -1,18 +1,41 @@
+import dynamic from "next/dynamic";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
-import { LivePackageGrid, LivePromoSection } from "@/components/site/live-catalog";
 import { PageHero } from "@/components/site/page-hero";
-import { PromoPostsSection } from "@/components/site/promo-posts-section";
 import { getFaqsByCategory, getPackagesByCategory } from "@/lib/content";
 import { seedImages } from "@/lib/content/promo-images";
 import { buildMetadata, keywordMap, serviceJsonLd } from "@/lib/seo";
+
+const LivePackageGrid = dynamic(
+  () =>
+    import("@/components/site/live-catalog").then((mod) => ({
+      default: mod.LivePackageGrid,
+    })),
+  { loading: () => <div className="min-h-[18rem]" aria-hidden /> }
+);
+
+const LivePromoSection = dynamic(
+  () =>
+    import("@/components/site/live-catalog").then((mod) => ({
+      default: mod.LivePromoSection,
+    })),
+  { loading: () => null }
+);
+
+const PromoPostsSection = dynamic(
+  () =>
+    import("@/components/site/promo-posts-section").then((mod) => ({
+      default: mod.PromoPostsSection,
+    })),
+  { loading: () => null }
+);
 
 export const metadata = buildMetadata({
   title: "Gói truyền hình Viettel",
   description: `${keywordMap.tv.primary}: kênh giải trí, thể thao, thiếu nhi và combo Internet. Tư vấn 0979.243.365.`,
   path: "/truyen-hinh",
-  imagePath: "/seed/tv360.jpg",
+  imagePath: "/seed/tv360.webp",
 });
 
 export default function TvPage() {
