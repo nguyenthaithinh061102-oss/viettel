@@ -20,8 +20,12 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, loading } = useAuth();
+  const { user, loading, ensureAuth } = useAuth();
   const nextPath = safeNextPath(searchParams.get("next"));
+
+  useEffect(() => {
+    ensureAuth();
+  }, [ensureAuth]);
 
   useEffect(() => {
     if (!loading && user) {

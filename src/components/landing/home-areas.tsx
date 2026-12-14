@@ -10,7 +10,6 @@ import {
   MessageCircle,
   Phone,
 } from "lucide-react";
-import { BlurFade } from "@/components/landing/blur-fade";
 import { SectionShell } from "@/components/landing/section-shell";
 import { Button } from "@/components/ui/button";
 import { usePublicContact } from "@/components/site/package-edits-provider";
@@ -76,11 +75,11 @@ export function HomeAreas({
       }
     >
       <div className="grid gap-3 sm:grid-cols-3">
-        {vietnamRegions.map((region, index) => {
+        {vietnamRegions.map((region) => {
           const active = selectedRegionId === region.id;
           return (
-            <BlurFade key={region.id} delay={0.05 * (index + 1)}>
-              <button
+            <button
+                key={region.id}
                 type="button"
                 aria-expanded={active}
                 onClick={() => handleSelectRegion(region.id)}
@@ -131,7 +130,6 @@ export function HomeAreas({
                   {active ? "Đang hiển thị danh sách" : "Bấm để xem tỉnh/thành"}
                 </p>
               </button>
-            </BlurFade>
           );
         })}
       </div>

@@ -10,9 +10,13 @@ type AuthGuardProps = {
 };
 
 export function AuthGuard({ children }: AuthGuardProps) {
-  const { user, loading, configError } = useAuth();
+  const { user, loading, configError, ensureAuth } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+
+  useEffect(() => {
+    ensureAuth();
+  }, [ensureAuth]);
 
   useEffect(() => {
     if (loading || configError) return;

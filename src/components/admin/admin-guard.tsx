@@ -26,8 +26,12 @@ function leaveAdmin(path: string) {
 }
 
 export function AdminGuard({ children }: AdminGuardProps) {
-  const { user, loading, configError } = useAuth();
+  const { user, loading, configError, ensureAuth } = useAuth();
   const userId = user?.id ?? null;
+
+  useEffect(() => {
+    ensureAuth();
+  }, [ensureAuth]);
   const [trackedUserId, setTrackedUserId] = useState<string | null>(null);
   const [role, setRole] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

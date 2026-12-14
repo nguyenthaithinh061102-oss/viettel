@@ -1,18 +1,16 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
 import { Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { usePublicContact } from "@/components/site/package-edits-provider";
+import { contactInfo } from "@/lib/content/contact";
 import {
   getCategoryStartingPrice,
   trustPoints,
 } from "@/lib/content/landing";
 import { seedImages } from "@/lib/content/promo-images";
 
+/** Server Component — keeps the LCP image off the client bundle. */
 export function Hero() {
-  const contactInfo = usePublicContact();
   const tel = contactInfo.phone.replace(/\s/g, "");
   const fromPrice = getCategoryStartingPrice("internet");
 
@@ -34,9 +32,7 @@ export function Hero() {
             {" - bảng giá rõ, nhận đăng ký toàn quốc, kiểm tra phủ sóng theo địa chỉ."}
             <br />
             Số tư vấn viên{" "}
-            <span className="font-semibold text-brand">
-              {contactInfo.phone}
-            </span>
+            <span className="font-semibold text-brand">{contactInfo.phone}</span>
             .
           </p>
           <p className="mt-3 max-w-lg text-base leading-relaxed text-[#4b5563] sm:text-[15px]">
@@ -55,9 +51,7 @@ export function Hero() {
           </p>
           <p className="mt-3 text-sm font-semibold tracking-wide text-[#14181f] sm:text-[15px] max-md:text-base">
             Internet{" "}
-            <span className="font-bold text-brand">
-              từ {fromPrice}/tháng
-            </span>
+            <span className="font-bold text-brand">từ {fromPrice}/tháng</span>
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3 max-md:flex-col">
@@ -67,7 +61,7 @@ export function Hero() {
               size="lg"
               className="bg-brand px-5 text-white hover:bg-brand-hover max-md:w-full"
             >
-              <Phone className="size-4" />
+              <Phone className="size-4" aria-hidden />
               Gọi {contactInfo.phone}
             </Button>
             <Button

@@ -15,6 +15,18 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
 import { Button } from "@/components/ui/button";
+import { getLandingPackages } from "@/lib/content";
+import {
+  getActiveHomePosts,
+  getHomeFaqs,
+} from "@/lib/content/landing";
+import {
+  buildMetadata,
+  faqPageJsonLd,
+  keywordMap,
+  localBusinessJsonLd,
+  webSiteJsonLd,
+} from "@/lib/seo";
 
 const WifiCostCalculator = dynamic(
   () =>
@@ -30,18 +42,6 @@ const WifiCostCalculator = dynamic(
     ),
   }
 );
-import { getLandingPackages } from "@/lib/content";
-import {
-  getActiveHomePosts,
-  getHomeFaqs,
-} from "@/lib/content/landing";
-import {
-  buildMetadata,
-  faqPageJsonLd,
-  keywordMap,
-  localBusinessJsonLd,
-  webSiteJsonLd,
-} from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "Lắp mạng Viettel - Internet, Truyền hình, Camera",
