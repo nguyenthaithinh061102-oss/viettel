@@ -21,7 +21,11 @@ export function ServiceChooser() {
         {homeServiceTiles.map((service, index) => {
           const fromPrice = getCategoryStartingPrice(service.category);
           return (
-            <BlurFade key={service.href} delay={0.07 * (index + 1)}>
+            <BlurFade
+              key={service.href}
+              delay={0.07 * (index + 1)}
+              eager={index === 0}
+            >
               <Link
                 href={service.href}
                 className="service-tile group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition duration-300 hover:-translate-y-0.5 hover:border-brand/35 hover:shadow-[0_18px_40px_-24px_rgba(200,16,27,0.35)]"
@@ -40,6 +44,7 @@ export function ServiceChooser() {
                     alt={service.alt}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
+                    loading="lazy"
                     className={
                       service.category === "internet"
                         ? "relative z-10 scale-[1.14] object-contain p-2 transition duration-500 group-hover:scale-[1.18] sm:p-3"

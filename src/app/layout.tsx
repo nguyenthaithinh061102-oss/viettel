@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Be_Vietnam_Pro, Geist_Mono } from "next/font/google";
+import { Be_Vietnam_Pro } from "next/font/google";
 import Script from "next/script";
 import { GoogleTagManager } from "@/components/analytics/google-tag-manager";
 import { GtmRouteListener } from "@/components/analytics/gtm-route-listener";
@@ -11,12 +11,9 @@ import "./globals.css";
 const beVietnam = Be_Vietnam_Pro({
   variable: "--font-sans",
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  display: "swap",
+  preload: true,
 });
 
 export const viewport: Viewport = {
@@ -82,7 +79,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="vi"
-      className={`${beVietnam.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${beVietnam.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col font-sans">
@@ -90,7 +87,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <GtmRouteListener />
         </Suspense>
-        <Script id="taste-enter" strategy="beforeInteractive">
+        <Script id="taste-enter" strategy="afterInteractive">
           {`document.documentElement.classList.add('m-enter');setTimeout(function(){document.documentElement.classList.add('m-enter-done')},700);document.documentElement.classList.add('mo-js');setTimeout(function(){document.documentElement.classList.add('mo-safe')},2500);if(location.pathname==='/'){var h=document.documentElement;h.setAttribute('data-type','service');h.setAttribute('data-radius','soft');h.setAttribute('data-buttons','tonal');h.setAttribute('data-motion','');}`}
         </Script>
         <Providers>{children}</Providers>

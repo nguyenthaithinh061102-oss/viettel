@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import {
   AlertCircle,
-  Camera,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -40,7 +39,6 @@ type RecommendedPlan = {
   equipment: string;
   monthlyNgoaiThanh: number;
   monthlyNoiThanh: number;
-  cameraPromo?: string;
   note?: string;
 };
 
@@ -76,8 +74,6 @@ const NEED_OPTIONS: {
         equipment: "Modem ONT Wi-Fi 6",
         monthlyNgoaiThanh: 195_000,
         monthlyNoiThanh: 235_000,
-        cameraPromo:
-          "Bạn sẽ được tặng Camera miễn phí khi đăng ký gói cước này.",
       },
     ],
   },
@@ -98,8 +94,6 @@ const NEED_OPTIONS: {
         equipment: "Modem ONT Wi-Fi 6",
         monthlyNgoaiThanh: 240_000,
         monthlyNoiThanh: 265_000,
-        cameraPromo:
-          "Bạn sẽ được tặng Camera miễn phí khi đăng ký gói cước này.",
       },
     ],
   },
@@ -120,8 +114,6 @@ const NEED_OPTIONS: {
         equipment: "ONT Wi-Fi 6 + 1 Home WiFi Mesh",
         monthlyNgoaiThanh: 210_000,
         monthlyNoiThanh: 255_000,
-        cameraPromo:
-          "Bạn sẽ được tặng Camera miễn phí khi đăng ký gói cước này.",
         note: "Phù hợp nhà 1–2 tầng, 2–3 phòng",
       },
       {
@@ -131,8 +123,6 @@ const NEED_OPTIONS: {
         equipment: "ONT Wi-Fi 6 + 2 Home WiFi Mesh",
         monthlyNgoaiThanh: 245_000,
         monthlyNoiThanh: 289_000,
-        cameraPromo:
-          "Bạn sẽ được tặng Camera miễn phí khi đăng ký gói cước này.",
         note: "Phù hợp nhà 2–3 tầng, nhiều phòng",
       },
     ],
@@ -889,19 +879,6 @@ export function WifiCostCalculator({
                             </p>
                           </div>
 
-                          {plan.cameraPromo ? (
-                            <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-3 text-xs leading-relaxed text-amber-900">
-                              <Camera
-                                className="mt-0.5 size-4 shrink-0 text-amber-700"
-                                aria-hidden
-                              />
-                              <span>
-                                <strong>Bạn sẽ được tặng Camera miễn phí</strong>
-                                {" khi đăng ký gói cước này."}
-                              </span>
-                            </div>
-                          ) : null}
-
                           <div className="flex flex-wrap items-center gap-2.5 pt-1">
                             <a
                               href={`tel:${tel}`}
@@ -967,7 +944,7 @@ export function WifiCostCalculator({
                       />
                       <span>
                         Hiển thị chi tiết tiền cước, phí hòa mạng ưu đãi đóng
-                        trước và ưu đãi tặng Camera (nếu có).
+                        trước và tổng chi phí tháng đầu / các tháng sau.
                       </span>
                     </li>
                     <li className="flex items-start gap-2">
