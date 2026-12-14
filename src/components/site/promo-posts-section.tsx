@@ -51,6 +51,11 @@ export function PromoOfferCard({
             <img
               src={item.imageUrl}
               alt={item.title}
+              width={640}
+              height={400}
+              loading="lazy"
+              decoding="async"
+              sizes="(max-width: 768px) 92vw, 420px"
               className="size-full object-cover"
             />
           </div>

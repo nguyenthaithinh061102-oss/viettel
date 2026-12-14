@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { BlurFade } from "@/components/landing/blur-fade";
 import { PackageGrid } from "@/components/site/package-grid";
 import { Button } from "@/components/ui/button";
 import type { ServicePackage } from "@/lib/content";
@@ -36,14 +35,12 @@ export function PackageCategorySection({
       className={muted ? "border-t bg-muted/30 py-16" : "border-t py-16"}
     >
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <BlurFade>
-          <div className="mb-8">
-            <h2 className="text-3xl font-semibold tracking-tight">{title}</h2>
-            <p className="mt-2 max-w-2xl text-muted-foreground">
-              {description}
-            </p>
-          </div>
-        </BlurFade>
+        <div className="mb-8">
+          <h2 className="text-3xl font-semibold tracking-tight">{title}</h2>
+          <p className="mt-2 max-w-2xl text-muted-foreground">
+            {description}
+          </p>
+        </div>
         <PackageGrid items={items} />
         {hasMore ? (
           <div className="mt-8 flex justify-center">

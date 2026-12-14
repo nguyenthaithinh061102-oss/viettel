@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
-import { PageHero } from "@/components/site/page-hero";
+import { SimplePageHero } from "@/components/site/simple-page-hero";
 import { Badge } from "@/components/ui/badge";
 import { getPostBySlug, posts } from "@/lib/content";
 import {
@@ -58,7 +58,7 @@ export default async function PostDetailPage({ params }: PageProps) {
           ]),
         ]}
       />
-      <PageHero
+      <SimplePageHero
         title={post.title}
         description={post.excerpt}
         crumbs={[

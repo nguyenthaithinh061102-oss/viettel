@@ -1,7 +1,15 @@
+import dynamic from "next/dynamic";
 import { Suspense } from "react";
-import { ProductCatalog } from "@/components/site/product-catalog";
-import { PageHero } from "@/components/site/page-hero";
+import { SimplePageHero } from "@/components/site/simple-page-hero";
 import { buildMetadata } from "@/lib/seo";
+
+const ProductCatalog = dynamic(
+  () =>
+    import("@/components/site/product-catalog").then((mod) => ({
+      default: mod.ProductCatalog,
+    })),
+  { loading: () => <div className="min-h-[16rem]" aria-hidden /> }
+);
 
 export const metadata = buildMetadata({
   title: "Sản phẩm",
@@ -12,7 +20,7 @@ export const metadata = buildMetadata({
 export default function ProductsPage() {
   return (
     <>
-      <PageHero
+      <SimplePageHero
         title="Sản phẩm"
         description="Các sản phẩm đang được đăng bán."
         crumbs={[

@@ -1,8 +1,8 @@
+import dynamic from "next/dynamic";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
 import { InternetCatalog } from "@/components/site/live-catalog";
-import { PromoPostsSection } from "@/components/site/promo-posts-section";
 import { getFaqsByCategory } from "@/lib/content";
 import {
   buildMetadata,
@@ -11,11 +11,19 @@ import {
   serviceJsonLd,
 } from "@/lib/seo";
 
+const PromoPostsSection = dynamic(
+  () =>
+    import("@/components/site/promo-posts-section").then((mod) => ({
+      default: mod.PromoPostsSection,
+    })),
+  { loading: () => null }
+);
+
 export const metadata = buildMetadata({
   title: "Bảng giá Internet Viettel – Hộ gia đình & Doanh nghiệp",
   description: `${keywordMap.internet.primary}: Wi-Fi 6 xã/ngoại thành, Modem Wi-Fi 7, FTTH doanh nghiệp PRO/MESHPRO/VIP. Tư vấn 0979.243.365.`,
   path: "/internet",
-  imagePath: "/seed/wifi6-modem.jpg",
+  imagePath: "/seed/wifi6-modem.webp",
 });
 
 export default function InternetPage() {

@@ -1,4 +1,3 @@
-import { BlurFade } from "@/components/landing/blur-fade";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Globe, Radio, Shield, Zap } from "lucide-react";
 
@@ -29,26 +28,25 @@ export function FeatureGrid() {
   return (
     <section className="bg-background py-20">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <BlurFade>
-          <h2 className="text-3xl font-semibold tracking-tight">
-            Vì sao chọn Viettel
-          </h2>
-          <p className="mt-3 max-w-2xl text-muted-foreground">
-            Nền tảng số đồng bộ - từ kết nối đến giải pháp vận hành.
-          </p>
-        </BlurFade>
+        <h2 className="text-3xl font-semibold tracking-tight">
+          Vì sao chọn Viettel
+        </h2>
+        <p className="mt-3 max-w-2xl text-muted-foreground">
+          Nền tảng số đồng bộ - từ kết nối đến giải pháp vận hành.
+        </p>
 
         <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {features.map((feature, index) => (
-            <BlurFade key={feature.title} delay={0.08 * (index + 1)}>
-              <Card className="h-full transition-transform duration-300 hover:-translate-y-1">
-                <CardHeader>
-                  <feature.icon className="mb-2 size-5 text-brand" />
-                  <CardTitle>{feature.title}</CardTitle>
-                  <CardDescription>{feature.description}</CardDescription>
-                </CardHeader>
-              </Card>
-            </BlurFade>
+          {features.map((feature) => (
+            <Card
+              key={feature.title}
+              className="h-full transition-transform duration-300 hover:-translate-y-1"
+            >
+              <CardHeader>
+                <feature.icon className="mb-2 size-5 text-brand" />
+                <CardTitle>{feature.title}</CardTitle>
+                <CardDescription>{feature.description}</CardDescription>
+              </CardHeader>
+            </Card>
           ))}
         </div>
       </div>

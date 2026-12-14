@@ -17,9 +17,11 @@ const categoryLabel = {
 
 type PostCardProps = {
   post: Post;
+  /** First cards can stay eager; rest should lazy-load. */
+  priority?: boolean;
 };
 
-export function PostCard({ post }: PostCardProps) {
+export function PostCard({ post, priority = false }: PostCardProps) {
   return (
     <Link href={articleHref(post.slug)} className="block h-full">
       <Card className="post-card h-full overflow-hidden transition-transform duration-300 hover:-translate-y-1">
@@ -29,6 +31,11 @@ export function PostCard({ post }: PostCardProps) {
             <img
               src={post.imageUrl}
               alt={post.title}
+              width={640}
+              height={400}
+              loading={priority ? "eager" : "lazy"}
+              decoding="async"
+              sizes="(max-width: 768px) 92vw, 420px"
               className="absolute inset-0 size-full object-cover object-center"
             />
           </div>

@@ -3,34 +3,34 @@ import type { ServicePackage } from "@/lib/content/types";
 /** Clean product / lifestyle seed art under /public/seed */
 
 export const seedImages = {
-  wifi6Modem: "/seed/wifi6-modem.jpg",
+  wifi6Modem: "/seed/wifi6-modem.webp",
   /** Landing service tile only */
   wifiLanding: "/seed/wifi-landing.webp",
   serviceTileBg: "/seed/service-tile-bg.webp",
-  wifi7Modem: "/seed/wifi7-modem.jpg",
-  meshNodes: "/seed/mesh-nodes.jpg",
-  businessRouter: "/seed/business-router.jpg",
-  tv360: "/seed/tv360.jpg",
+  wifi7Modem: "/seed/wifi7-modem.webp",
+  meshNodes: "/seed/mesh-nodes.webp",
+  businessRouter: "/seed/business-router.webp",
+  tv360: "/seed/tv360.webp",
   /** Landing service tile only - TV360 SmartTV screenshot */
   tv360SmartTv: "/seed/tv360-smart.webp",
-  tvSports: "/seed/tv-sports-stock.jpg",
-  cameraIndoor: "/seed/camera-indoor.jpg",
+  tvSports: "/seed/tv-sports-stock.webp",
+  cameraIndoor: "/seed/camera-indoor.webp",
   /** Landing service tile only */
   cameraLanding: "/seed/camera-landing.webp",
-  cameraOutdoor: "/seed/camera-outdoor.jpg",
-  homeInternet: "/seed/home-internet.jpg",
+  cameraOutdoor: "/seed/camera-outdoor.webp",
+  homeInternet: "/seed/home-internet.webp",
   /** Landing hero - tốc độ vượt trội banner (static WebP; prefer 400w on mobile) */
   landingHeroWifi6: "/seed/landing-hero-speed.webp",
   landingHeroWifi6Sm: "/seed/landing-hero-speed-400.webp",
   /** Internet page split hero - lifestyle / promo cover */
   internetHeroCover: "/seed/internet-hero-cover.jpg",
   /** Internet page illustration hero - family + Wi‑Fi art (right column) */
-  internetHeroFamily: "/seed/internet-hero-family.jpg",
-  homeExterior: "/seed/home-exterior.jpg",
+  internetHeroFamily: "/seed/internet-hero-family.webp",
+  homeExterior: "/seed/home-exterior.webp",
   /** Landing - trust section devices (monitor + tablet) */
   whyTrustDevices: "/seed/why-trust-devices.webp",
-  office: "/seed/office.jpg",
-  newsSecurity: "/seed/news-security.jpg",
+  office: "/seed/office.webp",
+  newsSecurity: "/seed/news-security.webp",
   /** Site-wide OG - marketing register banner */
   og: "/og-default.jpg",
   register: "/promo/register.jpg",

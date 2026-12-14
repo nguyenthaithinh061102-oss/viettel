@@ -1,20 +1,43 @@
+import dynamic from "next/dynamic";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { FaqAccordion } from "@/components/site/faq-accordion";
-import { LivePackageGrid, LivePromoSection } from "@/components/site/live-catalog";
 import { PageHero } from "@/components/site/page-hero";
-import { PromoPostsSection } from "@/components/site/promo-posts-section";
 import { getFaqsByCategory, getPackagesByCategory } from "@/lib/content";
 import { contactInfo } from "@/lib/content/contact";
 import { seedImages } from "@/lib/content/promo-images";
 import { buildMetadata, serviceJsonLd } from "@/lib/seo";
+
+const LivePackageGrid = dynamic(
+  () =>
+    import("@/components/site/live-catalog").then((mod) => ({
+      default: mod.LivePackageGrid,
+    })),
+  { loading: () => <div className="min-h-[18rem]" aria-hidden /> }
+);
+
+const LivePromoSection = dynamic(
+  () =>
+    import("@/components/site/live-catalog").then((mod) => ({
+      default: mod.LivePromoSection,
+    })),
+  { loading: () => null }
+);
+
+const PromoPostsSection = dynamic(
+  () =>
+    import("@/components/site/promo-posts-section").then((mod) => ({
+      default: mod.PromoPostsSection,
+    })),
+  { loading: () => null }
+);
 
 export const metadata = buildMetadata({
   title: "Lắp camera Viettel từ 99.000đ/tháng – Khảo sát tận nơi",
   description:
     "Lắp camera Viettel Full HD, Cloud 7/15/30 ngày, xem từ điện thoại. Khảo sát và báo giá trước khi thi công tại TP.HCM. Số tư vấn viên: 0979.243.365.",
   path: "/camera",
-  imagePath: "/seed/camera-outdoor.jpg",
+  imagePath: "/seed/camera-outdoor.webp",
 });
 
 export default function CameraPage() {
