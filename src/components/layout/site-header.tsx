@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils";
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const { user, loading } = useAuth();
+  const { user, loading, ensureAuth } = useAuth();
   const [role, setRole] = useState<string | null>(null);
   const contactInfo = usePublicContact();
   const tel = contactInfo.phone.replace(/\s/g, "");
@@ -109,7 +109,11 @@ export function SiteHeader() {
             </Button>
           </div>
 
-          <div className="hidden shrink-0 items-center md:flex">
+          <div
+            className="hidden shrink-0 items-center md:flex"
+            onFocusCapture={ensureAuth}
+            onPointerEnter={ensureAuth}
+          >
             {!loading && user ? (
               <AccountMenu email={user.email ?? ""} showAdmin={showAdmin} />
             ) : !loading ? (
@@ -118,13 +122,20 @@ export function SiteHeader() {
                 render={<Link href="/login" />}
                 variant="outline"
                 className="border-line bg-white text-ink hover:border-brand/40 hover:bg-brand-soft hover:text-brand"
+                onClick={ensureAuth}
               >
                 Đăng nhập
               </Button>
             ) : null}
           </div>
 
-          <Sheet open={open} onOpenChange={setOpen}>
+          <Sheet
+            open={open}
+            onOpenChange={(next) => {
+              if (next) ensureAuth();
+              setOpen(next);
+            }}
+          >
             <SheetTrigger
               render={
                 <Button
@@ -133,6 +144,7 @@ export function SiteHeader() {
                   aria-expanded={open}
                   aria-controls="site-mobile-nav"
                   className="text-ink hover:bg-brand-soft hover:text-brand active:bg-brand-soft lg:hidden"
+                  onClick={ensureAuth}
                 />
               }
             >

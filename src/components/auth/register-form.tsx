@@ -21,7 +21,11 @@ import {
 
 export function RegisterForm() {
   const router = useRouter();
-  const { user, loading } = useAuth();
+  const { user, loading, ensureAuth } = useAuth();
+
+  useEffect(() => {
+    ensureAuth();
+  }, [ensureAuth]);
 
   useEffect(() => {
     if (!loading && user) {
