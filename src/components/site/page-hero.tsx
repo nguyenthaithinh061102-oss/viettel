@@ -69,7 +69,7 @@ function Crumbs({
     <nav
       className={cn(
         "mb-4 flex flex-wrap items-center gap-1 text-xs",
-        tone === "light" ? "text-white/80" : "text-[#5f5f66]"
+        tone === "light" ? "text-white/80" : "text-body"
       )}
     >
       {crumbs.map((crumb, index) => (
@@ -198,7 +198,7 @@ export function PageHero({
             <h1
               className={cn(
                 "text-[clamp(32px,4.6vw,52px)] font-extrabold leading-[1.12] tracking-tight max-md:text-[1.35rem] max-md:leading-[1.25]",
-                titleTone === "black" ? "text-[#1c1c1e]" : "text-[#ee0033]"
+                titleTone === "black" ? "text-[#1c1c1e]" : "text-brand"
               )}
             >
               {titlePrefix ? (
@@ -208,20 +208,20 @@ export function PageHero({
             </h1>
 
             {description ? (
-              <p className="mt-3 max-w-[38ch] text-base font-medium text-[#5f5f66] max-md:mt-2 max-md:text-sm">
+              <p className="mt-3 max-w-[38ch] text-base font-medium text-body max-md:mt-2 max-md:text-sm">
                 {description}
               </p>
             ) : null}
 
             {priceParts ? (
               <p className="mt-5 flex flex-wrap items-baseline gap-1.5 max-md:mt-2">
-                <span className="text-sm font-semibold text-[#5f5f66] max-md:text-base max-md:font-bold max-md:text-[#ee0033]">
+                <span className="text-sm font-semibold text-body max-md:text-base max-md:font-bold max-md:text-brand">
                   {priceParts.prefix}
                 </span>
-                <span className="text-[40px] leading-none font-extrabold tracking-tight text-[#ee0033] max-md:text-base max-md:font-bold">
+                <span className="text-[40px] leading-none font-extrabold tracking-tight text-brand max-md:text-base max-md:font-bold">
                   {priceParts.amount}
                 </span>
-                <span className="text-sm font-semibold text-[#5f5f66] max-md:text-base max-md:font-bold max-md:text-[#ee0033]">
+                <span className="text-sm font-semibold text-body max-md:text-base max-md:font-bold max-md:text-brand">
                   {priceParts.unit}
                 </span>
               </p>
@@ -238,7 +238,7 @@ export function PageHero({
                   >
                     <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#fff1f2]">
                       <Check
-                        className="size-3.5 text-[#ee0033]"
+                        className="size-3.5 text-brand"
                         strokeWidth={3}
                       />
                     </span>
@@ -250,7 +250,7 @@ export function PageHero({
 
             {hasPackages ? (
               <div className="mt-6">
-                <p className="mb-2.5 text-[13px] font-semibold text-[#5f5f66]">
+                <p className="mb-2.5 text-[13px] font-semibold text-body">
                   {packagePickerLabel}
                 </p>
                 <div
@@ -270,7 +270,7 @@ export function PageHero({
                           "min-h-10 touch-manipulation rounded-full border px-3.5 text-sm font-bold transition max-md:min-h-9 max-md:px-2.5 max-md:text-[13px]",
                           pressed
                             ? "border-[#ee0033] bg-[#ee0033] text-white shadow-[0_8px_20px_-10px_rgba(238,0,51,0.45)]"
-                            : "border-[#e3dede] bg-white text-[#1c1c1e] hover:border-[#ee0033]/40 hover:text-[#ee0033]"
+                            : "border-[#e3dede] bg-white text-[#1c1c1e] hover:border-[#ee0033]/40 hover:text-brand"
                         )}
                       >
                         {option.label}
@@ -295,7 +295,7 @@ export function PageHero({
                 {secondaryCta ? (
                   <Link
                     href={secondaryCta.href}
-                    className="inline-flex h-[52px] min-h-11 touch-manipulation items-center justify-center rounded-[14px] border border-[#e3dede] bg-white px-5 text-[15px] font-bold text-[#1c1c1e] transition hover:border-[#ee0033]/45 hover:bg-[#fff1f2] hover:text-[#ee0033]"
+                    className="inline-flex h-[52px] min-h-11 touch-manipulation items-center justify-center rounded-[14px] border border-[#e3dede] bg-white px-5 text-[15px] font-bold text-[#1c1c1e] transition hover:border-[#ee0033]/45 hover:bg-[#fff1f2] hover:text-brand"
                   >
                     {secondaryCta.label}
                   </Link>
@@ -304,7 +304,7 @@ export function PageHero({
             ) : null}
 
             {hasPackages ? (
-              <p className="mt-3.5 max-w-[42ch] text-[13px] text-[#5f5f66]">
+              <p className="mt-3.5 max-w-[42ch] text-[13px] text-body">
                 Nhân viên sẽ gọi khảo sát và báo giá thiết bị, phí lắp đặt trước
                 khi ký.
               </p>
@@ -364,7 +364,7 @@ export function PageHero({
                 </span>
                 <p className="text-sm leading-snug text-[#1c1c1e]">
                   <span className="font-extrabold">{imageBadge.title}</span>
-                  <span className="mt-0.5 block text-xs font-medium text-[#5f5f66]">
+                  <span className="mt-0.5 block text-xs font-medium text-body">
                     {imageBadge.subtitle}
                   </span>
                 </p>
@@ -442,7 +442,7 @@ export function PageHero({
           {description ? (
             <p
               className={cn(
-                "mt-3 text-[#5f5f66]",
+                "mt-3 text-body",
                 conversionLayout
                   ? "max-w-[34ch] text-base font-medium"
                   : "max-w-lg text-base sm:text-lg"
@@ -454,7 +454,7 @@ export function PageHero({
 
           {priceParts ? (
             <p className="mt-4 flex flex-wrap items-baseline gap-1.5">
-              <span className="text-sm font-semibold text-[#5f5f66]">
+              <span className="text-sm font-semibold text-body">
                 {priceParts.prefix}
               </span>
               <span
@@ -467,7 +467,7 @@ export function PageHero({
               >
                 {priceParts.amount}
               </span>
-              <span className="text-sm font-semibold text-[#5f5f66]">
+              <span className="text-sm font-semibold text-body">
                 {priceParts.unit}
               </span>
             </p>
@@ -494,7 +494,7 @@ export function PageHero({
 
           {hasPackages ? (
             <div className="mt-6">
-              <p className="mb-2.5 text-[13px] font-semibold text-[#5f5f66]">
+              <p className="mb-2.5 text-[13px] font-semibold text-body">
                 {packagePickerLabel}
               </p>
               <div
@@ -539,7 +539,7 @@ export function PageHero({
               {secondaryCta ? (
                 <Link
                   href={secondaryCta.href}
-                  className="inline-flex h-[52px] min-h-11 touch-manipulation items-center justify-center rounded-[14px] border border-[#e3dede] bg-white px-5 text-[15px] font-bold text-[#1c1c1e] transition hover:border-[#ee0033]/45 hover:bg-[#fff1f2] hover:text-[#ee0033]"
+                  className="inline-flex h-[52px] min-h-11 touch-manipulation items-center justify-center rounded-[14px] border border-[#e3dede] bg-white px-5 text-[15px] font-bold text-[#1c1c1e] transition hover:border-[#ee0033]/45 hover:bg-[#fff1f2] hover:text-brand"
                 >
                   {secondaryCta.label}
                 </Link>
@@ -548,7 +548,7 @@ export function PageHero({
           ) : null}
 
           {hasPackages ? (
-            <p className="mt-3.5 max-w-[42ch] text-[13px] text-[#5f5f66]">
+            <p className="mt-3.5 max-w-[42ch] text-[13px] text-body">
               Nhân viên sẽ gọi khảo sát và báo giá thiết bị, phí lắp đặt trước
               khi ký.
             </p>

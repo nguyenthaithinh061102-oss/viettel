@@ -145,7 +145,7 @@ export function SiteHeader() {
               </SheetHeader>
               <nav id="site-mobile-nav" className="mt-4 flex flex-col gap-6 px-4 pb-4">
                 <div className="flex flex-col gap-2">
-                  <p className="mb-1 px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  <p className="mb-1 px-3 text-xs font-semibold tracking-wider text-body uppercase">
                     Dịch vụ chính
                   </p>
                   {primaryNav.map((item) => (
@@ -165,7 +165,7 @@ export function SiteHeader() {
                   ))}
                 </div>
                 <div className="flex flex-col gap-2">
-                  <p className="mb-1 px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  <p className="mb-1 px-3 text-xs font-semibold tracking-wider text-body uppercase">
                     Hỗ trợ
                   </p>
                   {supportNav.map((item) => (

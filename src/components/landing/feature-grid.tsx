@@ -43,7 +43,7 @@ export function FeatureGrid() {
             <BlurFade key={feature.title} delay={0.08 * (index + 1)}>
               <Card className="h-full transition-transform duration-300 hover:-translate-y-1">
                 <CardHeader>
-                  <feature.icon className="mb-2 size-5 text-[#ee0033]" />
+                  <feature.icon className="mb-2 size-5 text-brand" />
                   <CardTitle>{feature.title}</CardTitle>
                   <CardDescription>{feature.description}</CardDescription>
                 </CardHeader>

@@ -196,7 +196,7 @@ function CardShell({
           !preview && "pointer-events-none relative z-20 max-md:px-0.5 max-md:pt-2.5"
         )}
       >
-        <p className="truncate text-lg leading-none font-bold tracking-wide text-[#ee0033] max-md:text-[11px]">
+        <p className="truncate text-lg leading-none font-bold tracking-wide text-brand max-md:text-[11px]">
           {code}
         </p>
         <h3 className="mt-1.5 text-[22px] leading-tight font-bold tracking-tight text-[#111] max-md:mt-1 max-md:text-base">
@@ -211,7 +211,7 @@ function CardShell({
             >
               {row.kind === "check" ? (
                 <CircleCheck
-                  className="size-5 shrink-0 text-[#ee0033] max-md:size-3.5"
+                  className="size-5 shrink-0 text-brand max-md:size-3.5"
                   strokeWidth={2}
                   aria-hidden
                 />
@@ -228,7 +228,7 @@ function CardShell({
         </ul>
 
         <p className="mt-4 flex flex-wrap items-baseline gap-x-1.5 max-md:mt-2.5">
-          <span className="text-[30px] leading-none font-extrabold tracking-tight text-[#ee0033] max-md:text-lg">
+          <span className="text-[30px] leading-none font-extrabold tracking-tight text-brand max-md:text-lg">
             {amount}
           </span>
           <span className="text-[14px] font-medium text-[#8a8a8a] max-md:text-[11px]">{unit}</span>
@@ -263,7 +263,7 @@ function CardShell({
           ) : (
             <Link
               href={packageDetailHref(item, detailHref)}
-              className="mt-3 text-[14px] font-semibold text-[#555] transition hover:text-[#ee0033] max-md:mt-0 max-md:inline-flex max-md:h-9 max-md:min-w-0 max-md:flex-1 max-md:items-center max-md:justify-center max-md:rounded-lg max-md:border max-md:border-[#e3dede] max-md:px-1 max-md:text-[11px]"
+              className="mt-3 text-[14px] font-semibold text-[#555] transition hover:text-brand max-md:mt-0 max-md:inline-flex max-md:h-9 max-md:min-w-0 max-md:flex-1 max-md:items-center max-md:justify-center max-md:rounded-lg max-md:border max-md:border-[#e3dede] max-md:px-1 max-md:text-[11px]"
             >
               Xem chi tiết
             </Link>
