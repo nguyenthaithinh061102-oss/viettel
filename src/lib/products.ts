@@ -1,7 +1,11 @@
 import type { ServicePackage } from "@/lib/content/types";
 import { formatPublicPrice, isAcceptablePrice, priceErrorText } from "@/lib/money";
 import { plainDataError } from "@/lib/plain-error";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+
+async function getClient() {
+  const { createSupabaseBrowserClient } = await import("@/lib/supabase/client");
+  return createSupabaseBrowserClient();
+}
 
 export type ProductStatus = "draft" | "active" | "archived";
 
@@ -63,7 +67,7 @@ export function productErrorMessage(error: { code?: string; message: string }) {
 }
 
 async function selectProducts(status?: ProductStatus) {
-  const supabase = createSupabaseBrowserClient();
+  const supabase = await getClient();
   let query = supabase
     .from("products")
     .select(productColumns)
@@ -132,14 +136,14 @@ function rejectBadPrice(price: string) {
 export async function createProduct(input: ProductInput) {
   const rejected = rejectBadPrice(input.price);
   if (rejected) return rejected;
-  const supabase = createSupabaseBrowserClient();
+  const supabase = await getClient();
   return supabase.from("products").insert(input).select(productColumns).single();
 }
 
 export async function updateProduct(id: string, input: ProductInput) {
   const rejected = rejectBadPrice(input.price);
   if (rejected) return rejected;
-  const supabase = createSupabaseBrowserClient();
+  const supabase = await getClient();
   return supabase
     .from("products")
     .update(input)
@@ -149,6 +153,6 @@ export async function updateProduct(id: string, input: ProductInput) {
 }
 
 export async function deleteProduct(id: string) {
-  const supabase = createSupabaseBrowserClient();
+  const supabase = await getClient();
   return supabase.from("products").delete().eq("id", id);
 }

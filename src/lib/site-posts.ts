@@ -1,6 +1,10 @@
 import { asPostCategory, type Post, type PostCategory } from "@/lib/content/types";
 import { plainDataError } from "@/lib/plain-error";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+
+async function getClient() {
+  const { createSupabaseBrowserClient } = await import("@/lib/supabase/client");
+  return createSupabaseBrowserClient();
+}
 
 export type PostExtras = {
   tags?: string[];
@@ -101,7 +105,7 @@ export function sitePostErrorMessage(error: { code?: string; message: string }) 
 }
 
 async function selectPosts(publishedOnly: boolean) {
-  const supabase = createSupabaseBrowserClient();
+  const supabase = await getClient();
   let query = supabase.from(table).select(columns).order("created_at", { ascending: false });
   if (publishedOnly) query = query.eq("status", "published");
   const result = await query;
@@ -140,7 +144,7 @@ export async function saveSitePost(input: {
   status?: SitePost["status"];
   extras?: PostExtras;
 }) {
-  const supabase = createSupabaseBrowserClient();
+  const supabase = await getClient();
   const content = encodeContent(input.content, {
     excerpt: input.excerpt,
     slug: input.slug,
@@ -177,7 +181,7 @@ export async function saveSitePost(input: {
 }
 
 export async function deleteSitePost(id: string) {
-  const supabase = createSupabaseBrowserClient();
+  const supabase = await getClient();
   return supabase.from(table).delete().eq("id", id);
 }
 

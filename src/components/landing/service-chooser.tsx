@@ -31,6 +31,7 @@ export function ServiceChooser() {
                   alt=""
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
+                  loading="lazy"
                   className="object-cover object-bottom"
                   aria-hidden
                 />

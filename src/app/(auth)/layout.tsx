@@ -12,7 +12,7 @@ export default function AuthLayout({
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between">
           <Link href="/" className="flex items-center">
             <Image
-              src="/brand/viettel-wordmark.png"
+              src="/brand/viettel-wordmark.webp"
               alt="Viettel"
               width={150}
               height={32}
