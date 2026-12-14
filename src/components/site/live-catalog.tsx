@@ -104,7 +104,7 @@ export function InternetCatalog() {
         packagePickerLabel="Chọn nhóm gói"
         secondaryCta={{
           label: "Kiểm tra địa chỉ lắp đặt",
-          href: "/khu-vuc",
+          href: "#tinh-chi-phi",
         }}
       />
 
