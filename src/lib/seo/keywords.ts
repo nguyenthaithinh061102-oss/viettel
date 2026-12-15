@@ -57,7 +57,7 @@ export const keywordMap = {
     path: "/lien-he",
     primary: "đăng ký lắp mạng Viettel",
     secondary: [
-      "số tư vấn viên Viettel 0979.243.365",
+      "số tư vấn viên Viettel 0978.040.606",
       "liên hệ lắp Internet",
     ],
     intent: "transactional",
@@ -69,12 +69,5 @@ export const keywordMap = {
     secondary: ["hướng dẫn Wi-Fi Viettel", "ưu đãi lắp mới"],
     intent: "informational",
     schema: ["CollectionPage", "FAQPage"],
-  },
-  ai: {
-    path: "/ai",
-    primary: "thông tin dịch vụ Viettel địa bàn",
-    secondary: ["bảng giá Fiber Viettel", "hotline lắp mạng"],
-    intent: "informational",
-    schema: ["WebPage"],
   },
 } as const;

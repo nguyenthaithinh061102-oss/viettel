@@ -7,6 +7,10 @@ import {
   type ServicePackage,
 } from "@/lib/content";
 import {
+  packageDetailPath,
+  packagePreviewPath,
+} from "@/lib/content/package-paths";
+import {
   isUploadedPackageImage,
   packageSignatureUrl,
 } from "@/lib/content/promo-images";
@@ -22,8 +26,8 @@ type PackageCardProps = {
 function packageDetailHref(item: ServicePackage, detailHref?: string) {
   if (detailHref) return detailHref;
   return getPackageBySlug(item.slug)
-    ? `/goi-cuoc/${item.slug}`
-    : `/goi-cuoc/xem?slug=${encodeURIComponent(item.slug)}`;
+    ? packageDetailPath(item)
+    : packagePreviewPath(item);
 }
 
 function uploadedPackageImage(item: ServicePackage): string {

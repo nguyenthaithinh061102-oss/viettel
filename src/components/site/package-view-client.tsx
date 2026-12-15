@@ -9,6 +9,10 @@ import {
   usePackageEditsReady,
 } from "@/components/site/package-edits-provider";
 import { getPackageDisplayName } from "@/lib/content";
+import {
+  categoryBasePath,
+  categoryLabel,
+} from "@/lib/content/package-paths";
 import { packageFromStoredEdit } from "@/lib/package-edits";
 
 function PackageView() {
@@ -29,18 +33,8 @@ function PackageView() {
     );
   }
 
-  const categoryLabel =
-    item.category === "internet"
-      ? "Internet"
-      : item.category === "truyen-hinh"
-        ? "Truyền hình"
-        : "Camera";
-  const categoryHref =
-    item.category === "internet"
-      ? "/internet"
-      : item.category === "truyen-hinh"
-        ? "/truyen-hinh"
-        : "/camera";
+  const label = categoryLabel(item.category);
+  const categoryHref = categoryBasePath(item.category);
   const displayName = getPackageDisplayName(item);
 
   return (
@@ -50,7 +44,7 @@ function PackageView() {
         description={item.description}
         crumbs={[
           { label: "Trang chủ", href: "/" },
-          { label: categoryLabel, href: categoryHref },
+          { label, href: categoryHref },
           { label: displayName },
         ]}
       />
@@ -63,7 +57,7 @@ function PackageView() {
   );
 }
 
-export default function PackageViewPage() {
+export function PackageViewClientPage() {
   return (
     <Suspense>
       <PackageView />

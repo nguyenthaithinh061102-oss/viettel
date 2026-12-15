@@ -33,9 +33,9 @@ const PromoPostsSection = dynamic(
 );
 
 export const metadata = buildMetadata({
-  title: "Lắp camera Viettel từ 99.000đ/tháng – Khảo sát tận nơi",
+  title: "Lắp camera Viettel từ 20.000đ/tháng – Khảo sát tận nơi",
   description:
-    "Lắp camera Viettel Full HD, Cloud 7/15/30 ngày, xem từ điện thoại. Khảo sát và báo giá trước khi thi công tại TP.HCM. Số tư vấn viên: 0979.243.365.",
+    "Lắp camera Viettel Full HD, Cloud 1/2/7/15/30 ngày, xem từ điện thoại. Khảo sát và báo giá trước khi thi công tại TP.HCM. Số tư vấn viên: 0978.040.606.",
   path: "/camera",
   imagePath: "/seed/camera-outdoor.webp",
 });
@@ -57,10 +57,10 @@ export default function CameraPage() {
       <PageHero
         title="Lắp camera Viettel"
         titleTone="black"
-        priceFrom="Từ 99.000đ/tháng"
+        priceFrom="Từ 20.000đ/tháng"
         benefits={[
           "Full HD, cảnh báo chuyển động",
-          "Cloud 7 / 15 / 30 ngày tùy gói",
+          "Cloud 1/2/7/15/30 ngày tùy gói",
           "Khảo sát vị trí và báo giá trước khi thi công",
         ]}
         imageSrc={seedImages.cameraLanding}

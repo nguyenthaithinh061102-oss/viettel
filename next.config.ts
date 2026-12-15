@@ -8,6 +8,16 @@ const nextConfig: NextConfig = {
         destination: "/",
         permanent: false,
       },
+      {
+        source: "/ai",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/goi-cuoc/xem",
+        destination: "/internet/xem",
+        permanent: true,
+      },
     ];
   },
   images: {

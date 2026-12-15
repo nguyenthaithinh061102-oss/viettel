@@ -19,7 +19,7 @@ export const faqs: Faq[] = [
     id: "9",
     question: "Khu vực xã / ngoại thành áp dụng bảng giá nào?",
     answer:
-      "Bảng giá NETVT01_T, NETVT2_T, MESHVT1_T, MESHVT2_T, MESHVT3_T áp dụng địa bàn xã (ngoại thành). Liên hệ số tư vấn viên 0979.243.365 để xác nhận đúng địa chỉ nhà bạn.",
+      "Bảng giá NETVT01_T, NETVT2_T, MESHVT1_T, MESHVT2_T, MESHVT3_T áp dụng địa bàn xã (ngoại thành). Liên hệ số tư vấn viên 0978.040.606 để xác nhận đúng địa chỉ nhà bạn.",
     category: "internet",
   },
   {
@@ -40,7 +40,7 @@ export const faqs: Faq[] = [
     id: "4",
     question: "Camera có xem từ điện thoại được không?",
     answer:
-      "Có. Sau khi lắp, bạn đăng nhập ứng dụng Viettel Camera để xem trực tiếp, nhận cảnh báo chuyển động và xem lại theo số ngày Cloud của gói (7 / 15 / 30 ngày).",
+      "Có. Sau khi lắp, bạn đăng nhập ứng dụng Viettel Camera để xem trực tiếp, nhận cảnh báo chuyển động và xem lại theo số ngày Cloud của gói (1 / 2 / 7 / 15 / 30 ngày).",
     category: "camera",
   },
   {
@@ -75,7 +75,7 @@ export const faqs: Faq[] = [
     id: "5",
     question: "Khu vực nào được hỗ trợ lắp đặt?",
     answer:
-      "Hiện hỗ trợ các địa bàn: Quận 1, Quận 3, Bình Thạnh và Thủ Đức. Liên hệ để kiểm tra phủ sóng đúng địa chỉ nhà bạn.",
+      "Hỗ trợ toàn quốc. Liên hệ 0978.040.606 để kiểm tra phủ sóng đúng địa chỉ nhà bạn.",
     category: "chung",
   },
   {

@@ -778,7 +778,8 @@ export function WifiCostCalculator({
                           : plan.monthlyNgoaiThanh;
                       const prepayTotal = monthly * cycle;
                       const installFee = INSTALL_FEE_BY_CYCLE[cycle];
-                      const firstPayment = prepayTotal + installFee;
+                      const firstPayment =
+                        cycle === 1 ? installFee : prepayTotal + installFee;
                       const firstPaymentLabel =
                         cycle === 1
                           ? "Chi phí tháng đầu"
@@ -832,10 +833,8 @@ export function WifiCostCalculator({
                             </div>
                             <div className="flex justify-between gap-3 text-body">
                               <span>
-                                Phí hòa mạng
-                                {cycle > 1
-                                  ? " (ưu đãi đóng trước)"
-                                  : " lắp đặt"}
+                                Phí hoà mạng
+                                {cycle > 1 ? " (ưu đãi đóng trước)" : ""}
                               </span>
                               <span className="shrink-0 font-medium text-ink">
                                 {formatVnd(installFee)}

@@ -103,7 +103,7 @@ export const homeServiceTiles: HomeServiceTile[] = [
     label: "Camera",
     blurb: "Giám sát Full HD, xem từ điện thoại, lưu Cloud theo gói.",
     bullets: [
-      "Cloud 7 / 15 / 30 ngày",
+      "Cloud 1/2/7/15/30 ngày",
       "Khảo sát vị trí",
       "Báo giá trước khi lắp",
     ],

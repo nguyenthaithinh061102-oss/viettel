@@ -89,7 +89,7 @@ const TrustInternet = dynamic(
 
 export const metadata = buildMetadata({
   title: "Lắp mạng Viettel - Internet, Truyền hình, Camera",
-  description: `Tư vấn ${keywordMap.home.primary}, Fiber Wi-Fi 6/7, truyền hình và camera theo địa bàn. Hotline 0979.243.365.`,
+  description: `Tư vấn ${keywordMap.home.primary}, Fiber Wi-Fi 6/7, truyền hình và camera theo địa bàn. Hotline 0978.040.606.`,
   path: "/",
   absoluteTitle: true,
 });

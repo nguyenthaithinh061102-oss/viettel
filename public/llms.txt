@@ -22,7 +22,6 @@ Site đại lý / điểm tư vấn Viettel: bảng giá hộ gia đình (Wi-Fi 
 - [Khu vực](/khu-vuc): địa bàn lắp đặt
 - [Tin tức](/tin-tuc): tư vấn và FAQ
 - [Liên hệ](/lien-he): form đăng ký tư vấn
-- [AI overview](/ai): tóm tắt thực tế cho AI agents
 
 ## Contact
 
