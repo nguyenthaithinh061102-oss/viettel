@@ -181,7 +181,7 @@ export function SettingsForm() {
                   id="contact-phone"
                   value={values.phone}
                   onChange={(event) => setField("phone", event.target.value)}
-                  placeholder="0979 243 365"
+                  placeholder="0978 040 606"
                 />
               </div>
               <div className="space-y-2">
@@ -190,7 +190,7 @@ export function SettingsForm() {
                   id="contact-zalo"
                   value={values.zalo}
                   onChange={(event) => setField("zalo", event.target.value)}
-                  placeholder="0979 243 365"
+                  placeholder="0978 040 606"
                 />
               </div>
             </div>

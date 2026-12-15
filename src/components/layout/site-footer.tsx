@@ -17,7 +17,7 @@ export function SiteFooter() {
           <div className="mb-3">
             <Image
               src="/brand/viettel-wordmark.webp"
-              alt="Lắp đặt Viettel địa bàn"
+              alt="Lắp mạng Viettel"
               width={150}
               height={32}
               className="h-8 w-auto"

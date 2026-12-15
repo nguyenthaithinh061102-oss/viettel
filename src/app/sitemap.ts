@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { areas, packages, posts } from "@/lib/content";
+import { packageDetailPath } from "@/lib/content/package-paths";
 import { getSiteUrl } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -15,14 +16,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/khu-vuc",
     "/tin-tuc",
     "/lien-he",
-    "/ai",
   ].map((path) => ({
     url: `${base}${path}`,
     lastModified: new Date(),
   }));
 
   const packageRoutes = packages.map((item) => ({
-    url: `${base}/goi-cuoc/${item.slug}`,
+    url: `${base}${packageDetailPath(item)}`,
     lastModified: new Date(),
   }));
 

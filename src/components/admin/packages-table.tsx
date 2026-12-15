@@ -63,8 +63,14 @@ function publicPackagesHref(category: string) {
   return "/internet";
 }
 
-function publicPackageHref(slug: string) {
-  return `/goi-cuoc/xem?slug=${encodeURIComponent(slug)}`;
+function publicPackageHref(slug: string, category: string) {
+  const base =
+    category === "truyen-hinh"
+      ? "/truyen-hinh"
+      : category === "camera"
+        ? "/camera"
+        : "/internet";
+  return `${base}/xem?slug=${encodeURIComponent(slug)}`;
 }
 
 type PackagesTableProps = {
@@ -370,7 +376,7 @@ export function PackagesTable({ title, description }: PackagesTableProps) {
                           nativeButton={false}
                           render={
                             <Link
-                              href={publicPackageHref(item.slug)}
+                              href={publicPackageHref(item.slug, item.category)}
                               target="_blank"
                               rel="noopener noreferrer"
                             />

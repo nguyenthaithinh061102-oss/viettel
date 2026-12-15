@@ -26,6 +26,12 @@ import type {
 
 export * from "@/lib/content/types";
 export {
+  categoryBasePath,
+  categoryLabel,
+  packageDetailPath,
+  packagePreviewPath,
+} from "@/lib/content/package-paths";
+export {
   areas,
   businessInstallPromos,
   contactInfo,

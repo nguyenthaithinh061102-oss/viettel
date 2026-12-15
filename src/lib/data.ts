@@ -158,7 +158,7 @@ export const leads: Lead[] = [
   {
     id: "5",
     name: "Đỗ Quốc Huy",
-    phone: "0979 243 365",
+    phone: "0978 040 606",
     email: "huy.do@congty.vn",
     packageName: "PRO1 - Doanh nghiệp",
     areaName: "Quận 7",
