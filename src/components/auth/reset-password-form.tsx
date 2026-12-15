@@ -12,7 +12,7 @@ import { getAuthErrorMessage } from "@/lib/auth/errors";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function ResetPasswordForm() {
-  const { user, loading, ensureAuth } = useAuth();
+  const { user, loading, resolved, ensureAuth } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -73,7 +73,7 @@ export function ResetPasswordForm() {
     }
   }
 
-  if (loading) {
+  if (!resolved || loading) {
     return <p className="text-sm text-muted-foreground">Đang kiểm tra phiên...</p>;
   }
 

@@ -38,7 +38,9 @@ const DANANG_CODE = "48";
 const HAIPHONG_CODE = "31";
 const CANTHO_CODE = "92";
 
-const HANOI_INNER_DISTRICTS = [
+/** Tên khu vực đô thị cũ (quận) — fallback khi người dùng không ghi chữ "Phường". */
+const LEGACY_URBAN_KEYWORDS = [
+  // Hà Nội
   "ba dinh",
   "hoan kiem",
   "dong da",
@@ -51,60 +53,100 @@ const HANOI_INNER_DISTRICTS = [
   "bac tu liem",
   "nam tu liem",
   "ha dong",
-  "noi thanh",
+  // TP.HCM
+  "quan 1",
+  "quan 2",
+  "quan 3",
+  "quan 4",
+  "quan 5",
+  "quan 6",
+  "quan 7",
+  "quan 8",
+  "quan 9",
+  "quan 10",
+  "quan 11",
+  "quan 12",
+  "q1",
+  "q2",
+  "q3",
+  "q4",
+  "q5",
+  "q6",
+  "q7",
+  "q8",
+  "q9",
+  "q10",
+  "q11",
+  "q12",
+  "q.1",
+  "q.2",
+  "q.3",
+  "q.4",
+  "q.5",
+  "q.6",
+  "q.7",
+  "q.8",
+  "q.9",
+  "q.10",
+  "q.11",
+  "q.12",
+  "binh thanh",
+  "tan binh",
+  "tan phu",
+  "phu nhuan",
+  "go vap",
+  "binh tan",
+  "thu duc",
+  // Đà Nẵng / Hải Phòng / Cần Thơ (khu đô thị cũ)
+  "hai chau",
+  "thanh khe",
+  "son tra",
+  "ngu hanh son",
+  "lien chieu",
+  "cam le",
+  "hong bang",
+  "ngo quyen",
+  "le chan",
+  "hai an",
+  "kien an",
+  "do son",
+  "duong kinh",
+  "ninh kieu",
+  "binh thuy",
+  "cai rang",
+  "o mon",
+  "thot not",
 ];
 
-const HANOI_INNER_WARDS = [
-  // Ba Đình
-  "cong vi", "dien bien", "doi can", "giang vo", "kim ma", "lieu giai",
-  "ngoc ha", "ngoc khanh", "nguyen trung truc", "phuc xa", "quan thanh",
-  "thanh cong", "truc bach", "vinh phuc",
-  // Hoàn Kiếm
-  "chuong duong", "cua dong", "cua nam", "dong xuan", "hang bac", "hang bai",
-  "hang bo", "hang bong", "hang buom", "hang dao", "hang gai", "hang ma",
-  "hang trong", "ly thai to", "phan chu trinh", "phuc tan", "tran hung dao",
-  "trang tien",
-  // Đống Đa
-  "cat linh", "hang bot", "kham thien", "khuong thuong", "kim lien",
-  "lang ha", "lang thuong", "nam dong", "nga tu so", "o cho dua",
-  "phuong lien", "phuong mai", "quoc tu giam", "thinh quang", "tho quan",
-  "trung liet", "trung phung", "trung tu", "van chuong", "van mieu",
-  // Hai Bà Trưng
-  "bach dang", "bach khoa", "bach mai", "cau den", "dong mac", "dong nhan",
-  "dong tam", "le dai hanh", "minh khai", "ngo thi nham", "nguyen du",
-  "pham dinh ho", "pho hue", "quynh loi", "quynh mai", "thanh luong",
-  "thanh nhan", "truong dinh", "vinh tuy",
-  // Cầu Giấy
-  "dich vong", "dich vong hau", "mai dich", "nghia do", "nghia tan",
-  "quan hoa", "trung hoa", "yen hoa",
-  // Thanh Xuân
-  "ha dinh", "khuong dinh", "khuong mai", "khuong trung", "kim giang",
-  "nhan chinh", "phuong liet", "thanh xuan bac", "thanh xuan nam",
-  "thanh xuan trung", "thuong dinh",
-  // Tây Hồ
-  "buoi", "nhat tan", "phu thuong", "quang an", "thuy khue", "tu lien",
-  "xuan la", "yen phu",
-  // Hoàng Mai
-  "dai kim", "dinh cong", "giap bat", "hoang liet", "hoang van thu",
-  "linh nam", "mai dong", "tan mai", "thinh liet", "tuong mai", "vinh hung",
-  "yen so",
-  // Long Biên
-  "bo de", "cu khoi", "duc giang", "gia thuy", "giang bien", "ngoc lam",
-  "ngoc thuy", "phuc dong", "phuc loi", "sai dong", "thach ban",
-  "thuong thanh", "viet hung",
-  // Bắc Từ Liêm
-  "co nhue", "dong ngac", "duc thang", "lien mac", "phu dien", "phuc dien",
-  "tay tuu", "thuong cat", "thuy phuong", "xuan dinh", "xuan tao",
-  // Nam Từ Liêm
-  "cau dien", "dai mo", "me tri", "my dinh", "phu do", "phuong canh",
-  "tay mo", "trung van", "xuan phuong",
-  // Hà Đông
-  "bien giang", "dong mai", "duong noi", "ha cau", "kien hung", "la khe",
-  "mo lao", "phu la", "phu lam", "phu luong", "phuc la", "van phuc",
-  "van quan", "yen nghia", "yet kieu",
+/**
+ * Rule B (kênh bán): Bình Dương + Bà Rịa – Vũng Tàu (đã sáp nhập HCM)
+ * → báo giá Nội thành / đô thị HCM mở rộng.
+ */
+const SALES_HCM_NOI_THANH_KEYWORDS = [
+  "binh duong",
+  "thu dau mot",
+  "di an",
+  "thuan an",
+  "tan uyen",
+  "ben cat",
+  "bau bang",
+  "bac tan uyen",
+  "phu giao",
+  "dau tieng",
+  "ba ria",
+  "vung tau",
+  "ba ria vung tau",
+  "long dien",
+  "dat do",
+  "xuyen moc",
+  "chau duc",
+  "phu my",
+  "con dao",
 ];
 
-const HANOI_OUTER_DISTRICTS = [
+/** Tên khu vực nông thôn / ngoại ô cũ (huyện) — fallback → ngoại thành. */
+const LEGACY_RURAL_KEYWORDS = [
+  // Hà Nội
   "dong anh",
   "gia lam",
   "soc son",
@@ -123,174 +165,216 @@ const HANOI_OUTER_DISTRICTS = [
   "me linh",
   "son tay",
   "thanh oai",
-  "ngoai thanh",
-  "huyen",
-  "xa",
-  "thi tran",
+  // Ngoại ô HCM (không gồm BD / BR-VT — xem SALES_HCM_NOI_THANH)
+  "binh chanh",
+  "hoc mon",
+  "cu chi",
+  "nha be",
+  "can gio",
+  // Đà Nẵng / Hải Phòng / Cần Thơ ngoại ô cũ
+  "hoa vang",
+  "thuy nguyen",
+  "an duong",
+  "an lao",
+  "kien thuy",
+  "phong dien",
+  "co do",
+  "thoi lai",
+  "vinh thanh",
 ];
 
-const HCM_INNER_DISTRICTS = [
-  "quan 1", "quan 2", "quan 3", "quan 4", "quan 5", "quan 6",
-  "quan 7", "quan 8", "quan 9", "quan 10", "quan 11", "quan 12",
-  "q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10", "q11", "q12",
-  "q.1", "q.2", "q.3", "q.4", "q.5", "q.6", "q.7", "q.8", "q.9", "q.10", "q.11", "q.12",
-  "binh thanh", "tan binh", "tan phu", "phu nhuan", "go vap", "binh tan",
-  "thu duc", "noi thanh",
+const HCM_LOCALITY_KEYWORDS = [
+  "quan 1",
+  "quan 2",
+  "quan 3",
+  "quan 4",
+  "quan 5",
+  "quan 6",
+  "quan 7",
+  "quan 8",
+  "quan 9",
+  "quan 10",
+  "quan 11",
+  "quan 12",
+  "binh thanh",
+  "tan binh",
+  "tan phu",
+  "phu nhuan",
+  "go vap",
+  "binh tan",
+  "thu duc",
+  "binh chanh",
+  "hoc mon",
+  "cu chi",
+  "nha be",
+  "can gio",
+  "binh duong",
+  "thu dau mot",
+  "di an",
+  "thuan an",
+  "ba ria",
+  "vung tau",
+  "ben nghe",
+  "ben thanh",
+  "tan phong",
+  "hiep phu",
+  "thao dien",
 ];
 
-const HCM_INNER_WARDS = [
-  // Quận 1
-  "ben nghe", "ben thanh", "cau kho", "cau ong lanh", "co giang", "da kao",
-  "nguyen cu trinh", "nguyen thai binh", "pham ngu lao", "tan dinh",
-  // Quận 3
-  "vo thi sau", "ban co", "xuan hoa", "nhieu loc",
-  // Quận 4, 5, 6, 8, 10, 11
-  "xom chieu", "khanh hoi", "vinh hoi", "cho quan", "an dong", "cho lon",
-  "binh tay", "binh tien", "binh phu", "phu lam", "chanh hung", "binh dong",
-  "phu dinh", "dien hong", "vuon lai", "hoa hung", "minh phung", "binh thoi",
-  "hoa binh", "phu tho",
-  // Quận 7
-  "binh thuan", "phu my", "phu thuan", "tan hung", "tan kieng", "tan phong",
-  "tan phu", "tan quy", "tan thuan dong", "tan thuan tay", "phu my hung",
-  // Quận 12
-  "an phu dong", "dong hung thuan", "hiep thanh", "tan chanh hiep",
-  "tan hung thuan", "tan thoi hiep", "tan thoi nhat", "thanh loc",
-  "thanh xuan", "thoi an", "trung my tay",
-  // TP. Thủ Đức (Q2, Q9, Thủ Đức cũ)
-  "an khanh", "an loi dong", "an phu", "binh chieu", "binh tho",
-  "binh trung dong", "binh trung tay", "cat lai", "hiep binh chanh",
-  "hiep binh phuoc", "hiep phu", "linh chieu", "linh dong", "linh tay",
-  "linh trung", "linh xuan", "long binh", "long phuoc", "long thanh my",
-  "long truong", "phu huu", "phuoc binh", "phuoc long", "phuoc long a",
-  "phuoc long b", "tam binh", "tam phu", "tang nhon phu", "tang nhon phu a",
-  "tang nhon phu b", "thao dien", "thanh my loi", "thu thiem", "truong thanh",
-  "truong tho",
-  // Bình Thạnh
-  "gia dinh", "binh loi trung", "binh quoi", "thanh da",
-  // Gò Vấp
-  "hanh thong", "an nhon", "thong tay hoi", "an hoi dong", "an hoi tay",
-  // Tân Bình
-  "tan son hoa", "tan son nhat", "bay hien", "tan hoa", "tan son",
-  // Tân Phú
-  "hiep tan", "hoa thanh", "phu thanh", "phu tho hoa", "phu trung",
-  "son ky", "tan quy", "tan son nhi", "tan thanh", "tan thoi hoa", "tay thanh",
-  // Bình Tân
-  "an lac", "an lac a", "binh hung hoa", "binh hung hoa a", "binh hung hoa b",
-  "binh tri dong", "binh tri dong a", "binh tri dong b", "tan tao", "tan tao a",
-  // Phú Nhuận
-  "duc nhuan", "cau kieu",
-];
-
-const HCM_OUTER_DISTRICTS = [
-  "binh chanh", "hoc mon", "cu chi", "nha be", "can gio",
-  "vinh loc", "tan kien", "tan tuc", "phong phu", "binh hung", "da phuoc",
-  "ba diem", "xuan thoi", "thoi tam thon", "dong thanh", "nhi binh",
-  "phuoc kien", "nhon duc", "hiep phuoc", "long thoi",
-  "ngoai thanh", "huyen", "xa", "thi tran",
+const HANOI_LOCALITY_KEYWORDS = [
+  "ba dinh",
+  "hoan kiem",
+  "dong da",
+  "hai ba trung",
+  "cau giay",
+  "thanh xuan",
+  "tay ho",
+  "hoang mai",
+  "long bien",
+  "bac tu liem",
+  "nam tu liem",
+  "ha dong",
+  "dong anh",
+  "gia lam",
+  "soc son",
+  "dich vong",
+  "my dinh",
 ];
 
 const DANANG_KEYWORDS = [
-  "hai chau", "thanh khe", "son tra", "ngu hanh son", "lien chieu",
-  "cam le", "hoa vang", "my an", "an hai", "hoa khanh", "hoa xuan",
+  "hai chau",
+  "thanh khe",
+  "son tra",
+  "ngu hanh son",
+  "lien chieu",
+  "cam le",
+  "hoa vang",
+  "quang nam",
+  "tam ky",
+  "hoi an",
+  "dien ban",
+  "nui thanh",
 ];
 
 const HAIPHONG_KEYWORDS = [
-  "hong bang", "ngo quyen", "le chan", "hai an", "kien an", "do son",
-  "duong kinh", "thuy nguyen", "an duong", "an lao", "kien thuy",
+  "hong bang",
+  "ngo quyen",
+  "le chan",
+  "hai an",
+  "kien an",
+  "do son",
+  "duong kinh",
+  "thuy nguyen",
+  "an duong",
+  "an lao",
+  "kien thuy",
+  "hai duong",
+  "chi linh",
+  "kinh mon",
 ];
 
 const CANTHO_KEYWORDS = [
-  "ninh kieu", "binh thuy", "cai rang", "o mon", "thot not",
-  "phong dien", "co do", "thoi lai", "vinh thanh",
+  "ninh kieu",
+  "binh thuy",
+  "cai rang",
+  "o mon",
+  "thot not",
+  "phong dien",
+  "co do",
+  "thoi lai",
+  "vinh thanh",
+  "hau giang",
+  "soc trang",
+  "vi thanh",
+  "nga bay",
 ];
 
-const HANOI_ALIASES = ["ha noi", "hn", "tp ha noi"];
-const HCM_ALIASES = ["ho chi minh", "tp hcm", "tphcm", "hcm", "sai gon"];
+const HANOI_ALIASES = ["ha noi", "hn", "tp ha noi", "thanh pho ha noi"];
+const HCM_ALIASES = [
+  "ho chi minh",
+  "tp hcm",
+  "tphcm",
+  "hcm",
+  "sai gon",
+  "thanh pho ho chi minh",
+  "tp ho chi minh",
+];
 
-const PROVINCE_MATCH_LIST = [
-  ...provinces.map((p) => ({ code: p.code, alias: normalizeText(p.name) })),
+const PROVINCE_MATCH_LIST: { code: string; alias: string }[] = [
+  ...provinces.flatMap((p) => [
+    { code: p.code, alias: normalizeText(p.name) },
+    ...(p.formerNames ?? []).map((name) => ({
+      code: p.code,
+      alias: normalizeText(name),
+    })),
+  ]),
   { code: HCM_CODE, alias: "tp hcm" },
   { code: HCM_CODE, alias: "tphcm" },
   { code: HCM_CODE, alias: "hcm" },
   { code: HCM_CODE, alias: "sai gon" },
   { code: HANOI_CODE, alias: "hn" },
   { code: HANOI_CODE, alias: "tp ha noi" },
-  { code: "75", alias: "binh duong" },
-  { code: "79", alias: "ba ria" },
-  { code: "79", alias: "vung tau" },
-  { code: "80", alias: "long an" },
-  { code: "82", alias: "tien giang" },
-  { code: "86", alias: "ben tre" },
-  { code: "86", alias: "tra vinh" },
-  { code: "91", alias: "kien giang" },
-  { code: "92", alias: "hau giang" },
-  { code: "92", alias: "soc trang" },
-  { code: "96", alias: "bac lieu" },
-  { code: "37", alias: "nam dinh" },
-  { code: "33", alias: "thai binh" },
-  { code: "37", alias: "ha nam" },
-  { code: "31", alias: "hai duong" },
-  { code: "24", alias: "bac giang" },
-  { code: "25", alias: "vinh phuc" },
-  { code: "25", alias: "hoa binh" },
-  { code: "15", alias: "yen bai" },
-  { code: "08", alias: "ha giang" },
-  { code: "19", alias: "bac kan" },
-  { code: "44", alias: "quang binh" },
-  { code: "48", alias: "quang nam" },
-  { code: "52", alias: "binh dinh" },
-  { code: "66", alias: "phu yen" },
-  { code: "56", alias: "ninh thuan" },
-  { code: "68", alias: "binh thuan" },
-  { code: "51", alias: "kon tum" },
-  { code: "68", alias: "dak nong" },
 ];
 
 /**
- * Automatically detect province code from ward / district / province text.
+ * Phân vùng giá theo kênh bán (rule B) + địa giới:
+ * 1) Bình Dương / BR-VT → Nội thành (HCM mở rộng)
+ * 2) Phường / quận → nội; Xã / huyện / đặc khu → ngoại
+ * 3) Fallback tên khu vực đô thị / ngoại ô cũ
  */
+export function detectAdminZone(normalized: string): AreaZone | null {
+  // 1) Kênh bán: BD + BR-VT = nội thành
+  if (
+    SALES_HCM_NOI_THANH_KEYWORDS.some((kw) => matchesKeyword(normalized, kw))
+  ) {
+    return "noi-thanh";
+  }
+
+  // 2) Theo loại đơn vị hành chính
+  if (matchesKeyword(normalized, "phuong")) return "noi-thanh";
+  if (matchesKeyword(normalized, "dac khu")) return "ngoai-thanh";
+  if (matchesKeyword(normalized, "thi tran")) return "ngoai-thanh";
+  if (matchesKeyword(normalized, "xa")) return "ngoai-thanh";
+
+  // 3) Legacy: "quận" → đô thị; "huyện" → nông thôn
+  if (
+    matchesKeyword(normalized, "quan") ||
+    /\bq\.?\s*\d{1,2}\b/.test(normalized) ||
+    /\bq\d{1,2}\b/.test(normalized)
+  ) {
+    return "noi-thanh";
+  }
+  if (matchesKeyword(normalized, "huyen")) return "ngoai-thanh";
+
+  // 4) Fallback tên khu vực cũ
+  if (LEGACY_URBAN_KEYWORDS.some((kw) => matchesKeyword(normalized, kw))) {
+    return "noi-thanh";
+  }
+  if (LEGACY_RURAL_KEYWORDS.some((kw) => matchesKeyword(normalized, kw))) {
+    return "ngoai-thanh";
+  }
+
+  return null;
+}
+
 export function detectProvinceFromAddress(rawAddress: string): string | null {
   const normalized = normalizeText(rawAddress);
   if (normalized.length < 3) return null;
 
-  // 1. Direct province name / alias match
   for (const item of PROVINCE_MATCH_LIST) {
     if (matchesKeyword(normalized, item.alias)) {
       return item.code;
     }
   }
 
-  // 2. Match HCM districts / wards
-  if (
-    HCM_INNER_DISTRICTS.some(
-      (kw) => kw !== "noi thanh" && matchesKeyword(normalized, kw)
-    ) ||
-    HCM_INNER_WARDS.some((kw) => matchesKeyword(normalized, kw)) ||
-    HCM_OUTER_DISTRICTS.some(
-      (kw) =>
-        !["ngoai thanh", "huyen", "xa", "thi tran"].includes(kw) &&
-        matchesKeyword(normalized, kw)
-    )
-  ) {
+  if (HCM_LOCALITY_KEYWORDS.some((kw) => matchesKeyword(normalized, kw))) {
     return HCM_CODE;
   }
 
-  // 3. Match Hanoi districts / wards
-  if (
-    HANOI_INNER_DISTRICTS.some(
-      (kw) => kw !== "noi thanh" && matchesKeyword(normalized, kw)
-    ) ||
-    HANOI_INNER_WARDS.some((kw) => matchesKeyword(normalized, kw)) ||
-    HANOI_OUTER_DISTRICTS.some(
-      (kw) =>
-        !["ngoai thanh", "huyen", "xa", "thi tran"].includes(kw) &&
-        matchesKeyword(normalized, kw)
-    )
-  ) {
+  if (HANOI_LOCALITY_KEYWORDS.some((kw) => matchesKeyword(normalized, kw))) {
     return HANOI_CODE;
   }
 
-  // 4. Match Da Nang / Hai Phong / Can Tho districts & wards
   if (DANANG_KEYWORDS.some((kw) => matchesKeyword(normalized, kw))) {
     return DANANG_CODE;
   }
@@ -304,6 +388,13 @@ export function detectProvinceFromAddress(rawAddress: string): string | null {
   return null;
 }
 
+function zoneLabelFor(zone: AreaZone, provinceName: string): string {
+  if (zone === "noi-thanh") {
+    return `Nội thành (${provinceName})`;
+  }
+  return `Ngoại thành (${provinceName})`;
+}
+
 export function resolvePricingZone(
   provinceCode: string,
   rawAddress: string
@@ -315,108 +406,80 @@ export function resolvePricingZone(
     return {
       ok: false,
       error:
-        "Vui lòng nhập địa chỉ lắp đặt cụ thể (VD: Phường Hiệp Phú, Thủ Đức hoặc Phường Mỹ Đình, Hà Nội).",
+        "Vui lòng nhập địa chỉ lắp đặt cụ thể (VD: Bình Dương, Thủ Đức hoặc Phường Tân Phong, Hồ Chí Minh).",
     };
   }
 
   const words = normalized.split(" ").filter((w) => w.length >= 2);
-  if (cleaned.length < 4 || words.length < 2) {
+  const detectedFromText = detectProvinceFromAddress(cleaned);
+  // Cho phép 1 từ nếu đã nhận ra tỉnh/TP (VD: "Pleiku", "Vinh") hoặc đã chọn dropdown
+  if (
+    cleaned.length < 3 ||
+    (words.length < 2 && !provinceCode && !detectedFromText)
+  ) {
     return {
       ok: false,
       error:
-        "Địa chỉ chưa đầy đủ. Vui lòng nhập rõ Phường/Xã, Quận/Huyện để xác định đúng vùng giá.",
+        "Địa chỉ chưa đầy đủ. Vui lòng nhập rõ khu vực (VD: Bình Dương, Quận 7, Xã Củ Chi…).",
     };
   }
 
-  const effectiveProvinceCode =
-    provinceCode || detectProvinceFromAddress(cleaned) || "";
+  const effectiveProvinceCode = provinceCode || detectedFromText || "";
   const selectedProvince = provinces.find(
     (p) => p.code === effectiveProvinceCode
   );
 
-  if (selectedProvince) {
-    const alreadyHasProvince =
-      matchesKeyword(normalized, normalizeText(selectedProvince.name)) ||
-      (selectedProvince.code === HCM_CODE &&
-        HCM_ALIASES.some((a) => matchesKeyword(normalized, a))) ||
-      (selectedProvince.code === HANOI_CODE &&
-        HANOI_ALIASES.some((a) => matchesKeyword(normalized, a)));
-
-    const displayAddress = alreadyHasProvince
-      ? cleaned
-      : `${cleaned}, ${selectedProvince.name}`;
-
-    if (selectedProvince.code === HANOI_CODE) {
-      if (
-        HANOI_INNER_DISTRICTS.some((kw) => matchesKeyword(normalized, kw)) ||
-        HANOI_INNER_WARDS.some((kw) => matchesKeyword(normalized, kw))
-      ) {
-        return {
-          ok: true,
-          zone: "noi-thanh",
-          provinceCode: HANOI_CODE,
-          displayAddress,
-          zoneLabel: "Nội thành (Hà Nội)",
-        };
-      }
-      if (HANOI_OUTER_DISTRICTS.some((kw) => matchesKeyword(normalized, kw))) {
-        return {
-          ok: true,
-          zone: "ngoai-thanh",
-          provinceCode: HANOI_CODE,
-          displayAddress,
-          zoneLabel: "Ngoại thành (Hà Nội)",
-        };
-      }
-      return {
-        ok: false,
-        error:
-          "Tại Hà Nội, vui lòng nhập rõ tên Phường/Xã hoặc Quận/Huyện (VD: Phường Dịch Vọng, Cầu Giấy hoặc Xã Đông Anh) để phân biệt giá Nội thành / Ngoại thành.",
-      };
-    }
-
-    if (selectedProvince.code === HCM_CODE) {
-      if (
-        HCM_INNER_DISTRICTS.some((kw) => matchesKeyword(normalized, kw)) ||
-        HCM_INNER_WARDS.some((kw) => matchesKeyword(normalized, kw))
-      ) {
-        return {
-          ok: true,
-          zone: "noi-thanh",
-          provinceCode: HCM_CODE,
-          displayAddress,
-          zoneLabel: "Nội thành (TP. Hồ Chí Minh)",
-        };
-      }
-      if (HCM_OUTER_DISTRICTS.some((kw) => matchesKeyword(normalized, kw))) {
-        return {
-          ok: true,
-          zone: "ngoai-thanh",
-          provinceCode: HCM_CODE,
-          displayAddress,
-          zoneLabel: "Ngoại thành (TP. Hồ Chí Minh)",
-        };
-      }
-      return {
-        ok: false,
-        error:
-          "Tại TP. Hồ Chí Minh, vui lòng nhập rõ tên Phường/Xã hoặc Quận/Huyện (VD: Phường Hiệp Phú, Quận 7 hoặc Huyện Bình Chánh) để phân biệt giá Nội thành / Ngoại thành.",
-      };
-    }
-
-    // All other provinces apply Ngoại thành / Tỉnh pricing
+  if (!selectedProvince) {
     return {
-      ok: true,
-      zone: "ngoai-thanh",
-      provinceCode: selectedProvince.code,
-      displayAddress,
-      zoneLabel: `Ngoại thành / Tỉnh (${selectedProvince.name})`,
+      ok: false,
+      error:
+        "Chưa nhận diện được tỉnh/thành. Vui lòng chọn Tỉnh/TP hoặc nhập rõ Phường/Xã theo 34 tỉnh/thành.",
     };
   }
 
+  const alreadyHasProvince =
+    matchesKeyword(normalized, normalizeText(selectedProvince.name)) ||
+    (selectedProvince.formerNames ?? []).some((name) =>
+      matchesKeyword(normalized, normalizeText(name))
+    ) ||
+    (selectedProvince.code === HCM_CODE &&
+      HCM_ALIASES.some((a) => matchesKeyword(normalized, a))) ||
+    (selectedProvince.code === HANOI_CODE &&
+      HANOI_ALIASES.some((a) => matchesKeyword(normalized, a)));
+
+  const displayAddress = alreadyHasProvince
+    ? cleaned
+    : `${cleaned}, ${selectedProvince.name}`;
+
+  let zone = detectAdminZone(normalized);
+
+  // Tỉnh/TP ngoài Hà Nội & HCM: mặc định ngoại thành (nhóm 32 tỉnh Viettel)
+  if (
+    !zone &&
+    selectedProvince.code !== HANOI_CODE &&
+    selectedProvince.code !== HCM_CODE
+  ) {
+    zone = "ngoai-thanh";
+  }
+
+  if (!zone) {
+    return {
+      ok: false,
+      error:
+        "Chưa xác định nội/ngoại thành. Thử ghi rõ hơn (VD: Bình Dương, Phường Tân Phong, Quận 7 hoặc Xã Củ Chi).",
+    };
+  }
+
+  const provinceDisplay =
+    selectedProvince.code === HCM_CODE
+      ? "TP. Hồ Chí Minh"
+      : selectedProvince.name;
+
   return {
-    ok: false,
-    error:
-      "Chưa nhận diện được tỉnh/thành. Vui lòng chọn Tỉnh/TP hoặc nhập rõ Phường/Xã, Quận/Huyện.",
+    ok: true,
+    zone,
+    provinceCode: selectedProvince.code,
+    displayAddress,
+    zoneLabel: zoneLabelFor(zone, provinceDisplay),
   };
 }

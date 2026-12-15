@@ -1,0 +1,10 @@
+﻿node.exe : npm warn Unknown env config "devdir". This will stop working in the next major version of npm.
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm warn Unknow...version of npm.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+{"ok":true,"zone":"ngoai-thanh","provinceCode":"79","displayAddress":"binh duong","zoneLabel":"Ngoại thành (TP. Hồ Chí Minh)"}
+{"ok":false,"error":"Địa chỉ chưa đầy đủ. Vui lòng nhập rõ Phường/Xã và Tỉnh/TP để xác định vùng giá Viettel."}
+{"ok":true,"zone":"ngoai-thanh","provinceCode":"48","displayAddress":"Da Nang city center","zoneLabel":"32 tỉnh / Ngoại thành (Đà Nẵng)"}

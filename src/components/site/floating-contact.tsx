@@ -15,7 +15,9 @@ export function FloatingContact() {
         className="flex size-12 items-center justify-center rounded-full bg-brand text-white shadow-lg transition hover:bg-brand-hover"
         aria-label="Gọi tư vấn"
       >
-        <Phone className="size-5" />
+        <span className="cta-icon-phone inline-flex">
+          <Phone className="size-5" aria-hidden />
+        </span>
       </Link>
       <Link
         href={`https://zalo.me/${contactInfo.zalo}`}
@@ -24,7 +26,9 @@ export function FloatingContact() {
         className="flex size-12 items-center justify-center rounded-full bg-[#0068ff] text-white shadow-lg transition hover:bg-[#0052cc]"
         aria-label="Chat Zalo"
       >
-        <MessageCircle className="size-5" />
+        <span className="cta-icon-zalo inline-flex">
+          <MessageCircle className="size-5" aria-hidden />
+        </span>
       </Link>
     </div>
   );

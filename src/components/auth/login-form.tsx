@@ -20,7 +20,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, loading, ensureAuth } = useAuth();
+  const { user, loading, resolved, ensureAuth } = useAuth();
   const nextPath = safeNextPath(searchParams.get("next"));
 
   useEffect(() => {
@@ -28,10 +28,10 @@ export function LoginForm() {
   }, [ensureAuth]);
 
   useEffect(() => {
-    if (!loading && user) {
-      router.replace("/");
+    if (resolved && !loading && user) {
+      router.replace(nextPath);
     }
-  }, [loading, router, user]);
+  }, [loading, nextPath, resolved, router, user]);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
