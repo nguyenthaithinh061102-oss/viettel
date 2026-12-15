@@ -3,8 +3,8 @@ import type { ContactInfo } from "@/lib/content/types";
 export const contactInfo: ContactInfo = {
   name: "Tư vấn Viettel địa bàn",
   role: "Đơn vị tư vấn lắp đặt Viettel (không phải tổng đài Viettel Group)",
-  phone: "0979 243 365",
-  zalo: "0979243365",
+  phone: "0978 040 606",
+  zalo: "0978040606",
   email: "nguyenthanhtam2607@gmail.com",
   areas: [
     "Toàn quốc - kiểm tra phủ sóng theo địa chỉ lắp đặt",

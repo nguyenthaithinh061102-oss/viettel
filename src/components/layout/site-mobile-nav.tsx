@@ -93,7 +93,7 @@ export function SiteMobileNav({
             Gọi {phone}
           </Link>
           {user ? (
-            <div className="flex flex-col gap-1 px-3 pt-1">
+            <div className="flex flex-col gap-1 border-t border-line px-3 pt-3">
               {showAdmin ? (
                 <Link
                   href="/admin"
@@ -105,24 +105,7 @@ export function SiteMobileNav({
               ) : null}
               <LogoutButton className="w-full" redirectTo="/login" />
             </div>
-          ) : (
-            <div className="flex flex-col gap-2 border-t border-line pt-3">
-              <Link
-                href="/login"
-                onClick={() => onOpenChange(false)}
-                className="flex min-h-11 items-center rounded-md px-3 text-base hover:bg-brand-soft active:bg-brand-soft"
-              >
-                Đăng nhập
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => onOpenChange(false)}
-                className="flex min-h-11 items-center rounded-md px-3 text-base font-medium text-brand hover:bg-brand-soft active:bg-brand-soft"
-              >
-                Đăng ký
-              </Link>
-            </div>
-          )}
+          ) : null}
         </nav>
       </SheetContent>
     </Sheet>

@@ -21,7 +21,7 @@ const PromoPostsSection = dynamic(
 
 export const metadata = buildMetadata({
   title: "Bảng giá Internet Viettel – Hộ gia đình & Doanh nghiệp",
-  description: `${keywordMap.internet.primary}: Wi-Fi 6 xã/ngoại thành, Modem Wi-Fi 7, FTTH doanh nghiệp PRO/MESHPRO/VIP. Tư vấn 0979.243.365.`,
+  description: `${keywordMap.internet.primary}: Wi-Fi 6 xã/ngoại thành, Modem Wi-Fi 7, FTTH doanh nghiệp PRO/MESHPRO/VIP. Tư vấn 0978.040.606.`,
   path: "/internet",
   imagePath: "/seed/wifi6-modem.webp",
 });

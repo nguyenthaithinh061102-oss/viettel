@@ -25,14 +25,14 @@ export function buildMetadata({
 }: BuildMetadataInput): Metadata {
   const url = absoluteUrl(path);
   const imageUrl = absoluteUrl(imagePath);
-  const fullTitle = absoluteTitle
+  const ogTitle = absoluteTitle
     ? title
     : title.includes("|")
       ? title
-      : undefined;
+      : `${title} | ${siteConfig.name}`;
 
   return {
-    title: fullTitle ?? title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: {
       canonical: url,
@@ -41,7 +41,7 @@ export function buildMetadata({
       ? { index: false, follow: false }
       : { index: true, follow: true },
     openGraph: {
-      title: fullTitle ?? `${title} | ${siteConfig.name}`,
+      title: ogTitle,
       description,
       url,
       siteName: siteConfig.name,
@@ -59,10 +59,9 @@ export function buildMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: fullTitle ?? `${title} | Viettel`,
+      title: ogTitle,
       description,
       images: [imageUrl],
-      // TODO: thêm @twitterhandle nếu có
     },
   };
 }

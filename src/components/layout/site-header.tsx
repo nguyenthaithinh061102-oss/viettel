@@ -129,25 +129,15 @@ export function SiteHeader() {
             </Button>
           </div>
 
-          <div
-            className="hidden shrink-0 items-center md:flex"
-            onFocusCapture={ensureAuth}
-            onPointerEnter={ensureAuth}
-          >
-            {!loading && user ? (
+          {!loading && user ? (
+            <div
+              className="hidden shrink-0 items-center md:flex"
+              onFocusCapture={ensureAuth}
+              onPointerEnter={ensureAuth}
+            >
               <AccountMenu email={user.email ?? ""} showAdmin={showAdmin} />
-            ) : !loading ? (
-              <Button
-                nativeButton={false}
-                render={<Link href="/login" />}
-                variant="outline"
-                className="border-line bg-white text-ink hover:border-brand/40 hover:bg-brand-soft hover:text-brand"
-                onClick={ensureAuth}
-              >
-                Đăng nhập
-              </Button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
 
           <Button
             type="button"

@@ -1,4 +1,5 @@
 import type { Area, Faq, Post, ServicePackage } from "@/lib/content/types";
+import { packageDetailPath } from "@/lib/content/package-paths";
 import { absoluteUrl, siteConfig } from "@/lib/seo/config";
 
 export function localBusinessJsonLd() {
@@ -72,7 +73,7 @@ export function serviceJsonLd(input: {
 }
 
 export function productOfferJsonLd(item: ServicePackage) {
-  const path = `/goi-cuoc/${item.slug}`;
+  const path = packageDetailPath(item);
   return {
     "@context": "https://schema.org",
     "@type": "Product",

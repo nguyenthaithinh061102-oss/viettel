@@ -33,7 +33,7 @@ const PromoPostsSection = dynamic(
 
 export const metadata = buildMetadata({
   title: "Gói truyền hình Viettel",
-  description: `${keywordMap.tv.primary}: kênh giải trí, thể thao, thiếu nhi và combo Internet. Tư vấn 0979.243.365.`,
+  description: `${keywordMap.tv.primary}: kênh giải trí, thể thao, thiếu nhi và combo Internet. Tư vấn 0978.040.606.`,
   path: "/truyen-hinh",
   imagePath: "/seed/tv360.webp",
 });

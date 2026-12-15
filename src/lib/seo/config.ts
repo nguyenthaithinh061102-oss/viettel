@@ -5,12 +5,12 @@ import { contactInfo } from "@/lib/content/contact";
  * Production: set NEXT_PUBLIC_SITE_URL=https://www.lapdatwifiviettelgiare.com on Vercel, then Redeploy.
  */
 export const siteConfig = {
-  name: "Lắp đặt Viettel địa bàn",
+  name: "Lắp mạng Viettel",
   titleDefault:
     "Lắp mạng Viettel - Internet, Truyền hình, Camera toàn quốc",
-  titleTemplate: "%s | Lắp đặt Viettel địa bàn",
+  titleTemplate: "%s | Lắp mạng Viettel",
   description:
-    "Tư vấn lắp đặt Internet Fiber Viettel, Truyền hình và Camera trên toàn quốc. Gửi địa chỉ để kiểm tra phủ sóng. Số tư vấn viên: 0979.243.365.",
+    "Tư vấn lắp đặt Internet Fiber Viettel, Truyền hình và Camera trên toàn quốc. Gửi địa chỉ để kiểm tra phủ sóng. Số tư vấn viên: 0978.040.606.",
   locale: "vi_VN",
   language: "vi",
   /** Public OG - đăng ký Internet / Truyền hình / Camera */
