@@ -16,6 +16,8 @@ type AuthContextValue = {
   user: User | null;
   session: Session | null;
   loading: boolean;
+  /** True after the first getSession attempt finishes (or config is missing). */
+  resolved: boolean;
   signOut: () => Promise<void>;
   configError: string | null;
   /** Start Supabase auth (on demand). Safe to call repeatedly. */
@@ -41,6 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(false);
   const [booted, setBooted] = useState(false);
+  const [resolved, setResolved] = useState(() => Boolean(readConfigError()));
 
   const ensureAuth = useCallback(() => {
     setBooted(true);
@@ -59,6 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let mounted = true;
     let unsubscribe: (() => void) | undefined;
     setLoading(true);
+    setResolved(false);
 
     void import("@/lib/supabase/client").then(
       ({ createSupabaseBrowserClient }) => {
@@ -78,6 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
 
           setLoading(false);
+          setResolved(true);
         });
 
         const {
@@ -87,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setSession(nextSession);
           setUser(nextSession?.user ?? null);
           setLoading(false);
+          setResolved(true);
         });
 
         unsubscribe = () => subscription.unsubscribe();
@@ -108,6 +114,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
     setSession(null);
     setUser(null);
+    setResolved(true);
+    setLoading(false);
   }, []);
 
   const value = useMemo(
@@ -115,11 +123,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       session,
       loading,
+      resolved,
       signOut,
       configError,
       ensureAuth,
     }),
-    [user, session, loading, signOut, configError, ensureAuth]
+    [user, session, loading, resolved, signOut, configError, ensureAuth]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

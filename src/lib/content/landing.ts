@@ -1,9 +1,14 @@
 import { areas } from "@/lib/content/areas";
 import { faqs } from "@/lib/content/faqs";
 import { packages } from "@/lib/content/packages";
+import {
+  provinces as provinceCatalog,
+  type ProvinceRegion,
+} from "@/lib/content/provinces";
 import { posts } from "@/lib/content/posts";
 import { seedImages } from "@/lib/content/promo-images";
 import type { Faq, PackageCategory, Post } from "@/lib/content/types";
+import { slugifyTitle } from "@/lib/post-body";
 
 export const trustPoints = [
   {
@@ -36,12 +41,6 @@ export const whyUsPoints = [
     title: "Hợp đồng và hóa đơn rõ ràng",
     description:
       "Điều kiện gói, cam kết và chi phí phát sinh được trao đổi trước khi thi công.",
-  },
-  {
-    title: "Phản hồi từ khách hàng",
-    // TODO: thay bằng trích dẫn / số liệu phản hồi thật khi có
-    description:
-      "[TODO: thêm phản hồi khách hàng thật - không tự bịa đánh giá]",
   },
 ] as const;
 
@@ -167,109 +166,39 @@ export type VietnamRegion = {
   provinces: RegionProvince[];
 };
 
-function toProvinceSlug(name: string) {
-  return name
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/Đ/g, "d")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+function buildRegionProvinces(region: ProvinceRegion): RegionProvince[] {
+  return provinceCatalog
+    .filter((item) => item.region === region)
+    .map((item) => {
+      const name =
+        item.code === "79" ? "TP. Hồ Chí Minh" : item.name;
+      return {
+        name,
+        slug: slugifyTitle(name),
+        href: `/lien-he?khu-vuc=${encodeURIComponent(name)}`,
+      };
+    });
 }
 
-function buildProvinces(names: string[]): RegionProvince[] {
-  return names.map((name) => {
-    const slug = toProvinceSlug(name);
-    const href = `/lien-he?khu-vuc=${encodeURIComponent(name)}`;
-    return { name, slug, href };
-  });
-}
-
+/** 34 tỉnh/thành theo Nghị quyết 202/2025/QH15 — đồng bộ với provinces.ts */
 export const vietnamRegions: VietnamRegion[] = [
   {
     id: "mien-bac",
     name: "Miền Bắc",
     summary: "Hà Nội, Hải Phòng, Quảng Ninh và các tỉnh phía Bắc",
-    provinces: buildProvinces([
-      "Hà Nội",
-      "Hải Phòng",
-      "Quảng Ninh",
-      "Bắc Ninh",
-      "Bắc Giang",
-      "Hải Dương",
-      "Hưng Yên",
-      "Vĩnh Phúc",
-      "Thái Nguyên",
-      "Phú Thọ",
-      "Nam Định",
-      "Thái Bình",
-      "Ninh Bình",
-      "Hà Nam",
-      "Hòa Bình",
-      "Sơn La",
-      "Điện Biên",
-      "Lai Châu",
-      "Lào Cai",
-      "Yên Bái",
-      "Tuyên Quang",
-      "Hà Giang",
-      "Cao Bằng",
-      "Bắc Kạn",
-      "Lạng Sơn",
-    ]),
+    provinces: buildRegionProvinces("mien-bac"),
   },
   {
     id: "mien-trung",
     name: "Miền Trung",
     summary: "Đà Nẵng, Huế, Thanh Hóa, Nghệ An, Khánh Hòa và Tây Nguyên",
-    provinces: buildProvinces([
-      "Đà Nẵng",
-      "Thừa Thiên Huế",
-      "Thanh Hóa",
-      "Nghệ An",
-      "Hà Tĩnh",
-      "Quảng Bình",
-      "Quảng Trị",
-      "Quảng Nam",
-      "Quảng Ngãi",
-      "Bình Định",
-      "Phú Yên",
-      "Khánh Hòa",
-      "Ninh Thuận",
-      "Bình Thuận",
-      "Kon Tum",
-      "Gia Lai",
-      "Đắk Lắk",
-      "Đắk Nông",
-      "Lâm Đồng",
-    ]),
+    provinces: buildRegionProvinces("mien-trung"),
   },
   {
     id: "mien-nam",
     name: "Miền Nam",
-    summary: "TP. Hồ Chí Minh, Cần Thơ, Bình Dương, Đồng Nai và miền Tây",
-    provinces: buildProvinces([
-      "TP. Hồ Chí Minh",
-      "Cần Thơ",
-      "Bình Dương",
-      "Đồng Nai",
-      "Bà Rịa – Vũng Tàu",
-      "Tây Ninh",
-      "Bình Phước",
-      "Long An",
-      "Tiền Giang",
-      "Bến Tre",
-      "Trà Vinh",
-      "Vĩnh Long",
-      "Đồng Tháp",
-      "An Giang",
-      "Kiên Giang",
-      "Hậu Giang",
-      "Sóc Trăng",
-      "Bạc Liêu",
-      "Cà Mau",
-    ]),
+    summary: "TP. Hồ Chí Minh, Cần Thơ, Đồng Nai, Tây Ninh và miền Tây",
+    provinces: buildRegionProvinces("mien-nam"),
   },
 ];
 

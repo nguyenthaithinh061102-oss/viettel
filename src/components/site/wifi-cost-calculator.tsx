@@ -17,6 +17,7 @@ import {
   Search,
   Smartphone,
   Sparkles,
+  TicketPercent,
   X,
 } from "lucide-react";
 import { usePublicContact } from "@/components/site/package-edits-provider";
@@ -42,8 +43,16 @@ type RecommendedPlan = {
   note?: string;
 };
 
+/** Giá niêm yết phí hòa mạng (để gạch ngang khi có voucher). */
+const INSTALL_LIST_BY_CYCLE: Record<BillingCycle, number> = {
+  1: 330_000,
+  6: 300_000,
+  12: 300_000,
+};
+
+/** Phí hòa mạng sau ưu đãi / voucher đăng ký online. */
 const INSTALL_FEE_BY_CYCLE: Record<BillingCycle, number> = {
-  1: 300_000,
+  1: 299_000,
   6: 200_000,
   12: 100_000,
 };
@@ -508,7 +517,7 @@ export function WifiCostCalculator({
                           : "text-body"
                       )}
                     >
-                      Ngoại thành / Tỉnh
+                      Ngoại thành
                     </span>
                     <span
                       className={cn(
@@ -518,7 +527,7 @@ export function WifiCostCalculator({
                           : "text-body"
                       )}
                     >
-                      Nội thành (HN & HCM)
+                      Nội thành
                     </span>
                   </div>
                 </div>
@@ -538,7 +547,7 @@ export function WifiCostCalculator({
                       type="text"
                       value={address}
                       onChange={(e) => handleAddressChange(e.target.value)}
-                      placeholder="VD: Phường Hiệp Phú, Thủ Đức..."
+                      placeholder="VD: Bình Dương, Thủ Đức hoặc Phường Tân Phong..."
                       aria-invalid={Boolean(addressError)}
                       className={cn(
                         "h-11 w-full rounded-xl border bg-[#fcfbfa] pr-4 pl-10 text-sm text-ink placeholder:text-body/60 focus:bg-white focus:ring-2 focus:outline-none",
@@ -556,8 +565,10 @@ export function WifiCostCalculator({
                   </p>
                 ) : (
                   <p className="mt-1.5 text-xs text-body">
-                    Bảng giá Nội thành chỉ áp dụng cho các quận nội thành Hà Nội
-                    & TP.HCM; các khu vực khác áp dụng giá Ngoại thành / Tỉnh.
+                    Giá dự kiến theo kênh tư vấn:{" "}
+                    <strong>Bình Dương / Bà Rịa – Vũng Tàu</strong> (HCM mở rộng)
+                    = Nội thành. Phường/quận = nội; xã/huyện ngoại ô = ngoại.
+                    Viettel chốt khi khảo sát địa chỉ.
                   </p>
                 )}
               </div>
@@ -740,8 +751,8 @@ export function WifiCostCalculator({
                         <p className="text-sm font-semibold text-ink">
                           {verifiedZoneLabel ||
                             (verifiedZone === "noi-thanh"
-                              ? "Nội thành (HN & HCM)"
-                              : "Ngoại thành / Tỉnh")}
+                              ? "Nội thành"
+                              : "Ngoại thành")}
                         </p>
                         {verifiedAddress ? (
                           <p className="text-xs leading-relaxed text-body sm:text-sm">
@@ -758,16 +769,16 @@ export function WifiCostCalculator({
                       </span>
                     </div>
 
-                    {verifiedZone === "noi-thanh" ? (
-                      <p className="rounded-xl border border-line bg-[#fcfbfa] px-3.5 py-3 text-xs leading-relaxed text-body">
-                        Áp dụng bảng giá{" "}
-                        <strong className="text-ink">
-                          Nội thành Hà Nội / TP.HCM
-                        </strong>{" "}
-                        theo chính sách hạ tầng niêm yết của Viettel (đã gồm
-                        VAT).
-                      </p>
-                    ) : null}
+                    <p className="rounded-xl border border-line bg-[#fcfbfa] px-3.5 py-3 text-xs leading-relaxed text-body">
+                      Áp dụng bảng giá{" "}
+                      <strong className="text-ink">
+                        {verifiedZone === "noi-thanh"
+                          ? "Nội thành (HN / HCM mở rộng)"
+                          : "Ngoại thành / Tỉnh"}
+                      </strong>{" "}
+                      theo kênh tư vấn (đã gồm VAT). Giá chính thức do Viettel
+                      xác nhận sau khảo sát.
+                    </p>
                   </div>
 
                   <div className="space-y-5">
@@ -777,6 +788,7 @@ export function WifiCostCalculator({
                           ? plan.monthlyNoiThanh
                           : plan.monthlyNgoaiThanh;
                       const prepayTotal = monthly * cycle;
+                      const installList = INSTALL_LIST_BY_CYCLE[cycle];
                       const installFee = INSTALL_FEE_BY_CYCLE[cycle];
                       const firstPayment =
                         cycle === 1 ? installFee : prepayTotal + installFee;
@@ -796,7 +808,7 @@ export function WifiCostCalculator({
                         >
                           <div className="flex items-start justify-between gap-4">
                             <div className="min-w-0 space-y-1.5">
-                              <span className="inline-flex items-center rounded-md bg-brand px-2 py-0.5 text-xs font-bold text-white">
+                              <span className="inline-flex items-center rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold text-white">
                                 {plan.code}
                               </span>
                               <p className="text-base font-bold text-ink sm:text-lg">
@@ -836,8 +848,16 @@ export function WifiCostCalculator({
                                 Phí hoà mạng
                                 {cycle > 1 ? " (ưu đãi đóng trước)" : ""}
                               </span>
-                              <span className="shrink-0 font-medium text-ink">
-                                {formatVnd(installFee)}
+                              <span className="flex shrink-0 items-center gap-1.5 font-medium">
+                                <span className="text-body/70 line-through decoration-body/50">
+                                  {formatVnd(installList)}
+                                </span>
+                                <span className="text-brand" aria-hidden>
+                                  →
+                                </span>
+                                <span className="font-bold text-brand">
+                                  {formatVnd(installFee)}
+                                </span>
                               </span>
                             </div>
                             {cycle === 12 ? (
@@ -849,6 +869,24 @@ export function WifiCostCalculator({
                                 Tặng thêm 1 tháng sử dụng (tổng 13 tháng)
                               </div>
                             ) : null}
+                          </div>
+
+                          <div className="flex items-center gap-2.5 rounded-xl border border-[#ee0033]/20 bg-[#fff1f4] px-3.5 py-2.5">
+                            <TicketPercent
+                              className="size-5 shrink-0 text-brand"
+                              aria-hidden
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-bold text-brand">
+                                Đã áp dụng voucher
+                              </p>
+                              <p className="text-[11px] text-body">
+                                Đăng ký Online
+                              </p>
+                            </div>
+                            <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
+                              <Check className="size-3" strokeWidth={3} aria-hidden />
+                            </span>
                           </div>
 
                           <div className="space-y-3 rounded-xl border border-[#ee0033]/15 bg-white px-3.5 py-3.5 sm:px-4">
@@ -883,7 +921,9 @@ export function WifiCostCalculator({
                               href={`tel:${tel}`}
                               className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand px-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
                             >
-                              <Phone className="size-3.5" aria-hidden />
+                              <span className="cta-icon-phone inline-flex">
+                                <Phone className="size-3.5" aria-hidden />
+                              </span>
                               Gọi đăng ký
                             </a>
                             <a
@@ -892,10 +932,9 @@ export function WifiCostCalculator({
                               rel="noopener noreferrer"
                               className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#0068ff]/25 bg-[#0068ff]/5 px-3 text-sm font-semibold text-[#0068ff] transition hover:bg-[#0068ff]/10"
                             >
-                              <MessageCircle
-                                className="size-3.5"
-                                aria-hidden
-                              />
+                              <span className="cta-icon-zalo inline-flex">
+                                <MessageCircle className="size-3.5" aria-hidden />
+                              </span>
                               Zalo
                             </a>
                           </div>
@@ -912,8 +951,8 @@ export function WifiCostCalculator({
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-body sm:text-sm">
                       Giá cước Internet Viettel khác nhau giữa khu vực{" "}
-                      <strong className="text-ink">Nội thành / Quận</strong> và{" "}
-                      <strong className="text-ink">Ngoại thành / Xã</strong>.
+                      <strong className="text-ink">Nội thành</strong> và{" "}
+                      <strong className="text-ink">Ngoại thành</strong>.
                       Hãy nhập địa chỉ lắp đặt ở cột bên trái và bấm{" "}
                       <strong className="text-brand">
                         Tính chi phí lắp đặt ngay

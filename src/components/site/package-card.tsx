@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CircleCheck, MapPin } from "lucide-react";
+import { ArrowRight, CircleCheck, Flame, MapPin, Users } from "lucide-react";
 import {
   getPackageBySlug,
   getPackageDisplayName,
@@ -161,6 +161,8 @@ export function packageCardVisual(item: ServicePackage) {
   };
 }
 
+const BESTSELLER_SLUGS = new Set(["netvt01-t", "meshvt2-t"]);
+
 function CardShell({
   item,
   iconSrc,
@@ -174,16 +176,31 @@ function CardShell({
   priceHint,
 }: CardShellProps & { priceHint?: string | null }) {
   const { amount, unit } = splitPrice(item.price);
+  const isBestseller = BESTSELLER_SLUGS.has(item.slug);
+
+  const registerLabel = `Đăng ký ${code}`;
+  const detailHrefResolved = packageDetailHref(item, detailHref);
 
   return (
     <article
       className={cn(
-        "relative flex h-full min-w-0 flex-col rounded-[28px] border-2 border-solid border-[#ee0033] bg-white p-3 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-18px_rgba(238,0,51,0.55)] max-md:rounded-2xl max-md:p-2"
+        "relative flex h-full min-w-0 flex-col rounded-[28px] border-2 border-solid bg-white p-3 transition duration-300 hover:-translate-y-1 max-md:rounded-2xl max-md:p-2",
+        isBestseller
+          ? "border-[#ee0033] shadow-[0_14px_28px_-16px_rgba(238,0,51,0.45)] ring-2 ring-[#ee0033]/15 hover:shadow-[0_18px_36px_-14px_rgba(238,0,51,0.55)]"
+          : "border-[#ee0033] hover:shadow-[0_16px_32px_-18px_rgba(238,0,51,0.55)]"
       )}
     >
+      {isBestseller ? (
+        <span
+          className="pointer-events-none absolute -top-2.5 -right-2.5 z-30 flex size-9 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#ffe566] to-[#f5c518] shadow-[0_4px_14px_rgba(245,197,24,0.55)] max-md:size-7 max-md:-top-2 max-md:-right-2"
+          aria-hidden
+        >
+          <Flame className="size-4 fill-[#ee0033] text-[#ee0033] max-md:size-3.5" />
+        </span>
+      ) : null}
       {!preview ? (
         <Link
-          href={packageDetailHref(item, detailHref)}
+          href={detailHrefResolved}
           aria-label={`Xem chi tiết ${title}`}
           className="absolute inset-0 z-10 rounded-[inherit]"
         />
@@ -243,40 +260,91 @@ function CardShell({
           <p className="mt-1 text-[13px] leading-snug text-body">{priceHint}</p>
         ) : null}
 
-        <div
-          className={cn(
-            "mt-auto flex flex-col items-center pt-4",
-            !preview &&
-              "pointer-events-auto max-md:flex-row max-md:items-stretch max-md:gap-1.5 max-md:pt-2.5"
-          )}
-        >
-          {preview ? (
-            <div className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-brand text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(200,16,27,0.65)]">
-              Đăng ký {code}
+        {isBestseller ? (
+          <div
+            className={cn(
+              "mt-auto flex flex-col items-center pt-5",
+              !preview && "pointer-events-auto"
+            )}
+          >
+            <div className="relative w-full pt-3">
+              <span className="pointer-events-none absolute top-0 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#f0c14b]/80 bg-gradient-to-b from-[#ffe566] to-[#f5c518] px-2.5 py-0.5 text-[10px] font-bold tracking-wide whitespace-nowrap text-[#3d2a00] shadow-[0_2px_8px_rgba(245,197,24,0.45)] max-md:px-2 max-md:text-[9px]">
+                <Flame
+                  className="size-3 shrink-0 fill-[#ee0033] text-[#ee0033] max-md:size-2.5"
+                  aria-hidden
+                />
+                Được chọn nhiều nhất
+              </span>
+              {preview ? (
+                <div className="inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl border-2 border-[#f5c518] bg-[#ee0033] text-[15px] font-bold text-white shadow-[0_10px_22px_-12px_rgba(200,16,27,0.65)] max-md:h-10 max-md:text-xs">
+                  {registerLabel}
+                  <ArrowRight className="size-4 shrink-0 max-md:size-3.5" aria-hidden />
+                </div>
+              ) : (
+                <Link
+                  href={`/lien-he?goi=${item.slug}`}
+                  aria-label={`Đăng ký gói ${title}`}
+                  className="inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl border-2 border-[#f5c518] bg-[#ee0033] text-[15px] font-bold text-white shadow-[0_10px_22px_-12px_rgba(200,16,27,0.65)] transition hover:bg-brand-hover active:translate-y-px max-md:h-10 max-md:text-xs"
+                >
+                  {registerLabel}
+                  <ArrowRight className="size-4 shrink-0 max-md:size-3.5" aria-hidden />
+                </Link>
+              )}
             </div>
-          ) : (
-            <Link
-              href={`/lien-he?goi=${item.slug}`}
-              aria-label={`Đăng ký gói ${title}`}
-              className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-brand text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(200,16,27,0.65)] transition hover:bg-brand-hover active:translate-y-px max-md:h-9 max-md:min-w-0 max-md:flex-1 max-md:rounded-lg max-md:px-1 max-md:text-xs"
-            >
-              Đăng ký {code}
-            </Link>
-          )}
-          {preview ? (
-            <div className="mt-3 text-[14px] font-semibold text-body">
-              Xem chi tiết
-            </div>
-          ) : (
-            <Link
-              href={packageDetailHref(item, detailHref)}
-              aria-label={`Xem chi tiết gói ${title}`}
-              className="mt-3 text-[14px] font-semibold text-body transition hover:text-brand max-md:mt-0 max-md:inline-flex max-md:h-9 max-md:min-w-0 max-md:flex-1 max-md:items-center max-md:justify-center max-md:rounded-lg max-md:border max-md:border-[#e3dede] max-md:px-1 max-md:text-xs"
-            >
-              Xem chi tiết
-            </Link>
-          )}
-        </div>
+            <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-[12px] leading-snug text-body max-md:text-[10px]">
+              <Users className="size-3.5 shrink-0 text-body max-md:size-3" aria-hidden />
+              Gói được khách hàng đăng ký nhiều nhất
+            </p>
+            {preview ? (
+              <div className="mt-1.5 text-[13px] font-semibold text-body underline underline-offset-2 max-md:text-[11px]">
+                Xem chi tiết
+              </div>
+            ) : (
+              <Link
+                href={detailHrefResolved}
+                aria-label={`Xem chi tiết gói ${title}`}
+                className="mt-1.5 text-[13px] font-semibold text-body underline underline-offset-2 transition hover:text-brand max-md:text-[11px]"
+              >
+                Xem chi tiết
+              </Link>
+            )}
+          </div>
+        ) : (
+          <div
+            className={cn(
+              "mt-auto flex flex-col items-center pt-4",
+              !preview &&
+                "pointer-events-auto max-md:flex-row max-md:items-stretch max-md:gap-1.5 max-md:pt-2.5"
+            )}
+          >
+            {preview ? (
+              <div className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-brand text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(200,16,27,0.65)]">
+                {registerLabel}
+              </div>
+            ) : (
+              <Link
+                href={`/lien-he?goi=${item.slug}`}
+                aria-label={`Đăng ký gói ${title}`}
+                className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-brand text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(200,16,27,0.65)] transition hover:bg-brand-hover active:translate-y-px max-md:h-9 max-md:min-w-0 max-md:flex-1 max-md:rounded-lg max-md:px-1 max-md:text-xs"
+              >
+                {registerLabel}
+              </Link>
+            )}
+            {preview ? (
+              <div className="mt-3 text-[14px] font-semibold text-body">
+                Xem chi tiết
+              </div>
+            ) : (
+              <Link
+                href={detailHrefResolved}
+                aria-label={`Xem chi tiết gói ${title}`}
+                className="mt-3 text-[14px] font-semibold text-body transition hover:text-brand max-md:mt-0 max-md:inline-flex max-md:h-9 max-md:min-w-0 max-md:flex-1 max-md:items-center max-md:justify-center max-md:rounded-lg max-md:border max-md:border-[#e3dede] max-md:px-1 max-md:text-xs"
+              >
+                Xem chi tiết
+              </Link>
+            )}
+          </div>
+        )}
       </div>
     </article>
   );
