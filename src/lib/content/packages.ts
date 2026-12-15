@@ -128,6 +128,7 @@ export const packages: ServicePackage[] = [
     headline: "500Mbps–1Gbps + 2 Mesh",
     installFee: "Phí hòa mạng 300.000đ",
     promo: "ONT WiFi 6 + 2 Mesh",
+    highlight: true,
     description:
       "Gói tốc độ cao kèm 2 Mesh - phù hợp nhà rộng, nhiều tầng, nhiều thiết bị.",
     features: [
