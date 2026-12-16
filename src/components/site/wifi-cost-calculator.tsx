@@ -43,6 +43,14 @@ type RecommendedPlan = {
   note?: string;
 };
 
+const INSTALL_BENEFITS = [
+  "Lắp đặt nhanh trong ngày",
+  "Không cần đặt cọc",
+  "Thanh toán sau khi lắp đặt thành công",
+  "Tư vấn & khảo sát hạ tầng miễn phí",
+  "Bảo trì miễn phí trong quá trình sử dụng",
+] as const;
+
 /** Giá niêm yết phí hòa mạng (để gạch ngang khi có voucher). */
 const INSTALL_LIST_BY_CYCLE: Record<BillingCycle, number> = {
   1: 330_000,
@@ -370,6 +378,7 @@ export function WifiCostCalculator({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+  const quotePanelRef = useRef<HTMLDivElement>(null);
 
   const [provinceCode, setProvinceCode] = useState("");
   const [provinceManual, setProvinceManual] = useState(false);
@@ -381,6 +390,7 @@ export function WifiCostCalculator({
   const [need, setNeed] = useState<NeedId>("standard");
   const [cycle, setCycle] = useState<BillingCycle>(1);
   const [highlightQuote, setHighlightQuote] = useState(false);
+  const [quoteScrollToken, setQuoteScrollToken] = useState(0);
 
   const selectedNeed = useMemo(
     () => NEED_OPTIONS.find((item) => item.id === need) ?? NEED_OPTIONS[0],
@@ -435,21 +445,55 @@ export function WifiCostCalculator({
     setVerifiedZoneLabel(result.zoneLabel);
     setVerifiedAddress(result.displayAddress);
     setHighlightQuote(true);
+    setQuoteScrollToken((token) => token + 1);
     window.setTimeout(() => setHighlightQuote(false), 900);
-    if (window.innerWidth < 768) {
-      requestAnimationFrame(() => {
-        const container = scrollContainerRef.current;
-        const target = resultRef.current;
-        if (container && target) {
-          container.scrollTo({
-            left: target.offsetLeft - container.offsetLeft,
-            behavior: "smooth",
-          });
-          target.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
+  }
+
+  useEffect(() => {
+    if (!quoteScrollToken || !verifiedZone) return;
+    if (typeof window === "undefined" || window.innerWidth >= 768) return;
+
+    const timers: number[] = [];
+
+    function headerOffsetPx() {
+      const header = document.querySelector("header.sticky");
+      const headerH = header?.getBoundingClientRect().height ?? 64;
+      // Extra gap so NETVT badge / price aren't tucked under the bar.
+      return headerH + 12;
+    }
+
+    function snapResultColumn() {
+      const container = scrollContainerRef.current;
+      const resultCol = resultRef.current;
+      if (!container || !resultCol) return;
+      container.scrollTo({
+        left: Math.max(0, resultCol.offsetLeft - container.offsetLeft),
+        behavior: "smooth",
       });
     }
-  }
+
+    function alignQuoteVertically() {
+      const quote = quotePanelRef.current;
+      if (!quote) return;
+      const top =
+        quote.getBoundingClientRect().top + window.scrollY - headerOffsetPx();
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    }
+
+    // 1) Mount + snap horizontally first so the quote card is in the viewport track.
+    timers.push(
+      window.setTimeout(() => {
+        snapResultColumn();
+      }, 40)
+    );
+    // 2) Then pin the pink quote card just under the sticky header.
+    timers.push(window.setTimeout(alignQuoteVertically, 220));
+    timers.push(window.setTimeout(alignQuoteVertically, 480));
+
+    return () => {
+      for (const id of timers) window.clearTimeout(id);
+    };
+  }, [quoteScrollToken, verifiedZone]);
 
   function handleBackToForm() {
     const container = scrollContainerRef.current;
@@ -782,7 +826,7 @@ export function WifiCostCalculator({
                   </div>
 
                   <div className="space-y-5">
-                    {selectedNeed.plans.map((plan) => {
+                    {selectedNeed.plans.map((plan, planIndex) => {
                       const monthly =
                         verifiedZone === "noi-thanh"
                           ? plan.monthlyNoiThanh
@@ -804,6 +848,7 @@ export function WifiCostCalculator({
                       return (
                         <div
                           key={plan.code}
+                          ref={planIndex === 0 ? quotePanelRef : undefined}
                           className="space-y-4 rounded-2xl border border-[#ee0033]/20 bg-[#fffafa] p-4 sm:p-5"
                         >
                           <div className="flex items-start justify-between gap-4">
@@ -887,6 +932,26 @@ export function WifiCostCalculator({
                             <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
                               <Check className="size-3" strokeWidth={3} aria-hidden />
                             </span>
+                          </div>
+
+                          <div className="overflow-hidden rounded-xl border border-[#ee0033]/15 bg-white">
+                            <p className="bg-[#fff1f4] px-3.5 py-2.5 text-sm font-bold text-ink sm:px-4">
+                              Quyền lợi khi lắp đặt
+                            </p>
+                            <ul className="space-y-2.5 px-3.5 py-3.5 sm:px-4">
+                              {INSTALL_BENEFITS.map((benefit) => (
+                                <li
+                                  key={benefit}
+                                  className="flex items-start gap-2.5 text-sm leading-snug text-body"
+                                >
+                                  <CheckCircle2
+                                    className="mt-0.5 size-4 shrink-0 text-emerald-500"
+                                    aria-hidden
+                                  />
+                                  <span>{benefit}</span>
+                                </li>
+                              ))}
+                            </ul>
                           </div>
 
                           <div className="space-y-3 rounded-xl border border-[#ee0033]/15 bg-white px-3.5 py-3.5 sm:px-4">
