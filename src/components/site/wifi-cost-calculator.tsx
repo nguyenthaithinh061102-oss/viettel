@@ -386,6 +386,10 @@ export function WifiCostCalculator({
   const [verifiedZone, setVerifiedZone] = useState<AreaZone | null>(null);
   const [verifiedZoneLabel, setVerifiedZoneLabel] = useState("");
   const [verifiedAddress, setVerifiedAddress] = useState("");
+  const [quoteMode, setQuoteMode] = useState<"none" | "single" | "compare">(
+    "none"
+  );
+  const [compareZone, setCompareZone] = useState<AreaZone>("ngoai-thanh");
   const [addressError, setAddressError] = useState<string | null>(null);
   const [need, setNeed] = useState<NeedId>("standard");
   const [cycle, setCycle] = useState<BillingCycle>(1);
@@ -399,11 +403,22 @@ export function WifiCostCalculator({
 
   function resetVerified() {
     setAddressError(null);
-    if (verifiedZone !== null) {
+    if (verifiedZone !== null || quoteMode !== "none") {
       setVerifiedZone(null);
       setVerifiedZoneLabel("");
       setVerifiedAddress("");
+      setQuoteMode("none");
     }
+  }
+
+  function activateQuote(mode: "single" | "compare") {
+    setQuoteMode(mode);
+    if (mode === "compare") {
+      setCompareZone("ngoai-thanh");
+    }
+    setHighlightQuote(true);
+    setQuoteScrollToken((token) => token + 1);
+    window.setTimeout(() => setHighlightQuote(false), 900);
   }
 
   function handleProvinceChange(value: string) {
@@ -427,11 +442,23 @@ export function WifiCostCalculator({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+
+    // Không nhập địa chỉ → liệt kê giá Nội thành & Ngoại thành.
+    if (!address.trim()) {
+      setAddressError(null);
+      setVerifiedZone(null);
+      setVerifiedZoneLabel("");
+      setVerifiedAddress("");
+      activateQuote("compare");
+      return;
+    }
+
     const result = resolvePricingZone(provinceCode, address);
     if (!result.ok) {
       setVerifiedZone(null);
       setVerifiedZoneLabel("");
       setVerifiedAddress("");
+      setQuoteMode("none");
       setAddressError(result.error);
       return;
     }
@@ -444,13 +471,11 @@ export function WifiCostCalculator({
     setVerifiedZone(result.zone);
     setVerifiedZoneLabel(result.zoneLabel);
     setVerifiedAddress(result.displayAddress);
-    setHighlightQuote(true);
-    setQuoteScrollToken((token) => token + 1);
-    window.setTimeout(() => setHighlightQuote(false), 900);
+    activateQuote("single");
   }
 
   useEffect(() => {
-    if (!quoteScrollToken || !verifiedZone) return;
+    if (!quoteScrollToken || quoteMode === "none") return;
     if (typeof window === "undefined" || window.innerWidth >= 768) return;
 
     const timers: number[] = [];
@@ -493,7 +518,7 @@ export function WifiCostCalculator({
     return () => {
       for (const id of timers) window.clearTimeout(id);
     };
-  }, [quoteScrollToken, verifiedZone]);
+  }, [quoteScrollToken, quoteMode]);
 
   function handleBackToForm() {
     const container = scrollContainerRef.current;
@@ -774,7 +799,280 @@ export function WifiCostCalculator({
             </div>
 
             <div className="p-5 sm:p-6">
-              {verifiedZone ? (
+              {quoteMode === "compare" ? (
+                <div
+                  ref={quotePanelRef}
+                  className="animate-in fade-in slide-in-from-right-3 scroll-mt-28 space-y-4 duration-300"
+                >
+                  <div className="flex items-center justify-between md:hidden">
+                    <button
+                      type="button"
+                      onClick={handleBackToForm}
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#fff1f4] px-2.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-[#ffe4ea]"
+                    >
+                      ← Sửa thông tin
+                    </button>
+                  </div>
+
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-1">
+                      <p className="text-xs font-semibold tracking-wide text-brand uppercase">
+                        Báo giá dự kiến
+                      </p>
+                      <p className="text-sm leading-relaxed text-body">
+                        Chưa nhập địa chỉ — chọn vùng để xem giá. Nhập địa chỉ để
+                        chốt đúng bảng giá.
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-[#fff1f4] px-2.5 py-1 text-[11px] font-semibold text-brand">
+                      {cycle === 1
+                        ? "Hàng tháng"
+                        : cycle === 6
+                          ? "6 tháng"
+                          : "12 tháng"}
+                    </span>
+                  </div>
+
+                  <div
+                    className="grid grid-cols-2 gap-1 rounded-xl bg-[#fff1f4] p-1"
+                    role="tablist"
+                    aria-label="Chọn vùng giá"
+                  >
+                    {(
+                      [
+                        {
+                          id: "ngoai-thanh" as const,
+                          label: "Ngoại thành",
+                        },
+                        {
+                          id: "noi-thanh" as const,
+                          label: "Nội thành",
+                        },
+                      ] as const
+                    ).map((tab) => {
+                      const active = compareZone === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setCompareZone(tab.id)}
+                          className={cn(
+                            "rounded-lg px-3 py-2.5 text-sm font-semibold transition",
+                            active
+                              ? "bg-white text-brand shadow-sm"
+                              : "text-body hover:text-ink"
+                          )}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="space-y-3">
+                    {selectedNeed.plans.map((plan) => {
+                      const monthly =
+                        compareZone === "noi-thanh"
+                          ? plan.monthlyNoiThanh
+                          : plan.monthlyNgoaiThanh;
+                      const otherMonthly =
+                        compareZone === "noi-thanh"
+                          ? plan.monthlyNgoaiThanh
+                          : plan.monthlyNoiThanh;
+                      const otherLabel =
+                        compareZone === "noi-thanh"
+                          ? "Ngoại thành"
+                          : "Nội thành";
+                      const installList = INSTALL_LIST_BY_CYCLE[cycle];
+                      const installFee = INSTALL_FEE_BY_CYCLE[cycle];
+                      const prepayTotal = monthly * cycle;
+                      const firstPayment =
+                        cycle === 1 ? installFee : prepayTotal + installFee;
+                      const firstPaymentLabel =
+                        cycle === 1
+                          ? "Chi phí tháng đầu"
+                          : `Chi phí đóng trước lần đầu (${cycle} tháng)`;
+                      const nextMonthsLabel =
+                        cycle === 1
+                          ? "Các tháng sau"
+                          : "Các tháng sau khi hết kỳ";
+
+                      return (
+                        <div
+                          key={plan.code}
+                          className="space-y-4 rounded-2xl border border-[#ee0033]/20 bg-[#fffafa] p-4 sm:p-5"
+                        >
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="min-w-0 space-y-1.5">
+                              <span className="inline-flex items-center rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold text-white">
+                                {plan.code}
+                              </span>
+                              <p className="text-base font-bold text-ink sm:text-lg">
+                                {plan.speed}
+                              </p>
+                              <p className="text-xs leading-relaxed text-body sm:text-sm">
+                                {plan.equipment}
+                              </p>
+                              {plan.note ? (
+                                <p className="text-xs font-medium text-brand">
+                                  {plan.note}
+                                </p>
+                              ) : null}
+                            </div>
+                            <div className="shrink-0 text-right">
+                              <p className="text-xl font-bold text-brand tabular-nums">
+                                {formatVnd(monthly)}
+                              </p>
+                              <p className="mt-0.5 text-[11px] text-body">
+                                /tháng (đã VAT)
+                              </p>
+                              <p className="mt-1 text-[10px] text-body">
+                                {otherLabel}:{" "}
+                                <span className="tabular-nums">
+                                  {formatVnd(otherMonthly)}
+                                </span>
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="space-y-2.5 rounded-xl border border-line/80 bg-white px-3.5 py-3.5 text-xs sm:px-4 sm:text-sm">
+                            <p className="text-[11px] font-semibold tracking-wide text-body uppercase">
+                              Chi tiết thanh toán
+                            </p>
+                            <div className="flex justify-between gap-3 text-body">
+                              <span>Tiền cước ({cycle} tháng)</span>
+                              <span className="shrink-0 font-medium text-ink tabular-nums">
+                                {formatVnd(prepayTotal)}
+                              </span>
+                            </div>
+                            <div className="flex justify-between gap-3 text-body">
+                              <span>
+                                Phí hoà mạng
+                                {cycle > 1 ? " (ưu đãi đóng trước)" : ""}
+                              </span>
+                              <span className="flex shrink-0 items-center gap-1.5 font-medium">
+                                <span className="text-body/70 line-through decoration-body/50 tabular-nums">
+                                  {formatVnd(installList)}
+                                </span>
+                                <span className="text-brand" aria-hidden>
+                                  →
+                                </span>
+                                <span className="font-bold text-brand tabular-nums">
+                                  {formatVnd(installFee)}
+                                </span>
+                              </span>
+                            </div>
+                            {cycle === 12 ? (
+                              <div className="flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-2 text-xs font-medium text-emerald-700">
+                                <Gift
+                                  className="size-3.5 shrink-0"
+                                  aria-hidden
+                                />
+                                Tặng thêm 1 tháng sử dụng (tổng 13 tháng)
+                              </div>
+                            ) : null}
+                          </div>
+
+                          <div className="flex items-center gap-2.5 rounded-xl border border-[#ee0033]/20 bg-[#fff1f4] px-3.5 py-2.5">
+                            <TicketPercent
+                              className="size-5 shrink-0 text-brand"
+                              aria-hidden
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-bold text-brand">
+                                Đã áp dụng voucher
+                              </p>
+                              <p className="text-[11px] text-body">
+                                Đăng ký Online
+                              </p>
+                            </div>
+                            <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
+                              <Check
+                                className="size-3"
+                                strokeWidth={3}
+                                aria-hidden
+                              />
+                            </span>
+                          </div>
+
+                          <div className="space-y-3 rounded-xl border border-[#ee0033]/15 bg-white px-3.5 py-3.5 sm:px-4">
+                            <div className="flex items-baseline justify-between gap-3">
+                              <span className="text-sm font-semibold text-ink">
+                                {firstPaymentLabel}
+                              </span>
+                              <span className="shrink-0 text-lg font-bold text-brand tabular-nums">
+                                {formatVnd(firstPayment)}
+                              </span>
+                            </div>
+                            <div className="flex items-baseline justify-between gap-3 border-t border-dashed border-line pt-3 text-sm text-body">
+                              <span>{nextMonthsLabel}</span>
+                              <span className="shrink-0 font-semibold text-ink tabular-nums">
+                                {formatVnd(monthly)}
+                                <span className="text-[11px] font-normal text-body">
+                                  /tháng
+                                </span>
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="overflow-hidden rounded-xl border border-[#ee0033]/15 bg-white">
+                    <p className="bg-[#fff1f4] px-3.5 py-2.5 text-sm font-bold text-ink sm:px-4">
+                      Quyền lợi khi lắp đặt
+                    </p>
+                    <ul className="space-y-2.5 px-3.5 py-3.5 sm:px-4">
+                      {INSTALL_BENEFITS.map((benefit) => (
+                        <li
+                          key={benefit}
+                          className="flex items-start gap-2.5 text-sm leading-snug text-body"
+                        >
+                          <CheckCircle2
+                            className="mt-0.5 size-4 shrink-0 text-emerald-500"
+                            aria-hidden
+                          />
+                          <span>{benefit}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <p className="flex items-start gap-2 rounded-lg bg-emerald-50 px-3 py-2.5 text-xs font-medium leading-relaxed text-emerald-700">
+                    <CheckCircle2
+                      className="mt-0.5 size-3.5 shrink-0"
+                      aria-hidden
+                    />
+                    Cam kết không phát sinh bất kỳ chi phí nào khác
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <a
+                      href={`tel:${tel}`}
+                      className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand px-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
+                    >
+                      <span className="cta-icon-phone inline-flex">
+                        <Phone className="size-3.5" aria-hidden />
+                      </span>
+                      Gọi đăng ký
+                    </a>
+                    <a
+                      href={`https://zalo.me/${contact.zalo}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#0068ff]/25 bg-[#0068ff]/5 px-3 text-sm font-semibold text-[#0068ff] transition hover:bg-[#0068ff]/10"
+                    >
+                      <span className="cta-icon-zalo inline-flex">
+                        <MessageCircle className="size-3.5" aria-hidden />
+                      </span>
+                      Zalo
+                    </a>
+                  </div>
+                </div>
+              ) : quoteMode === "single" && verifiedZone ? (
                 <div className="animate-in fade-in slide-in-from-right-3 space-y-5 duration-300">
                   <div className="flex items-center justify-between md:hidden">
                     <button
@@ -1012,17 +1310,13 @@ export function WifiCostCalculator({
                 <div className="space-y-4">
                   <div className="rounded-xl border border-dashed border-[#ee0033]/30 bg-[#fff8f9] p-4">
                     <p className="text-sm font-semibold text-ink">
-                      Nhập địa chỉ để xem báo giá chính xác
+                      Bấm tính chi phí để xem báo giá
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-body sm:text-sm">
-                      Giá cước Internet Viettel khác nhau giữa khu vực{" "}
+                      Không nhập địa chỉ vẫn xem được cả 2 mức{" "}
                       <strong className="text-ink">Nội thành</strong> và{" "}
-                      <strong className="text-ink">Ngoại thành</strong>.
-                      Hãy nhập địa chỉ lắp đặt ở cột bên trái và bấm{" "}
-                      <strong className="text-brand">
-                        Tính chi phí lắp đặt ngay
-                      </strong>
-                      .
+                      <strong className="text-ink">Ngoại thành</strong>. Nhập
+                      địa chỉ để xác định đúng bảng giá áp dụng.
                     </p>
                   </div>
 
