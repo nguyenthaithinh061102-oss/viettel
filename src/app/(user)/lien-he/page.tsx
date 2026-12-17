@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { ContactForm } from "@/components/landing/contact-form";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -12,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ContactLinks } from "@/components/site/contact-links";
-import { areas, contactInfo } from "@/lib/content";
+import { contactInfo } from "@/lib/content";
 import { buildMetadata, keywordMap, localBusinessJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
@@ -45,19 +44,12 @@ export default function ContactPage() {
               <ContactLinks />
 
               <div>
-                <p className="mb-2 font-medium">Khu vực hỗ trợ chi tiết</p>
-                <ul className="grid gap-2 md:grid-cols-2">
-                  {areas.map((area) => (
-                    <li key={area.slug}>
-                      <Link
-                        href={`/khu-vuc/${area.slug}`}
-                        className="rounded-lg bg-muted/60 px-3 py-2 text-sm hover:bg-muted"
-                      >
-                        {area.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                <p className="mb-2 font-medium">Khu vực hỗ trợ</p>
+                <p className="rounded-lg bg-muted/60 px-3 py-2 text-sm leading-relaxed">
+                  Toàn quốc - kiểm tra phủ sóng và báo giá theo địa chỉ lắp đặt
+                  (Hà Nội, TP. Hồ Chí Minh, Đà Nẵng, Hải Phòng, Cần Thơ và các
+                  tỉnh/thành khác).
+                </p>
               </div>
             </CardContent>
           </Card>
