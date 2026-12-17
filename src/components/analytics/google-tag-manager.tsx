@@ -6,7 +6,7 @@ const GTM_ID = "GTM-KQTP55SR";
 
 function injectGtm() {
   if (typeof window === "undefined") return;
-  const w = window as Window & { dataLayer?: unknown[]; __gtmLoaded?: boolean };
+  const w = window as Window & { __gtmLoaded?: boolean };
   if (w.__gtmLoaded) return;
   w.__gtmLoaded = true;
 

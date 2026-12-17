@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Avoid 308 slash ↔ no-slash loops with the static LP under public/
+  skipTrailingSlashRedirect: true,
   async redirects() {
     return [
       {
@@ -17,6 +19,18 @@ const nextConfig: NextConfig = {
         source: "/goi-cuoc/xem",
         destination: "/internet/xem",
         permanent: true,
+      },
+    ];
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/lap-wifi-viettel",
+        destination: "/lap-wifi-viettel/index.html",
+      },
+      {
+        source: "/lap-wifi-viettel/",
+        destination: "/lap-wifi-viettel/index.html",
       },
     ];
   },

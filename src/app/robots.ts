@@ -18,6 +18,8 @@ export default function robots(): MetadataRoute.Robots {
           "/forgot-password",
           "/reset-password",
           "/lien-he?*",
+          "/lap-wifi-viettel",
+          "/lap-wifi-viettel/",
         ],
       },
       { userAgent: "GPTBot", allow: "/" },
