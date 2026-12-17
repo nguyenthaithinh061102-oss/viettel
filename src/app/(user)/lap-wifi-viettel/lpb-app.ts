@@ -8,12 +8,6 @@ import {
   type PlanState,
 } from "./wifi-rates";
 
-declare global {
-  interface Window {
-    dataLayer: Record<string, unknown>[];
-  }
-}
-
 export function initLpb(): () => void {
   const ac = new AbortController();
   const { signal } = ac;
@@ -36,12 +30,15 @@ export function initLpb(): () => void {
   const sections = navLinks
     .map((a) => document.querySelector(a.hash))
     .filter((el): el is Element => Boolean(el));
-  const copyBtn = $("copy") as HTMLButtonElement | null;
-  const fallback = $("copy-fallback") as HTMLTextAreaElement | null;
-  const note = $("copy-state");
-  if (!copyBtn || !fallback || !note || !$("choices") || !$("tv-type")) {
+  const copyBtnEl = $("copy") as HTMLButtonElement | null;
+  const fallbackEl = $("copy-fallback") as HTMLTextAreaElement | null;
+  const noteEl = $("copy-state");
+  if (!copyBtnEl || !fallbackEl || !noteEl || !$("choices") || !$("tv-type")) {
     return () => ac.abort();
   }
+  const copyBtn = copyBtnEl;
+  const fallback = fallbackEl;
+  const note = noteEl;
   const controls = Array.from(
     document.querySelectorAll<HTMLButtonElement>(".lpb button[data-choice]")
   );
@@ -51,9 +48,11 @@ export function initLpb(): () => void {
     callback: "open_callback_form",
     plans: "view_other_plans",
   };
-  const copyLabel = copyBtn.querySelector("span");
-  const copyIcon = copyBtn.querySelector("use");
-  if (!copyLabel || !copyIcon) return () => ac.abort();
+  const copyLabelEl = copyBtn.querySelector("span");
+  const copyIconEl = copyBtn.querySelector("use");
+  if (!copyLabelEl || !copyIconEl) return () => ac.abort();
+  const copyLabel = copyLabelEl;
+  const copyIcon = copyIconEl;
   const initialLabel = copyLabel.textContent ?? "";
   const initialHint = note.textContent ?? "";
   let revision = 0;

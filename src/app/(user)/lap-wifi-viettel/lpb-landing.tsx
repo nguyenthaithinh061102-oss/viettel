@@ -8,12 +8,6 @@ type LpbLandingProps = {
   html: string;
 };
 
-declare global {
-  interface Window {
-    dataLayer: Record<string, unknown>[];
-  }
-}
-
 export function LpbLanding({ html }: LpbLandingProps) {
   useEffect(() => {
     window.dataLayer = window.dataLayer || [];
