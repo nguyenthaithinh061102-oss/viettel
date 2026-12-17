@@ -3,12 +3,6 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-declare global {
-  interface Window {
-    dataLayer?: unknown[];
-  }
-}
-
 export function GtmRouteListener() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
