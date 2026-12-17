@@ -52,6 +52,36 @@ function splitPrice(price: string): { amount: string; unit: string } {
   return { amount: price, unit: "/tháng" };
 }
 
+/** Giá 2 vùng đã biết (Wi-Fi 6) — fallback khi priceNote bị ghi đè / thiếu. */
+const DUAL_ZONE_BY_SLUG: Record<string, { ngoai: string; noi: string }> = {
+  "netvt01-t": { ngoai: "195.000đ", noi: "235.000đ" },
+  "netvt2-t": { ngoai: "240.000đ", noi: "265.000đ" },
+  "meshvt1-t": { ngoai: "210.000đ", noi: "255.000đ" },
+  "meshvt2-t": { ngoai: "245.000đ", noi: "289.000đ" },
+  "meshvt3-t": { ngoai: "299.000đ", noi: "359.000đ" },
+};
+
+/** "Ngoại thành 195.000đ · Nội thành 235.000đ" from priceNote or known map. */
+function dualZonePriceHint(item: ServicePackage): string | null {
+  const note = item.priceNote ?? "";
+  const both = note.match(
+    /ngoại\s*thành\s+([\d.]+đ)[\s\S]{0,12}?nội\s*thành\s+([\d.]+đ)/i
+  );
+  if (both) {
+    return `Ngoại thành ${both[1]} · Nội thành ${both[2]}`;
+  }
+  const inner = note.match(/nội\s*thành\s+([\d.]+đ)/i);
+  if (inner) {
+    const ngoai = item.price.replace(/\s*\/\s*tháng/i, "").trim();
+    return `Ngoại thành ${ngoai} · Nội thành ${inner[1]}`;
+  }
+  const known = DUAL_ZONE_BY_SLUG[item.slug];
+  if (known) {
+    return `Ngoại thành ${known.ngoai} · Nội thành ${known.noi}`;
+  }
+  return null;
+}
+
 type CardShellProps = {
   item: ServicePackage;
   iconSrc: string;
@@ -248,103 +278,116 @@ function CardShell({
           ))}
         </ul>
 
-        <p className="mt-4 flex flex-wrap items-baseline gap-x-1.5 max-md:mt-2.5">
-          <span className="text-[30px] leading-none font-extrabold tracking-tight text-brand max-md:text-lg">
-            {amount}
-          </span>
-          <span className="text-[14px] font-medium text-body max-md:text-xs">
-            {unit}
-          </span>
-        </p>
-        {priceHint ? (
-          <p className="mt-1 text-[13px] leading-snug text-body">{priceHint}</p>
-        ) : null}
+        <div className="mt-auto pt-4 max-md:pt-2.5">
+          <p className="flex flex-wrap items-baseline gap-x-1.5">
+            <span className="text-[30px] leading-none font-extrabold tracking-tight text-brand max-md:text-lg">
+              {amount}
+            </span>
+            <span className="text-[14px] font-medium text-body max-md:text-xs">
+              {unit}
+            </span>
+          </p>
+          {priceHint ? (
+            <p className="mt-1.5 text-[13px] leading-snug text-body max-md:text-[11px]">
+              {priceHint}
+            </p>
+          ) : null}
 
-        {isBestseller ? (
-          <div
-            className={cn(
-              "mt-auto flex flex-col items-center pt-5",
-              !preview && "pointer-events-auto"
-            )}
-          >
-            <div className="relative w-full pt-3">
-              <span className="pointer-events-none absolute top-0 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#f0c14b]/80 bg-gradient-to-b from-[#ffe566] to-[#f5c518] px-2.5 py-0.5 text-[10px] font-bold tracking-wide whitespace-nowrap text-[#3d2a00] shadow-[0_2px_8px_rgba(245,197,24,0.45)] max-md:px-2 max-md:text-[9px]">
-                <Flame
-                  className="size-3 shrink-0 fill-[#ee0033] text-[#ee0033] max-md:size-2.5"
+          {isBestseller ? (
+            <div
+              className={cn(
+                "mt-4 flex flex-col items-center",
+                !preview && "pointer-events-auto"
+              )}
+            >
+              <div className="relative w-full pt-3">
+                <span className="pointer-events-none absolute top-0 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#f0c14b]/80 bg-gradient-to-b from-[#ffe566] to-[#f5c518] px-2.5 py-0.5 text-[10px] font-bold tracking-wide whitespace-nowrap text-[#3d2a00] shadow-[0_2px_8px_rgba(245,197,24,0.45)] max-md:px-2 max-md:text-[9px]">
+                  <Flame
+                    className="size-3 shrink-0 fill-[#ee0033] text-[#ee0033] max-md:size-2.5"
+                    aria-hidden
+                  />
+                  Được chọn nhiều nhất
+                </span>
+                {preview ? (
+                  <div className="inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl border-2 border-[#f5c518] bg-[#ee0033] text-[15px] font-bold text-white shadow-[0_10px_22px_-12px_rgba(200,16,27,0.65)] max-md:h-10 max-md:text-xs">
+                    {registerLabel}
+                    <ArrowRight
+                      className="size-4 shrink-0 max-md:size-3.5"
+                      aria-hidden
+                    />
+                  </div>
+                ) : (
+                  <Link
+                    href={`/lien-he?goi=${item.slug}`}
+                    aria-label={`Đăng ký gói ${title}`}
+                    className="inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl border-2 border-[#f5c518] bg-[#ee0033] text-[15px] font-bold text-white shadow-[0_10px_22px_-12px_rgba(200,16,27,0.65)] transition hover:bg-brand-hover active:translate-y-px max-md:h-10 max-md:text-xs"
+                  >
+                    {registerLabel}
+                    <ArrowRight
+                      className="size-4 shrink-0 max-md:size-3.5"
+                      aria-hidden
+                    />
+                  </Link>
+                )}
+              </div>
+              <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-[12px] leading-snug text-body max-md:text-[10px]">
+                <Users
+                  className="size-3.5 shrink-0 text-body max-md:size-3"
                   aria-hidden
                 />
-                Được chọn nhiều nhất
-              </span>
+                Gói được khách hàng đăng ký nhiều nhất
+              </p>
               {preview ? (
-                <div className="inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl border-2 border-[#f5c518] bg-[#ee0033] text-[15px] font-bold text-white shadow-[0_10px_22px_-12px_rgba(200,16,27,0.65)] max-md:h-10 max-md:text-xs">
+                <div className="mt-1.5 text-[13px] font-semibold text-body underline underline-offset-2 max-md:text-[11px]">
+                  Xem chi tiết
+                </div>
+              ) : (
+                <Link
+                  href={detailHrefResolved}
+                  aria-label={`Xem chi tiết gói ${title}`}
+                  className="mt-1.5 text-[13px] font-semibold text-body underline underline-offset-2 transition hover:text-brand max-md:text-[11px]"
+                >
+                  Xem chi tiết
+                </Link>
+              )}
+            </div>
+          ) : (
+            <div
+              className={cn(
+                "mt-4 flex flex-col items-center",
+                !preview &&
+                  "pointer-events-auto max-md:flex-row max-md:items-stretch max-md:gap-1.5"
+              )}
+            >
+              {preview ? (
+                <div className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-brand text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(200,16,27,0.65)]">
                   {registerLabel}
-                  <ArrowRight className="size-4 shrink-0 max-md:size-3.5" aria-hidden />
                 </div>
               ) : (
                 <Link
                   href={`/lien-he?goi=${item.slug}`}
                   aria-label={`Đăng ký gói ${title}`}
-                  className="inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl border-2 border-[#f5c518] bg-[#ee0033] text-[15px] font-bold text-white shadow-[0_10px_22px_-12px_rgba(200,16,27,0.65)] transition hover:bg-brand-hover active:translate-y-px max-md:h-10 max-md:text-xs"
+                  className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-brand text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(200,16,27,0.65)] transition hover:bg-brand-hover active:translate-y-px max-md:h-9 max-md:min-w-0 max-md:flex-1 max-md:rounded-lg max-md:px-1 max-md:text-xs"
                 >
                   {registerLabel}
-                  <ArrowRight className="size-4 shrink-0 max-md:size-3.5" aria-hidden />
+                </Link>
+              )}
+              {preview ? (
+                <div className="mt-3 text-[14px] font-semibold text-body">
+                  Xem chi tiết
+                </div>
+              ) : (
+                <Link
+                  href={detailHrefResolved}
+                  aria-label={`Xem chi tiết gói ${title}`}
+                  className="mt-3 text-[14px] font-semibold text-body transition hover:text-brand max-md:mt-0 max-md:inline-flex max-md:h-9 max-md:min-w-0 max-md:flex-1 max-md:items-center max-md:justify-center max-md:rounded-lg max-md:border max-md:border-[#e3dede] max-md:px-1 max-md:text-xs"
+                >
+                  Xem chi tiết
                 </Link>
               )}
             </div>
-            <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-[12px] leading-snug text-body max-md:text-[10px]">
-              <Users className="size-3.5 shrink-0 text-body max-md:size-3" aria-hidden />
-              Gói được khách hàng đăng ký nhiều nhất
-            </p>
-            {preview ? (
-              <div className="mt-1.5 text-[13px] font-semibold text-body underline underline-offset-2 max-md:text-[11px]">
-                Xem chi tiết
-              </div>
-            ) : (
-              <Link
-                href={detailHrefResolved}
-                aria-label={`Xem chi tiết gói ${title}`}
-                className="mt-1.5 text-[13px] font-semibold text-body underline underline-offset-2 transition hover:text-brand max-md:text-[11px]"
-              >
-                Xem chi tiết
-              </Link>
-            )}
-          </div>
-        ) : (
-          <div
-            className={cn(
-              "mt-auto flex flex-col items-center pt-4",
-              !preview &&
-                "pointer-events-auto max-md:flex-row max-md:items-stretch max-md:gap-1.5 max-md:pt-2.5"
-            )}
-          >
-            {preview ? (
-              <div className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-brand text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(200,16,27,0.65)]">
-                {registerLabel}
-              </div>
-            ) : (
-              <Link
-                href={`/lien-he?goi=${item.slug}`}
-                aria-label={`Đăng ký gói ${title}`}
-                className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-brand text-[16px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_22px_-12px_rgba(200,16,27,0.65)] transition hover:bg-brand-hover active:translate-y-px max-md:h-9 max-md:min-w-0 max-md:flex-1 max-md:rounded-lg max-md:px-1 max-md:text-xs"
-              >
-                {registerLabel}
-              </Link>
-            )}
-            {preview ? (
-              <div className="mt-3 text-[14px] font-semibold text-body">
-                Xem chi tiết
-              </div>
-            ) : (
-              <Link
-                href={detailHrefResolved}
-                aria-label={`Xem chi tiết gói ${title}`}
-                className="mt-3 text-[14px] font-semibold text-body transition hover:text-brand max-md:mt-0 max-md:inline-flex max-md:h-9 max-md:min-w-0 max-md:flex-1 max-md:items-center max-md:justify-center max-md:rounded-lg max-md:border max-md:border-[#e3dede] max-md:px-1 max-md:text-xs"
-              >
-                Xem chi tiết
-              </Link>
-            )}
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </article>
   );
@@ -366,7 +409,6 @@ function InternetCatalogCard({
   const area = pricing?.areaZone?.trim() || "Xã / Ngoại thành";
 
   const uploaded = uploadedPackageImage(item);
-  const innerCity = item.priceNote?.match(/nội thành\s+([\d.]+đ)/i);
   const smokeBySlug: Record<string, string> = {
     "netvt2-t": "Tặng 1 cảm biến khói · Hà Nội và TP. Hồ Chí Minh",
     "meshvt2-t": "Tặng 2 cảm biến khói · Hà Nội và TP. Hồ Chí Minh",
@@ -383,9 +425,7 @@ function InternetCatalogCard({
       imageAlt={`Gói Internet ${displayName}`}
       code={code}
       title={spaceSpeed(item.headline)}
-      priceHint={
-        innerCity ? `Ngoại thành ${item.price.replace("/tháng", "")} · Nội thành ${innerCity[1]}` : null
-      }
+      priceHint={dualZonePriceHint(item)}
       rows={[
         { kind: "check", text: equipment },
         ...(smokeGift ? [{ kind: "check" as const, text: smokeGift }] : []),
@@ -437,6 +477,7 @@ function CatalogCard({
           ? spaceSpeed(item.displayName ?? item.headline)
           : spaceSpeed(item.headline)
       }
+      priceHint={dualZonePriceHint(item)}
       rows={rows}
       mediaVariant={uploaded || isCamera ? "product" : "icon"}
       detailHref={detailHref}
