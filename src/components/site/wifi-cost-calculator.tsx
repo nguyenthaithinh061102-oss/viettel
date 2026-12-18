@@ -17,7 +17,6 @@ import {
   Search,
   Smartphone,
   Sparkles,
-  TicketPercent,
   X,
 } from "lucide-react";
 import { usePublicContact } from "@/components/site/package-edits-provider";
@@ -975,28 +974,6 @@ export function WifiCostCalculator({
                             ) : null}
                           </div>
 
-                          <div className="flex items-center gap-2.5 rounded-xl border border-[#ee0033]/20 bg-[#fff1f4] px-3.5 py-2.5">
-                            <TicketPercent
-                              className="size-5 shrink-0 text-brand"
-                              aria-hidden
-                            />
-                            <div className="min-w-0 flex-1">
-                              <p className="text-sm font-bold text-brand">
-                                Đã áp dụng voucher
-                              </p>
-                              <p className="text-[11px] text-body">
-                                Đăng ký Online
-                              </p>
-                            </div>
-                            <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
-                              <Check
-                                className="size-3"
-                                strokeWidth={3}
-                                aria-hidden
-                              />
-                            </span>
-                          </div>
-
                           <div className="space-y-3 rounded-xl border border-[#ee0033]/15 bg-white px-3.5 py-3.5 sm:px-4">
                             <div className="flex items-baseline justify-between gap-3">
                               <span className="text-sm font-semibold text-ink">
@@ -1212,24 +1189,6 @@ export function WifiCostCalculator({
                                 Tặng thêm 1 tháng sử dụng (tổng 13 tháng)
                               </div>
                             ) : null}
-                          </div>
-
-                          <div className="flex items-center gap-2.5 rounded-xl border border-[#ee0033]/20 bg-[#fff1f4] px-3.5 py-2.5">
-                            <TicketPercent
-                              className="size-5 shrink-0 text-brand"
-                              aria-hidden
-                            />
-                            <div className="min-w-0 flex-1">
-                              <p className="text-sm font-bold text-brand">
-                                Đã áp dụng voucher
-                              </p>
-                              <p className="text-[11px] text-body">
-                                Đăng ký Online
-                              </p>
-                            </div>
-                            <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
-                              <Check className="size-3" strokeWidth={3} aria-hidden />
-                            </span>
                           </div>
 
                           <div className="overflow-hidden rounded-xl border border-[#ee0033]/15 bg-white">

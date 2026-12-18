@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { ContactForm } from "@/components/landing/contact-form";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SimplePageHero } from "@/components/site/simple-page-hero";
@@ -9,7 +8,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { ContactLinks } from "@/components/site/contact-links";
 import { contactInfo } from "@/lib/content";
 import { buildMetadata, keywordMap, localBusinessJsonLd } from "@/lib/seo";
@@ -58,13 +56,11 @@ export default function ContactPage() {
             <CardHeader>
               <CardTitle>Đăng ký tư vấn</CardTitle>
               <CardDescription>
-                Điền thông tin để tư vấn viên kiểm tra phủ sóng và gọi lại.
+                Để lại họ tên và số điện thoại để tư vấn viên gọi lại.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Suspense fallback={<Skeleton className="h-64 w-full" />}>
-                <ContactForm />
-              </Suspense>
+              <ContactForm />
             </CardContent>
           </Card>
         </div>
