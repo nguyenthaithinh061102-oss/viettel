@@ -16,6 +16,7 @@ import { canViewAdmin } from "@/lib/admin-role";
 import { Button } from "@/components/ui/button";
 import { usePublicContact } from "@/components/site/package-edits-provider";
 import { primaryNav, supportNav } from "@/lib/data";
+import { siteConfig } from "@/lib/seo/config";
 import { cn } from "@/lib/utils";
 
 type MobileNavProps = {
@@ -67,16 +68,22 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-white/95 shadow-[0_4px_18px_-12px_rgba(20,24,31,0.12)] backdrop-blur-md max-lg:pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto flex h-16 w-full max-w-[1264px] items-center justify-between gap-3 px-5 md:px-12">
-        <Link href="/" className="mr-2 flex shrink-0 items-center lg:mr-4">
+      <div className="mx-auto flex min-h-16 w-full max-w-[1264px] items-center justify-between gap-3 px-5 py-2 md:px-12">
+        <Link
+          href="/"
+          className="mr-2 flex shrink-0 flex-col items-start justify-center lg:mr-4"
+        >
           <Image
             src="/brand/viettel-wordmark.webp"
             alt="Viettel"
             width={150}
             height={32}
-            className="h-8 w-auto"
+            className="h-7 w-auto sm:h-8"
             priority={false}
           />
+          <span className="mt-0.5 max-w-[11.5rem] text-[10px] leading-tight text-body sm:max-w-none sm:text-[11px]">
+            {siteConfig.partnerTagline}
+          </span>
         </Link>
 
         <nav className="hidden flex-1 items-center lg:flex">

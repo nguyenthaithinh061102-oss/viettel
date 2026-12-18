@@ -21,7 +21,8 @@ export const siteConfig = {
   zalo: contactInfo.zalo,
   areasLabel: "Việt Nam",
   legalNote:
-    "Website của đơn vị tư vấn / đại lý lắp đặt Viettel theo địa bàn, không phải trang chính thức của Viettel Group.",
+    "Website được vận hành bởi Nguyễn Thị Thái Hoàng – đối tác kinh doanh theo hợp đồng hợp tác với Viettelpost, hỗ trợ tư vấn và đăng ký dịch vụ Internet Viettel. Đây không phải website chính thức của Tập đoàn Viettel.",
+  partnerTagline: "Đối tác tư vấn đăng ký dịch vụ Viettel",
 } as const;
 
 export function getSiteUrl() {

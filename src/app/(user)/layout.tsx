@@ -4,14 +4,6 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SkipToContent } from "@/components/layout/skip-to-content";
 import { PackageEditsProvider } from "@/components/site/package-edits-provider";
 
-const FloatingContact = dynamic(
-  () =>
-    import("@/components/site/floating-contact").then((mod) => ({
-      default: mod.FloatingContact,
-    })),
-  { loading: () => null }
-);
-
 const StickyContactBar = dynamic(
   () =>
     import("@/components/site/sticky-contact-bar").then((mod) => ({
@@ -33,7 +25,6 @@ export default function UserLayout({
         {children}
       </main>
       <SiteFooter />
-      <FloatingContact />
       <StickyContactBar />
     </PackageEditsProvider>
   );

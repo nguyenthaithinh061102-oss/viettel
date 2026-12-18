@@ -16,6 +16,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/khu-vuc",
     "/tin-tuc",
     "/lien-he",
+    "/gioi-thieu",
+    "/chinh-sach-bao-mat",
+    "/chinh-sach-cookie",
+    "/dieu-khoan-su-dung",
+    "/chinh-sach-thanh-toan",
   ].map((path) => ({
     url: `${base}${path}`,
     lastModified: new Date(),
