@@ -56,7 +56,7 @@ export const aboutPage: LegalPage = {
     {
       heading: "Thông tin người phụ trách",
       paragraphs: [
-        "Người phụ trách tư vấn và tiếp nhận yêu cầu đăng ký: Nguyễn Thị Thái Hoàng, đối tác kinh doanh theo hợp đồng hợp tác kinh doanh với Công ty TNHH Một thành viên Dịch vụ và Thương mại Viettelpost.",
+        "Người phụ trách tư vấn và tiếp nhận yêu cầu đăng ký: Nguyễn Thị Thái Hoàng, chuyên viên tư vấn, nhân viên trực thuộc Tập đoàn Viettel.",
         "Website là kênh tư vấn và hỗ trợ đăng ký dịch vụ, không phải website chính thức của Tập đoàn Công nghiệp – Viễn thông Quân đội (Viettel). Dịch vụ viễn thông do Viettel hoặc đơn vị cung cấp dịch vụ thuộc hệ thống Viettel thực hiện theo hợp đồng được ký với khách hàng.",
       ],
     },
@@ -234,7 +234,7 @@ export const termsOfUsePage: LegalPage = {
   sections: [
     {
       paragraphs: [
-        "Các điều khoản dưới đây áp dụng khi bạn truy cập hoặc sử dụng website lapdatwifiviettelgiare.com. Website do Nguyễn Thị Thái Hoàng phụ trách với vai trò đối tác kinh doanh theo hợp đồng hợp tác với Viettelpost, hỗ trợ tư vấn và đăng ký dịch vụ Viettel; đây không phải cổng thông tin chính thức của Tập đoàn Viettel.",
+        "Các điều khoản dưới đây áp dụng khi bạn truy cập hoặc sử dụng website lapdatwifiviettelgiare.com. Website do Nguyễn Thị Thái Hoàng phụ trách với vai trò chuyên viên tư vấn, nhân viên trực thuộc Tập đoàn Viettel, hỗ trợ tư vấn và đăng ký dịch vụ Viettel; đây không phải cổng thông tin chính thức của Tập đoàn Viettel.",
       ],
     },
     {

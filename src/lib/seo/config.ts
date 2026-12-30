@@ -20,9 +20,25 @@ export const siteConfig = {
   email: contactInfo.email,
   zalo: contactInfo.zalo,
   areasLabel: "Việt Nam",
-  legalNote:
-    "Website được vận hành bởi Nguyễn Thị Thái Hoàng – đối tác kinh doanh theo hợp đồng hợp tác với Viettelpost, hỗ trợ tư vấn và đăng ký dịch vụ Internet Viettel. Đây không phải website chính thức của Tập đoàn Viettel.",
-  partnerTagline: "Đối tác tư vấn đăng ký dịch vụ Viettel",
+  commitment: {
+    title: "Lời cam kết minh bạch",
+    paragraphs: [
+      "Website này thuộc sở hữu của nhân viên tư vấn dịch vụ trực thuộc Tập đoàn Công nghiệp – Viễn thông Quân đội (Viettel), là kênh đăng ký dịch vụ và hỗ trợ kỹ thuật tận tâm. Mọi hợp đồng của quý khách đều được ký kết trực tiếp với nhà mạng Viettel theo đúng quy định của pháp luật.",
+      "Website https://www.lapdatwifiviettelgiare.com/ là kênh tư vấn, bán hàng online của nhân viên Viettel trên toàn quốc, không phải website chính thức của Tập đoàn Viettel. Giá cước và ưu đãi áp dụng theo chính sách hiện hành của Viettel.",
+    ],
+    items: [
+      {
+        label: "Đơn vị cung cấp dịch vụ",
+        value:
+          "Tổng Công ty Viễn thông Viettel (Viettel Telecom) - Chi nhánh Tập đoàn Công nghiệp - Viễn thông Quân đội",
+      },
+      {
+        label: "Chịu trách nhiệm nội dung trên website",
+        value: "Chuyên viên tư vấn Nguyễn Thị Thái Hoàng",
+      },
+    ],
+  },
+  partnerTagline: "Chuyên viên tư vấn đăng ký dịch vụ Viettel",
 } as const;
 
 export function getSiteUrl() {

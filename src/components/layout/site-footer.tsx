@@ -35,9 +35,26 @@ export function SiteFooter() {
               Internet, Truyền hình, Camera - nhận đăng ký lắp đặt trên toàn
               quốc, kiểm tra phủ sóng theo địa chỉ.
             </p>
-            <p className="mt-3 max-w-md text-xs leading-relaxed text-white/70">
-              {siteConfig.legalNote}
-            </p>
+            <div className="mt-5 max-w-md space-y-2 text-xs leading-relaxed text-white/70">
+              <h3 className="text-sm font-semibold text-white">
+                {siteConfig.commitment.title}
+              </h3>
+              {siteConfig.commitment.paragraphs.map((text) => (
+                <p key={text} className="wrap-break-word">
+                  {text}
+                </p>
+              ))}
+              <ul className="list-disc space-y-1 pl-4">
+                {siteConfig.commitment.items.map((item) => (
+                  <li key={item.label}>
+                    <span className="font-semibold text-white/85">
+                      {item.label}:
+                    </span>{" "}
+                    {item.value}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4 md:gap-x-6 lg:contents">
@@ -134,7 +151,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-white/10 px-5 py-5 text-center text-xs leading-relaxed text-white/70 md:px-12">
-        © {new Date().getFullYear()} {siteConfig.name}. {siteConfig.legalNote}
+        © {new Date().getFullYear()} {siteConfig.name}
       </div>
     </footer>
   );
