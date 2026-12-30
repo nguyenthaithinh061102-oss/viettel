@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { areas, packages, posts } from "@/lib/content";
 import { packageDetailPath } from "@/lib/content/package-paths";
+import { postCategories } from "@/lib/content/post-categories";
 import { getSiteUrl } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -36,10 +37,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: new Date(),
   }));
 
+  const postCategoryRoutes = postCategories.map((category) => ({
+    url: `${base}${category.href}`,
+    lastModified: new Date(),
+  }));
+
   const postRoutes = posts.map((post) => ({
     url: `${base}/tin-tuc/${post.slug}`,
     lastModified: new Date(post.date),
   }));
 
-  return [...staticRoutes, ...packageRoutes, ...areaRoutes, ...postRoutes];
+  return [
+    ...staticRoutes,
+    ...packageRoutes,
+    ...areaRoutes,
+    ...postCategoryRoutes,
+    ...postRoutes,
+  ];
 }

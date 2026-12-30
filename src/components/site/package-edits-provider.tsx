@@ -34,8 +34,9 @@ const PackageEditsContext = createContext<{
   edits: Record<string, PackageEdit>;
   ready: boolean;
   posts: Post[] | null;
+  postsReady: boolean;
   products: ServicePackage[] | null;
-}>({ edits: {}, ready: false, posts: null, products: null });
+}>({ edits: {}, ready: false, posts: null, postsReady: false, products: null });
 
 function asPublicPackage(row: PackageEdit): ServicePackage | null {
   const item = packageFromStoredEdit(row);
@@ -71,6 +72,7 @@ export function PackageEditsProvider({ children }: { children: ReactNode }) {
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [products, setProducts] = useState<ServicePackage[] | null>(null);
   const [ready, setReady] = useState(false);
+  const [postsReady, setPostsReady] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -110,7 +112,9 @@ export function PackageEditsProvider({ children }: { children: ReactNode }) {
           });
 
           fetchPublishedPosts().then(({ data, error }) => {
-            if (!mounted || error || !data?.length) return;
+            if (!mounted) return;
+            setPostsReady(true);
+            if (error || !data?.length) return;
             setPosts(
               data.map((row) => {
                 const post = sitePostAsCard(row);
@@ -122,6 +126,9 @@ export function PackageEditsProvider({ children }: { children: ReactNode }) {
         }
       );
     };
+
+    // News pages are made of these posts, so they cannot wait for the delay below.
+    if (window.location.pathname.startsWith("/tin-tuc")) start();
 
     // Prefer waiting for real user intent so LCP/TBT stay clear on first paint.
     window.addEventListener("scroll", start, { once: true, passive: true });
@@ -139,7 +146,7 @@ export function PackageEditsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <PackageEditsContext.Provider value={{ edits, ready, posts, products }}>
+    <PackageEditsContext.Provider value={{ edits, ready, posts, postsReady, products }}>
       {children}
     </PackageEditsContext.Provider>
   );
@@ -182,6 +189,11 @@ export function useDbPackages(category: PackageCategory) {
 
 export function usePublicPosts() {
   return useContext(PackageEditsContext).posts;
+}
+
+/** True once the posts request has finished, even if it returned nothing. */
+export function usePublicPostsReady() {
+  return useContext(PackageEditsContext).postsReady;
 }
 
 export function usePublicProducts() {

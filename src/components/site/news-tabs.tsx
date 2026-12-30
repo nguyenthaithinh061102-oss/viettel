@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { FaqAccordion } from "@/components/site/faq-accordion";
-import { usePublicPosts } from "@/components/site/package-edits-provider";
-import { PostCard } from "@/components/site/post-card";
+import { NewsPosts } from "@/components/site/news-posts";
 import type { Faq, Post } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
@@ -14,8 +13,6 @@ type NewsTabsProps = {
 
 /** Lightweight tabs — no @base-ui/tabs on first paint path. */
 export function NewsTabs({ posts, faqs }: NewsTabsProps) {
-  const live = usePublicPosts();
-  const items = live && live.length > 0 ? live : posts;
   const [tab, setTab] = useState<"posts" | "faq">("posts");
 
   return (
@@ -57,11 +54,7 @@ export function NewsTabs({ posts, faqs }: NewsTabsProps) {
 
       {tab === "posts" ? (
         <div role="tabpanel" className="mt-6">
-          <div className="grid gap-4 md:grid-cols-2">
-            {items.map((post, index) => (
-              <PostCard key={post.slug} post={post} priority={index < 2} />
-            ))}
-          </div>
+          <NewsPosts posts={posts} />
         </div>
       ) : (
         <div role="tabpanel" className="mt-6">

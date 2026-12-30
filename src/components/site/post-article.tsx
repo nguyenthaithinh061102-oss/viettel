@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SimplePageHero } from "@/components/site/simple-page-hero";
 import { Badge } from "@/components/ui/badge";
+import { postCategoryHref } from "@/lib/content/post-categories";
 import { defaultPostCategory, postCategoryLabel, type Post } from "@/lib/content/types";
 import { looksLikeHtml, postTableClass, sanitizePostHtml } from "@/lib/post-body";
 import { postSlugMatches } from "@/lib/post-href";
@@ -73,6 +74,7 @@ export function PostArticle({ slug, fallback = null }: PostArticleProps) {
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Tin tức", href: "/tin-tuc" },
+          { label: postCategoryLabel[category], href: postCategoryHref(category) },
           { label: title },
         ]}
       />

@@ -3,10 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
+import { NewsPosts } from "@/components/site/news-posts";
 import { SimplePageHero } from "@/components/site/simple-page-hero";
 import { Badge } from "@/components/ui/badge";
 import { getPostBySlug, posts } from "@/lib/content";
-import { postCategoryLabel } from "@/lib/content/types";
+import {
+  isPostCategory,
+  postCategories,
+  postCategoryHref,
+} from "@/lib/content/post-categories";
+import { postCategoryLabel, type PostCategory } from "@/lib/content/types";
 import {
   articleJsonLd,
   breadcrumbJsonLd,
@@ -18,13 +24,21 @@ type PageProps = {
 };
 
 export function generateStaticParams() {
-  return posts.map((post) => ({ slug: post.slug }));
+  return [...postCategories, ...posts].map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
+  const category = postCategories.find((item) => item.slug === slug);
+  if (category) {
+    return buildMetadata({
+      title: category.label,
+      description: category.description,
+      path: category.href,
+    });
+  }
   const post = getPostBySlug(slug);
   if (!post) return { title: "Tin tức" };
   return buildMetadata({
@@ -38,6 +52,7 @@ export async function generateMetadata({
 
 export default async function PostDetailPage({ params }: PageProps) {
   const { slug } = await params;
+  if (isPostCategory(slug)) return <CategoryPage slug={slug} />;
   const post = getPostBySlug(slug);
   if (!post) notFound();
 
@@ -49,6 +64,10 @@ export default async function PostDetailPage({ params }: PageProps) {
           breadcrumbJsonLd([
             { name: "Trang chủ", path: "/" },
             { name: "Tin tức", path: "/tin-tuc" },
+            {
+              name: postCategoryLabel[post.category],
+              path: postCategoryHref(post.category),
+            },
             { name: post.title, path: `/tin-tuc/${post.slug}` },
           ]),
         ]}
@@ -59,6 +78,10 @@ export default async function PostDetailPage({ params }: PageProps) {
         crumbs={[
           { label: "Trang chủ", href: "/" },
           { label: "Tin tức", href: "/tin-tuc" },
+          {
+            label: postCategoryLabel[post.category],
+            href: postCategoryHref(post.category),
+          },
           { label: post.title },
         ]}
       />
@@ -95,6 +118,38 @@ export default async function PostDetailPage({ params }: PageProps) {
           </p>
         </div>
       </article>
+      <ContactCta />
+    </>
+  );
+}
+
+function CategoryPage({ slug }: { slug: PostCategory }) {
+  const category = postCategories.find((item) => item.slug === slug);
+  if (!category) notFound();
+
+  return (
+    <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Trang chủ", path: "/" },
+          { name: "Tin tức", path: "/tin-tuc" },
+          { name: category.label, path: category.href },
+        ])}
+      />
+      <SimplePageHero
+        title={category.label}
+        description={category.description}
+        crumbs={[
+          { label: "Trang chủ", href: "/" },
+          { label: "Tin tức", href: "/tin-tuc" },
+          { label: category.label },
+        ]}
+      />
+      <section className="py-14">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <NewsPosts posts={posts} category={slug} />
+        </div>
+      </section>
       <ContactCta />
     </>
   );
