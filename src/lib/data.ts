@@ -1,4 +1,5 @@
 import { demoTimestamps } from "@/lib/admin-timestamps";
+import { postCategoryLabel } from "@/lib/content/types";
 import type {
   AdminType,
   AdminTypeDomain,
@@ -190,9 +191,13 @@ const adminTypeSeed: Omit<AdminType, "createdAt" | "updatedAt">[] = [
   { id: "pk-1", domain: "package-category", value: "internet", label: "Internet", active: true },
   { id: "pk-2", domain: "package-category", value: "truyen-hinh", label: "Truyền hình", active: true },
   { id: "pk-3", domain: "package-category", value: "camera", label: "Camera", active: true },
-  { id: "po-1", domain: "post-category", value: "tu-van", label: "Tư vấn", active: true },
-  { id: "po-2", domain: "post-category", value: "huong-dan", label: "Hướng dẫn", active: true },
-  { id: "po-3", domain: "post-category", value: "uu-dai", label: "Ưu đãi", active: true },
+  ...Object.entries(postCategoryLabel).map(([value, label], index) => ({
+    id: `po-${index + 1}`,
+    domain: "post-category" as const,
+    value,
+    label,
+    active: true,
+  })),
   { id: "pr-1", domain: "promo-group", value: "wifi-6", label: "Wi-Fi 6", active: true },
   { id: "pr-2", domain: "promo-group", value: "wifi-7", label: "Wi-Fi 7", active: true },
   { id: "pr-3", domain: "promo-group", value: "doanh-nghiep", label: "Doanh nghiệp", active: true },

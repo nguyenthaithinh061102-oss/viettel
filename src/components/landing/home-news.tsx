@@ -5,14 +5,8 @@ import { ArrowRight } from "lucide-react";
 import { SectionShell } from "@/components/landing/section-shell";
 import { usePublicPosts } from "@/components/site/package-edits-provider";
 import { Button } from "@/components/ui/button";
-import type { Post } from "@/lib/content";
+import { postCategoryLabel, type Post } from "@/lib/content/types";
 import { articleHref } from "@/lib/post-href";
-
-const categoryLabel = {
-  "tu-van": "Tư vấn",
-  "huong-dan": "Hướng dẫn",
-  "uu-dai": "Ưu đãi",
-} as const;
 
 type HomeNewsProps = {
   posts: Post[];
@@ -82,7 +76,7 @@ export function HomeNews({ posts }: HomeNewsProps) {
           <div className="relative mt-auto flex flex-col p-5 sm:p-7">
             <div className="flex flex-wrap items-center gap-2 text-xs text-body">
               <span className="rounded-full bg-brand px-2.5 py-0.5 font-semibold text-white">
-                {categoryLabel[featured.category]}
+                {postCategoryLabel[featured.category]}
               </span>
               <span>{formatDate(featured.date)}</span>
             </div>
@@ -112,7 +106,7 @@ export function HomeNews({ posts }: HomeNewsProps) {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-body">
                   <span className="font-medium text-brand">
-                    {categoryLabel[post.category]}
+                    {postCategoryLabel[post.category]}
                   </span>
                   <span>·</span>
                   <span>{formatDate(post.date)}</span>

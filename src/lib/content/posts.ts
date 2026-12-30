@@ -7,7 +7,7 @@ export const posts: Post[] = [
     title: "Cách chọn gói Fiber phù hợp cho gia đình",
     excerpt:
       "Nên chọn 100, 200 hay 500Mbps? Gợi ý theo số người và thiết bị trong nhà.",
-    category: "tu-van",
+    category: "tin-tuc-viettel",
     date: "2026-03-01",
     imageUrl: getPostImageUrl("chon-goi-fiber-phu-hop"),
     body: [
@@ -21,7 +21,7 @@ export const posts: Post[] = [
     title: "Hướng dẫn đổi mật khẩu Wi‑Fi modem Viettel",
     excerpt:
       "Các bước đổi mật khẩu Wi‑Fi an toàn trên ứng dụng hoặc giao diện modem.",
-    category: "huong-dan",
+    category: "tin-tuc-viettel",
     date: "2026-02-18",
     imageUrl: getPostImageUrl("huong-dan-doi-mat-khau-wifi"),
     body: [
@@ -35,7 +35,7 @@ export const posts: Post[] = [
     title: "[Đã kết thúc] Ưu đãi lắp mới tháng 3/2026",
     excerpt:
       "Chương trình tháng 3/2026 đã hết hạn. Bài viết giữ lại để tham khảo lịch sử; vui lòng hỏi tư vấn viên về ưu đãi hiện tại.",
-    category: "uu-dai",
+    category: "khuyen-mai-viettel-toan-quoc",
     date: "2026-03-05",
     imageUrl: getPostImageUrl("uu-dai-thang-3"),
     body: [
@@ -49,7 +49,7 @@ export const posts: Post[] = [
     title: "Wi‑Fi 6 xã/ngoại thành: đóng trước 6–12 tháng được gì?",
     excerpt:
       "Khi còn chương trình: miễn phí lắp tiêu chuẩn, giảm phí thu và có thể tặng tháng cước - xác nhận với tư vấn viên.",
-    category: "uu-dai",
+    category: "khuyen-mai-viettel-toan-quoc",
     date: "2026-02-28",
     imageUrl: getPostImageUrl("uu-dai-wifi6-dong-truoc"),
     body: [
@@ -63,7 +63,7 @@ export const posts: Post[] = [
     title: "Combo Internet + Truyền hình: khi nào nên đăng ký chung?",
     excerpt:
       "Đăng ký Fiber kèm TV360 trên cùng hợp đồng có thể tối ưu chi phí - nên so giá từng thời điểm với tư vấn viên.",
-    category: "uu-dai",
+    category: "khuyen-mai-viettel-toan-quoc",
     date: "2026-02-12",
     imageUrl: getPostImageUrl("uu-dai-combo-internet-tv"),
     body: [
@@ -77,7 +77,7 @@ export const posts: Post[] = [
     title: "Camera Cloud là gì và khi nào nên dùng?",
     excerpt:
       "So sánh lưu cục bộ và Cloud: chi phí, an toàn dữ liệu và trải nghiệm xem lại.",
-    category: "tu-van",
+    category: "tin-tuc-viettel",
     date: "2026-01-22",
     imageUrl: getPostImageUrl("camera-cloud-la-gi"),
     body: [

@@ -6,14 +6,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { Post } from "@/lib/content";
+import { postCategoryLabel, type Post } from "@/lib/content/types";
 import { articleHref } from "@/lib/post-href";
-
-const categoryLabel = {
-  "tu-van": "Tư vấn",
-  "huong-dan": "Hướng dẫn",
-  "uu-dai": "Ưu đãi",
-} as const;
 
 type PostCardProps = {
   post: Post;
@@ -42,7 +36,12 @@ export function PostCard({ post, priority = false }: PostCardProps) {
         ) : null}
         <CardHeader className="max-md:min-w-0 max-md:flex-1 max-md:px-3 max-md:py-3">
           <div className="mb-2 flex flex-wrap items-center gap-2 max-md:mb-1">
-            <Badge variant="secondary">{categoryLabel[post.category]}</Badge>
+            <Badge
+              variant="secondary"
+              className="h-auto min-h-5 max-w-full shrink whitespace-normal"
+            >
+              {postCategoryLabel[post.category]}
+            </Badge>
             <span aria-hidden className="text-xs text-muted-foreground">
               ·
             </span>

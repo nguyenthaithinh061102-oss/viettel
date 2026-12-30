@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SimplePageHero } from "@/components/site/simple-page-hero";
 import { Badge } from "@/components/ui/badge";
-import { postCategoryLabel, type Post } from "@/lib/content/types";
+import { defaultPostCategory, postCategoryLabel, type Post } from "@/lib/content/types";
 import { looksLikeHtml, postTableClass, sanitizePostHtml } from "@/lib/post-body";
 import { postSlugMatches } from "@/lib/post-href";
 import type { SitePost } from "@/lib/site-posts";
@@ -60,7 +60,7 @@ export function PostArticle({ slug, fallback = null }: PostArticleProps) {
 
   const excerpt = live?.excerpt || fallback?.excerpt || "";
   const imageUrl = live?.image_url || fallback?.imageUrl;
-  const category = live?.category || fallback?.category || "huong-dan";
+  const category = live?.category || fallback?.category || defaultPostCategory;
   const date = live?.created_at || fallback?.date || "";
   const content = live?.content ?? fallback?.body.join("\n\n") ?? "";
   const html = looksLikeHtml(content);

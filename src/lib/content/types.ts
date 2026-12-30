@@ -60,24 +60,27 @@ export type Area = {
 };
 
 export const postCategoryLabel = {
-  "tu-van": "Tư vấn",
-  "huong-dan": "Hướng dẫn",
-  "uu-dai": "Ưu đãi",
+  "sim-so-va-goi-cuoc-di-dong": "Sim số và gói cước di động",
+  "phuong-xa-sap-nhap-moi-mien-nam": "Phường xã sáp nhập mới miền Nam",
+  "khuyen-mai-viettel-toan-quoc": "Khuyến mãi Viettel toàn quốc",
+  "khuyen-mai-wifi-viettel-quan-huyen-cu": "Khuyến mãi WiFi Viettel quận huyện cũ",
+  "tin-tuc-viettel": "Tin tức Viettel",
 } as const;
 
 export type PostCategory = keyof typeof postCategoryLabel;
 
+export const defaultPostCategory: PostCategory = "tin-tuc-viettel";
+
+/** Slugs still stored on older posts, mapped when read. */
+const legacyPostCategory = new Map<string, PostCategory>([
+  ["uu-dai", "khuyen-mai-viettel-toan-quoc"],
+  ["update", "khuyen-mai-viettel-toan-quoc"],
+]);
+
 export function asPostCategory(value: string | null | undefined): PostCategory {
-  if (
-    value === "guides" ||
-    value === "guide" ||
-    value === "news"
-  ) {
-    return "huong-dan";
-  }
-  if (value === "update") return "uu-dai";
-  if (value && value in postCategoryLabel) return value as PostCategory;
-  return "huong-dan";
+  if (!value) return defaultPostCategory;
+  if (Object.hasOwn(postCategoryLabel, value)) return value as PostCategory;
+  return legacyPostCategory.get(value) ?? defaultPostCategory;
 }
 
 export type Post = {

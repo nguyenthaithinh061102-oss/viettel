@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { getPostBySlug } from "@/lib/content";
-import { asPostCategory, type PostCategory } from "@/lib/content/types";
+import { asPostCategory, defaultPostCategory, type PostCategory } from "@/lib/content/types";
 import { getAdminTypeOptions } from "@/lib/data";
 import { articleHref } from "@/lib/post-href";
 import { getSiteUrl } from "@/lib/seo/config";
@@ -60,7 +60,7 @@ const emptyDraft: Draft = {
   title: "",
   slug: "",
   slugTouched: false,
-  category: "huong-dan",
+  category: defaultPostCategory,
   excerpt: "",
   tags: "",
   imageUrl: "",

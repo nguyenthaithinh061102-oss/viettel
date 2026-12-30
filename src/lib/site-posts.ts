@@ -1,4 +1,9 @@
-import { asPostCategory, type Post, type PostCategory } from "@/lib/content/types";
+import {
+  asPostCategory,
+  defaultPostCategory,
+  type Post,
+  type PostCategory,
+} from "@/lib/content/types";
 import { plainDataError } from "@/lib/plain-error";
 
 async function getClient() {
@@ -195,6 +200,6 @@ export async function createSitePost(input: {
     title: input.title,
     excerpt: input.excerpt,
     content: input.content,
-    category: "huong-dan",
+    category: defaultPostCategory,
   });
 }

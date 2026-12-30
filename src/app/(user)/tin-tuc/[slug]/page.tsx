@@ -6,6 +6,7 @@ import { ContactCta } from "@/components/site/contact-cta";
 import { SimplePageHero } from "@/components/site/simple-page-hero";
 import { Badge } from "@/components/ui/badge";
 import { getPostBySlug, posts } from "@/lib/content";
+import { postCategoryLabel } from "@/lib/content/types";
 import {
   articleJsonLd,
   breadcrumbJsonLd,
@@ -15,12 +16,6 @@ import {
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
-
-const categoryLabel = {
-  "tu-van": "Tư vấn",
-  "huong-dan": "Hướng dẫn",
-  "uu-dai": "Ưu đãi",
-} as const;
 
 export function generateStaticParams() {
   return posts.map((post) => ({ slug: post.slug }));
@@ -83,7 +78,7 @@ export default async function PostDetailPage({ params }: PageProps) {
             </div>
           ) : null}
           <div className="mb-6 flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">{categoryLabel[post.category]}</Badge>
+            <Badge variant="secondary">{postCategoryLabel[post.category]}</Badge>
             <time className="text-sm text-muted-foreground">
               {new Date(post.date).toLocaleDateString("vi-VN")}
             </time>
